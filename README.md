@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎬 Free AI Video Generator
+# 🎬 Local AI Video Generator
 
 **Un studio local qui transforme un script en short vertical animé, avec voix et sous-titres — sans API payante, sur ton PC.**
 

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Mode automatique</title>
+<link rel="stylesheet" href="/studio.css">
+<style>
+  table.vids { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+  table.vids th, table.vids td { text-align: left; border-top: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+  table.vids th { color: var(--mute); font-weight: 600; border-top: 0; }
+  table.vids button { padding: 3px 9px; }
+  .st { font-weight: 700; white-space: nowrap; }
+  .st.ok { color: var(--ok); } .st.a_verifier { color: var(--accent); } .st.echec { color: var(--err); } .st.attente { color: var(--mute); } .st.encours { color: var(--accent); }
+  .lot { display: flex; flex-direction: column; gap: 4px; }
+  .lot progress { width: 100%; height: 10px; }
+  .lot pre { background: #0c0d1c; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 12px/1.5 Consolas, monospace; white-space: pre-wrap; margin: 8px 0 0; }
+  .lot video { width: 200px; border-radius: 8px; background: #000; display: block; margin-top: 6px; }
+  .lot textarea, #txt { width: 100%; height: 150px; min-height: 90px; resize: vertical; background: #0c0d1c; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 13px/1.5 Consolas, monospace; }
+  .pb { font-size: 12px; color: var(--mute); }
+  .pipe3 { grid-template-columns: repeat(3, 1fr); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto" class="on">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+</header>
+<main class="wrap">
+  <section class="panel" id="addBox">
+    <h2>Préparer des vidéos <span class="mute">— plusieurs d'un coup, fabriquées ensuite sans toi</span></h2>
+    <p class="hint">Colle un texte par vidéo, en anglais. Pour plusieurs vidéos, mets une ligne <code>---</code> entre deux textes. Rien n'est fabriqué tant que tu n'as pas cliqué « Lancer le lot ».</p>
+    <div class="row" style="margin-top:0">
+      <select id="lotSel" title="Dans quel lot"></select>
+      <select id="mode"><option value="free">Texte libre (le studio met en scène, 0 token)</option><option value="tagged">Script balisé (déjà mis en scène)</option></select>
+      <select id="style"><option value="motion">Style : motion design</option><option value="stick">Style : stickman</option><option value="stick paper">Style : stickman papier</option><option value="stick tv">Style : stickman télé rétro</option><option value="stick dark">Style : stickman thriller sombre</option><option value="stick meme">Style : stickman mème</option><option value="board">Style : tableau blanc</option><option value="tooncolor">Style : cartoon en couleur</option><option value="toon">Style : cartoon années 30</option><option value="story">Style : histoire illustrée</option><option value="silent2">Style : film muet 2 (encre)</option><option value="silent">Style : film muet</option><option value="pixel">Style : jeu vidéo pixel</option><option value="diorama">Style : diorama (scène 3D en pixels)</option><option value="cinema">Style : cinéma 3D (personnages animés, caméra)</option><option value="blocks">Style : blocs 3D</option></select>
+    </div>
+    <div class="row"><textarea id="txt" spellcheck="false" placeholder="Most people work forty years for someone else. Here is why...&#10;---&#10;Your salary is not your income. It is your ceiling..."></textarea></div>
+    <div class="row"><button id="btnAdd" class="main">Ajouter au lot</button><span id="addMsg" class="hint"></span><span class="grow"></span><span class="tag loc">sur ton PC · 0 token</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="margin-top:0"><h2 style="margin:0">Mes lots</h2><span class="grow"></span>
+      <label class="mini">Puissance du rendu <select id="power"></select></label></div>
+    <div id="powerInfo" class="hint"></div>
+    <div id="msg" class="hint"></div>
+  </section>
+  <div id="lots" style="display:flex;flex-direction:column;gap:14px"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const get = async (u) => { const r = await fetch(u); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j; };
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j;
+}
+const say = (m, err) => { $('msg').textContent = m; $('msg').className = err ? 'hint err' : 'hint'; };
+const STYLE = { blocks: 'Blocs 3D', stick: 'Stickman', motion: 'Motion design', board: 'Tableau blanc', toon: 'Cartoon', story: 'Histoire illustrée', silent: 'Film muet', silent2: 'Film muet 2', pixel: 'Jeu pixel', diorama: 'Diorama', cinema: 'Cinéma 3D' };
+const STATE = { ok: 'OK', a_verifier: 'À vérifier', echec: 'Échec', attente: 'En attente', encours: 'En cours' };
+const STEP = { voix: 'voix (edge-tts)', rendu: 'rendu (navigateur + ffmpeg)', controle: 'contrôle' };
+const mins = (s) => (s >= 90 ? Math.round(s / 60) + ' min' : Math.round(s) + ' s');
+let LOTS = [], OPEN = {};   // OPEN : ce qui est deplie dans la page (rapport, video, script en cours de modification)
+$('mode').onchange = () => { $('style').hidden = $('mode').value !== 'free'; };
+
+function stepHtml(n, title, who, state, detail, tag, cls) {
+  const lbl = { done: 'Fait', todo: 'À faire', running: 'En cours…' }[state] || state;
+  return `<div class="step ${state}"><div class="n">${n}</div><div><b>${title}</b><div class="who">${esc(who)} <span class="tag ${cls}">${tag}</span></div><div class="st">${lbl}${detail ? ' · ' + esc(detail) : ''}</div></div></div>`;
+}
+function lotHtml(l) {
+  const done = l.scripts.filter((s) => s.state !== 'attente'), ok = l.scripts.filter((s) => s.state === 'ok').length, warn = l.scripts.filter((s) => s.state === 'a_verifier').length, ko = l.scripts.filter((s) => s.state === 'echec').length;
+  const left = l.scripts.filter((s) => s.state !== 'ok'), est = left.reduce((n, s) => n + s.estimate, 0), spent = l.scripts.reduce((n, s) => n + (s.seconds || 0), 0);
+  const cur = l.current, curIdx = cur ? l.scripts.findIndex((s) => s.file === cur.name) : -1;
+  const all = l.scripts.length, prog = all ? (l.scripts.filter((s, i) => s.state === 'ok' || (l.running && i < curIdx)).length + (cur ? (cur.step === 'voix' ? 0.1 : 0.15 + 0.85 * cur.progress) : 0)) / all : 0;
+  const claude = l.by === 'Claude', u = l.usage;
+  const pct = (w) => (w && w.before != null && w.after != null ? `${w.before} % → ${w.after} %` : 'non mesuré');
+  const wait = l.scripts.filter((s) => s.state === 'attente').length;
+  const state = l.running ? 'En cours' : !done.length ? 'Pas encore lancé' : wait ? (l.stopped ? 'Arrêté avant la fin' : 'À reprendre') : 'Terminé';
+  let h = `<section class="panel lot" data-lot="${esc(l.name)}">
+    <div class="row" style="margin-top:0"><h2 style="margin:0">Lot ${esc(l.name)}</h2><span class="tag ${l.running ? 'tok' : 'loc'}">${state}</span>
+      <span class="mute">${all} vidéo(s) · ${ok} OK · ${warn} à vérifier · ${ko} en échec</span><span class="grow"></span>
+      ${l.running ? '<button data-a="stop" class="danger">■ Arrêter</button>'
+        : `<select data-q title="Qualité du rendu"><option value="final">Final 1080p (recommandé)</option><option value="draft"${OPEN[l.name + '|q'] === 'draft' ? ' selected' : ''}>Brouillon 540p (plus rapide)</option></select><button data-a="start" class="main"${left.length ? '' : ' disabled'}>▶ ${!done.length ? 'Lancer le lot' : wait ? 'Reprendre le lot' : 'Refaire les vidéos à vérifier ou en échec'}</button>`}
+      <button data-a="report"${l.hasReport ? '' : ' disabled'}>Rapport</button><button data-a="reveal">Dossier</button>${l.running ? '' : '<button data-a="delete" class="danger">Supprimer</button>'}</div>
+    <div class="pipe pipe3" style="margin-top:8px">`
+    + stepHtml(1, 'Scripts', claude ? 'Claude' : 'Toi (ou la mise en scène automatique)', 'done', `${all} script(s)`, claude ? 'tokens Claude' : 'local · 0 token', claude ? 'tok' : 'loc')
+    + stepHtml(2, 'Voix, animation, rendu', 'Ton PC (edge-tts, navigateur, ffmpeg)', l.running ? 'running' : wait ? 'todo' : 'done', l.running && cur ? `${cur.name} : ${STEP[cur.step] || cur.step}` : spent ? `${mins(spent)} au total` : `environ ${mins(est * 1.5)} à ${mins(est * 3)} en Équilibré`, 'local · 0 token', 'loc')
+    + stepHtml(3, 'Contrôle de chaque vidéo', 'Ton PC (durée, son, image noire, texte hors cadre, plan trop court)', l.running ? 'running' : done.length ? 'done' : 'todo', done.length ? `${ok} OK, ${warn} à vérifier, ${ko} en échec` : '', 'local · 0 token', 'loc')
+    + '</div>';
+  h += `<div class="pb">${claude ? (u ? `Consommation Claude pour ce lot : ${esc(u.model || '?')} · ${(u.tokens?.input || 0) + (u.tokens?.output || 0)} tokens · limite 5 h ${pct(u.five_hour)} · hebdomadaire ${pct(u.weekly)}` : 'Scripts écrits par Claude, consommation non mesurée.') : 'Consommation Claude pour ce lot : 0 token.'}${l.running ? ' Le PC doit rester allumé ; tu peux fermer cette page, le lot continue.' : ''}</div>`;
+  if (l.running || (done.length && wait)) h += `<progress max="1" value="${prog.toFixed(3)}"></progress>`;
+  h += '<table class="vids"><tr><th>Vidéo</th><th>Style</th><th>Durée</th><th>État</th><th>Contrôle</th><th></th></tr>' + l.scripts.map((s, i) => {
+    const st = l.running && i === curIdx ? 'encours' : s.state, key = l.name + '|' + s.file;
+    return `<tr data-f="${esc(s.file)}"><td><b>${esc(s.title)}</b><div class="mute">${esc(s.file)}</div>${OPEN[key] === 'video' && s.url ? `<video src="${s.url}" controls></video>` : ''}</td>
+      <td>${STYLE[s.style]}</td><td>${s.duration != null ? s.duration + ' s' : '≈ ' + s.estimate + ' s'}</td>
+      <td class="st ${st}">${STATE[st]}${st === 'encours' && cur ? `<div class="mute" style="font-weight:400">${STEP[cur.step] || ''}${cur.step === 'rendu' ? ' ' + Math.round(cur.progress * 100) + ' %' : ''}</div>` : ''}${s.seconds ? `<div class="mute" style="font-weight:400">fait en ${mins(s.seconds)}</div>` : ''}</td>
+      <td>${s.error ? esc(s.error) : s.problems.length ? s.problems.map(esc).join('<br>') : s.state === 'ok' ? 'Rien à signaler' : ''}</td>
+      <td style="white-space:nowrap">${s.url ? `<button data-a="video">${OPEN[key] === 'video' ? 'Fermer' : 'Voir'}</button> <a href="/mascotte?open=${encodeURIComponent(s.id)}"><button>Éditeur</button></a> ` : ''}${l.running ? '' : '<button data-a="edit">Script</button> <button data-a="remove" class="danger">Retirer</button>'}</td></tr>`
+      + (OPEN[key] === 'edit' ? `<tr data-f="${esc(s.file)}"><td colspan="6"><textarea spellcheck="false" data-ed>${esc(OPEN[key + '|text'] || '')}</textarea><div class="row"><button data-a="save" class="main">Enregistrer le script</button><button data-a="edit">Fermer</button><span class="hint">Une vidéo dont le script change sera refaite au prochain lancement.</span></div></td></tr>` : '');
+  }).join('') + '</table>';
+  if (OPEN[l.name + '|report']) h += `<pre>${esc(OPEN[l.name + '|report'])}</pre>`;
+  if (l.running && l.log) h += `<pre>${esc(l.log)}</pre>`;
+  return h + '</section>';
+}
+function draw() {
+  // on ne redessine pas pendant qu'un script est en cours de modification, pour ne pas effacer la saisie
+  if (document.activeElement?.matches?.('textarea[data-ed]') || document.activeElement?.matches?.('select[data-q]')) return;
+  for (const ta of document.querySelectorAll('textarea[data-ed]')) { const sec = ta.closest('.lot'), tr = ta.closest('tr'); OPEN[sec.dataset.lot + '|' + tr.dataset.f + '|text'] = ta.value; }
+  $('lots').innerHTML = LOTS.length ? LOTS.map(lotHtml).join('') : '<section class="panel"><span class="hint">Aucun lot pour l\'instant. Ajoute des vidéos ci-dessus, ou demande à Claude Code : « fais-moi 5 vidéos sur… ».</span></section>';
+  const keep = $('lotSel').value, today = new Date().toLocaleDateString('fr-CA');
+  let fresh = today; for (let k = 2; LOTS.some((l) => l.name === fresh); k++) fresh = today + '-' + k;
+  $('lotSel').innerHTML = `<option value="${fresh}">Nouveau lot (${fresh})</option>` + LOTS.filter((l) => !l.running).map((l) => `<option value="${esc(l.name)}">Lot ${esc(l.name)} (${l.scripts.length} vidéo(s))</option>`).join('');
+  if (keep && [...$('lotSel').options].some((o) => o.value === keep)) $('lotSel').value = keep; else if ($('lotSel').options.length > 1) $('lotSel').selectedIndex = 1;
+}
+async function load() { try { LOTS = await get('/api/auto/lots'); draw(); } catch (e) { say(e.message, true); } }
+setInterval(() => { if (LOTS.some((l) => l.running)) load(); }, 2500);
+
+$('btnAdd').onclick = async () => {
+  $('btnAdd').disabled = true;
+  try {
+    const r = await api('/api/auto/add', { lot: $('lotSel').value, text: $('txt').value, mode: $('mode').value, style: $('style').value });
+    $('txt').value = ''; $('addMsg').textContent = `${r.files.length} vidéo(s) ajoutée(s) au lot ${r.lot}. Clique « Lancer le lot » plus bas quand tu es prêt.`; $('addMsg').className = 'hint';
+    await load(); $('lotSel').value = r.lot;
+  } catch (e) { $('addMsg').textContent = e.message; $('addMsg').className = 'hint err'; }
+  $('btnAdd').disabled = false;
+};
+$('lots').onchange = (e) => { const q = e.target.closest('select[data-q]'); if (q) { OPEN[q.closest('.lot').dataset.lot + '|q'] = q.value; q.blur(); } };
+$('lots').onclick = async (e) => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const sec = b.closest('.lot'), lot = sec.dataset.lot, file = b.closest('tr')?.dataset.f, key = lot + '|' + file, a = b.dataset.a;
+  const sure = (label) => { if (b.dataset.sure === '1') return true; const old = b.textContent; b.dataset.sure = '1'; b.textContent = label; setTimeout(() => { b.dataset.sure = ''; b.textContent = old; }, 3500); return false; };
+  try {
+    if (a === 'start') { await api('/api/auto/start', { lot, quality: sec.querySelector('select[data-q]').value }); say(`Lot ${lot} lancé sur ton PC, 0 token. Tu peux fermer cette page : il continue. Le rapport s'écrit dans le dossier du lot.`); }
+    if (a === 'stop') { if (!sure('Confirmer l\'arrêt ?')) return; await api('/api/auto/stop', { lot }); say(`Lot ${lot} arrêté. Les vidéos déjà réussies sont gardées ; « Reprendre le lot » continue où il s'est arrêté.`); }
+    if (a === 'reveal') await api('/api/auto/reveal', { lot });
+    if (a === 'delete') { if (!sure('Confirmer ?')) return; await api('/api/auto/delete', { lot }); say('Lot déplacé dans le dossier _corbeille du studio (récupérable). Les vidéos déjà fabriquées restent dans « Vidéos animées ».'); }
+    if (a === 'report') OPEN[lot + '|report'] = OPEN[lot + '|report'] ? '' : (await get('/api/auto/report?lot=' + encodeURIComponent(lot))).text;
+    if (a === 'video') OPEN[key] = OPEN[key] === 'video' ? '' : 'video';
+    if (a === 'edit') { if (OPEN[key] === 'edit') OPEN[key] = ''; else { OPEN[key + '|text'] = (await get(`/api/auto/script?lot=${encodeURIComponent(lot)}&file=${encodeURIComponent(file)}`)).text; OPEN[key] = 'edit'; } document.activeElement?.blur?.(); document.querySelectorAll('textarea[data-ed]').forEach((t) => { if (t.closest('tr').dataset.f === file) t.remove(); }); }
+    if (a === 'save') { await api('/api/auto/save-script', { lot, file, text: b.closest('td').querySelector('textarea').value }); b.closest('td').querySelector('textarea').remove(); OPEN[key] = ''; say('Script enregistré.'); }
+    if (a === 'remove') { if (!sure('Confirmer ?')) return; await api('/api/auto/remove-script', { lot, file }); say('Script retiré du lot (déplacé dans _corbeille).'); }
+    await load();
+  } catch (err) { say(err.message, true); }
+};
+
+function drawPower(p) {
+  $('power').innerHTML = p.options.map((o) => `<option value="${o.id}" ${o.id === p.mode ? 'selected' : ''}>${o.label} — ${o.workers} navigateur${o.workers > 1 ? 's' : ''}</option>`).join('');
+  const o = p.options.find((x) => x.id === p.mode);
+  $('powerInfo').textContent = `${o.desc} Ton PC : ${p.pc.cores} cœurs logiques, ${p.pc.ram} Go de mémoire (${p.pc.free} Go libres). Le réglage vaut pour le prochain lot lancé.`;
+}
+get('/api/lib/power').then(drawPower);
+$('power').onchange = async () => drawPower(await api('/api/lib/power', { mode: $('power').value }));
+load();
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

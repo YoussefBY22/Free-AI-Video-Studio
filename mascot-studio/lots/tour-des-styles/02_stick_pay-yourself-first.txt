@@ -1,0 +1,21 @@
+# title: Who gets paid first
+# style: stick
+# voice: NARRATOR=brian
+
+[grind | close]
+NARRATOR: You work forty hours a week. So who gets paid first?
+
+[chains RENT]
+NARRATOR: Rent, debt, and bills. They all get paid before you do.
+
+[crowd]
+NARRATOR: Most people save whatever is left. Most months, nothing is left.
+
+[ladder]
+NARRATOR: Flip it. Move ten percent of every paycheck away the day it lands.
+
+[clock]
+NARRATOR: Say you earn two thousand a month. That is two hundred a month, twenty four hundred in a year.
+
+[idea]
+NARRATOR: Would you notice two hundred missing? Tell me in the comments.

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Assemblage</title>
+<link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage" class="on">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <h2>Coller des vidéos bout à bout <span class="tag loc">local · 0 token</span></h2>
+    <p class="hint">Ajoute les vidéos dans l'ordre voulu, puis clique « Assembler ». Tout est remis au format vertical 1080 × 1920. Pour utiliser un fichier à toi (intro, outro, autre vidéo), dépose-le dans <code>clip-studio\extras</code> puis recharge la page.</p>
+  </section>
+  <div class="two">
+    <section class="panel">
+      <h2>Vidéos disponibles</h2>
+      <video id="pv" controls style="width:100%;max-height:300px;background:#000;border-radius:8px" hidden></video>
+      <div id="avail"></div>
+    </section>
+    <section class="panel">
+      <h2>Ta séquence <span id="count" class="mute"></span></h2>
+      <div id="seq" class="seq"></div>
+      <div class="row">
+        <input id="name" placeholder="Nom de la vidéo assemblée" style="flex:1">
+        <button id="go" class="main">Assembler</button>
+        <button id="dir">Ouvrir le dossier</button>
+      </div>
+      <div id="state" class="hint"></div>
+      <video id="result" controls style="width:260px;aspect-ratio:9/16;background:#000;border-radius:8px;margin-top:10px" hidden></video>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const post = async (u, b) => { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j; };
+let ALL = [], SEQ = [];
+async function load() {
+  ALL = await (await fetch('/api/lib/videos')).json();
+  const groups = [...new Set(ALL.map((v) => v.group))];
+  $('avail').innerHTML = ALL.length ? groups.map((g) => `<div class="grp">${esc(g)}</div>` + ALL.filter((v) => v.group === g).map((v) => `<div class="pick"><span title="${esc(v.label)}">${esc(v.label)}</span><button data-see="${esc(v.key)}">Voir</button><button data-add="${esc(v.key)}" class="main">+ Ajouter</button></div>`).join('')).join('') : '<span class="hint">Aucune vidéo rendue pour l\'instant.</span>';
+  draw();
+}
+function draw() {
+  $('count').textContent = SEQ.length ? `— ${SEQ.length} vidéo(s)` : '';
+  $('seq').innerHTML = SEQ.length ? SEQ.map((k, i) => { const v = ALL.find((x) => x.key === k); return `<div class="seqItem"><b>${i + 1}</b><span>${esc(v?.label || k)}</span><button data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button data-down="${i}" ${i < SEQ.length - 1 ? '' : 'disabled'}>↓</button><button data-rm="${i}" class="danger">✕</button></div>`; }).join('') : '<span class="hint">Vide. Ajoute au moins deux vidéos depuis la liste de gauche.</span>';
+  $('go').disabled = SEQ.length < 2;
+}
+$('avail').onclick = (e) => {
+  const a = e.target.closest('button[data-add]'), s = e.target.closest('button[data-see]');
+  if (a) { SEQ.push(a.dataset.add); draw(); }
+  if (s) { $('pv').hidden = false; $('pv').src = '/api/lib/file?key=' + encodeURIComponent(s.dataset.see); $('pv').play().catch(() => {}); }
+};
+$('seq').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rm != null) SEQ.splice(+b.dataset.rm, 1);
+  if (b.dataset.up != null) { const i = +b.dataset.up; [SEQ[i - 1], SEQ[i]] = [SEQ[i], SEQ[i - 1]]; }
+  if (b.dataset.down != null) { const i = +b.dataset.down; [SEQ[i + 1], SEQ[i]] = [SEQ[i], SEQ[i + 1]]; }
+  draw();
+};
+$('go').onclick = async () => {
+  $('go').disabled = true; $('state').textContent = 'Assemblage en cours (ffmpeg, sur ton PC)…';
+  try {
+    const { job } = await post('/api/lib/join', { keys: SEQ, name: $('name').value });
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const j = await (await fetch('/api/lib/join?job=' + job)).json();
+      if (j.state === 'running') { $('state').textContent = `Assemblage en cours… ${Math.round((Date.now() - j.started) / 1000)} s`; continue; }
+      if (j.state === 'done') { $('state').textContent = `Vidéo assemblée en ${j.seconds} s : assemblages\\${j.file}`; $('result').hidden = false; $('result').src = '/api/lib/file?key=' + encodeURIComponent('join||' + j.file); await load(); }
+      else $('state').textContent = 'Erreur : ' + (j.error || 'inconnue');
+      break;
+    }
+  } catch (e) { $('state').textContent = 'Erreur : ' + e.message; }
+  $('go').disabled = SEQ.length < 2;
+};
+$('dir').onclick = () => { const last = ALL.filter((v) => v.key.startsWith('join|')).pop(); if (last) post('/api/lib/reveal-key', { key: last.key }); else $('state').textContent = 'Aucun assemblage pour l\'instant.'; };
+load();
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

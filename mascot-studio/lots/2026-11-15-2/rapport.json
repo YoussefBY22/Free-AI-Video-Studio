@@ -1,0 +1,34 @@
+{
+ "started": "2026-11-15T21:40:54.271Z",
+ "videos": {
+  "01_the-latte-is-not-the-problem.txt": {
+   "state": "ok",
+   "id": "the-latte-is-not-the-problem-261115214230",
+   "file": "output\\the-latte-is-not-the-problem-261115214230\\the-latte-is-not-the-problem-261115214230_final.mp4",
+   "duration": 29.5,
+   "render_seconds": 45,
+   "total_seconds": 164,
+   "problems": []
+  },
+  "02_why-a-raise-never-feels-like-enough.txt": {
+   "state": "ok",
+   "id": "why-a-raise-never-feels-like-enough-261115214337",
+   "file": "output\\why-a-raise-never-feels-like-enough-261115214337\\why-a-raise-never-feels-like-enough-261115214337_final.mp4",
+   "duration": 30.5,
+   "render_seconds": 46,
+   "total_seconds": 71,
+   "problems": []
+  },
+  "03_the-trap-of-looking-rich.txt": {
+   "state": "ok",
+   "id": "the-trap-of-looking-rich-261115215918",
+   "file": "output\\the-trap-of-looking-rich-261115215918\\the-trap-of-looking-rich-261115215918_final.mp4",
+   "duration": 26.1,
+   "render_seconds": 41,
+   "total_seconds": 936,
+   "problems": []
+  }
+ },
+ "updated": "2026-11-15T22:00:24.473Z",
+ "finished": "2026-11-15T22:00:24.473Z"
+}

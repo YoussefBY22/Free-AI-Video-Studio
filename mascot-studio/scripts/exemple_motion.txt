@@ -1,0 +1,27 @@
+# title: Why you are still broke
+# style: motion
+# voice: NARRATOR=andrew
+
+[big Why you are still broke]
+NARRATOR: Here is why you are still broke.
+
+[ring 78%; live paycheck to paycheck]
+NARRATOR: Seventy eight percent of people live paycheck to paycheck.
+
+[versus Earn more; Keep more]
+NARRATOR: They try to earn more, when the real game is keeping more.
+
+[bars Rent=40; Food=25; Subs=15; Saved=5]
+NARRATOR: Look where the money actually goes.
+
+[list Track every dollar; Cut three subscriptions; Save before you spend]
+NARRATOR: Track every dollar. Cut three subscriptions. Save before you spend.
+
+[grow Your savings]
+NARRATOR: Small amounts compound faster than you think.
+
+[stat $10,000; saved in twelve months]
+NARRATOR: That is how you reach your first ten thousand dollars.
+
+[icons target=Focus; clock=Patience; rocket=Start now]
+NARRATOR: Focus, patience, and start today.

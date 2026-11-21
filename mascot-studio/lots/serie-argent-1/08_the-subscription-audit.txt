@@ -1,0 +1,21 @@
+# title: The subscription audit
+# voice: MAX=andrew BOT=ana
+# look: MAX headphones=1
+
+[office-night | close | badge 11:47 PM]
+MAX (tired): Where does my money go every month? I barely buy anything.
+
+[buddy | notif Your subscription was renewed]
+BOT (surprised): Wait. How many subscriptions do you have?
+
+[medium | counter $0 -> $186]
+MAX (surprised): Eleven. That is one hundred eighty six dollars a month!
+
+[side | chart Yearly cost]
+BOT (thinking): That is more than two thousand dollars a year, quietly leaving.
+
+[close | checklist-silent Cancel what I forgot; Keep what I use; Check every 3 months]
+MAX (thinking, typing): Okay. Cancel what I forgot. Keep what I really use.
+
+[wide | title AUDIT TONIGHT]
+MAX (happy, cheer): Ten minutes tonight. Two thousand dollars back!

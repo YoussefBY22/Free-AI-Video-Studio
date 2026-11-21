@@ -1,0 +1,24 @@
+# title: Why money disappears
+# style: stick paper
+# voice: NARRATOR=brian
+
+[headline Why money disappears; It is not your discipline]
+NARRATOR (surprised): You do not overspend because you are weak.
+
+[idea]
+NARRATOR (thinking): Your brain treats a purchase like a small reward. The pain comes later.
+
+[phone SAM; One tap checkout; Only 2 left; Free shipping today | wide]
+NARRATOR: Apps know it. One tap, only two left, free shipping today. All built to rush you.
+
+[stand | counter $0 -> $5,475]
+NARRATOR (sad): Fifteen dollars a day feels small. It is 5,475 dollars a year.
+
+[clock | medium]
+NARRATOR: So add friction. Wait forty eight hours before any unplanned purchase over fifty dollars.
+
+[cheer]
+NARRATOR (happy): Most wants fade by then. The money stays yours.
+
+[stand | close]
+NARRATOR (smug): Part two: the one phone setting that makes you spend more. Follow so you miss nothing.

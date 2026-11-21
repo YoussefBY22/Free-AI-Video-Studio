@@ -1,0 +1,21 @@
+# title: The 3 AM lesson about money
+# voice: MAX=andrew BOT=ana
+# look: MAX glasses=1
+
+[office-night | close | badge 3:12 AM]
+MAX (tired): Three in the morning, and I am still working for someone else.
+
+[buddy]
+BOT (thinking): How much did your boss earn from your work today?
+
+[medium | counter $0 -> $900]
+MAX (surprised): Nine hundred dollars. And I got one hundred and twenty.
+
+[side | checklist Learn one skill; Find one client; Raise your price]
+MAX (thinking, lean): So here is my plan.
+
+[close | chart My income]
+BOT (happy): Small steps compound faster than you think.
+
+[wide | title START TONIGHT]
+MAX (happy, cheer): No more waiting. I start tonight!

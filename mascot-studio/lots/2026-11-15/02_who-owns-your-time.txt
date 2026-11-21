@@ -1,0 +1,24 @@
+# title: Who owns your time
+# style: stick
+# voice: NARRATOR=brian
+
+[clock | close]
+NARRATOR: You do not sell your work. You sell your time. And time never comes back.
+
+[grind]
+NARRATOR: Eight hours a day, five days a week, for forty years.
+
+[boss | counter $0 -> $1,000,000]
+NARRATOR: Somebody gets rich from those hours. It is usually not you.
+
+[chains DEBT]
+NARRATOR: Then the bills arrive, and the debt keeps you in your chair.
+
+[idea]
+NARRATOR: Here is the question nobody asks. What do I own that earns while I sleep?
+
+[ladder | wide]
+NARRATOR: Build one small thing you own. Then climb, one step at a time.
+
+[cheer]
+NARRATOR: Buy your time back. That is what real wealth means.

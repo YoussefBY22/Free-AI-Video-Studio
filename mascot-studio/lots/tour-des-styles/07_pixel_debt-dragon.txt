@@ -1,0 +1,21 @@
+# title: The debt dragon
+# style: pixel
+# voice: NARRATOR=andrew
+
+[title The debt dragon]
+NARRATOR: You have two debts. Which one do you attack first?
+
+[shop Card=24%; Loan=8%]
+NARRATOR: Say a credit card costs twenty four percent a year. A loan costs eight.
+
+[quest Pay the minimum on all]
+NARRATOR: First, pay the minimum on every debt. Never miss a payment.
+
+[battle DEBT; ATTACK]
+NARRATOR: Then put every extra coin on the highest rate. That one bites the hardest.
+
+[levelup Interest -10; Stress -5; Freedom +20]
+NARRATOR: When it is gone, move that payment to the next one. This is called the avalanche.
+
+[win FREE]
+NARRATOR: Try it for seven days. List every debt, with its rate, and pick your target.

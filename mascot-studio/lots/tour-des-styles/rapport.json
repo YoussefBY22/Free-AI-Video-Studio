@@ -1,0 +1,88 @@
+{
+ "started": "2026-11-16T16:18:15.205Z",
+ "videos": {
+  "01_3d_latte-myth.txt": {
+   "state": "ok",
+   "id": "the-latte-myth-261116161815",
+   "file": "output\\the-latte-myth-261116161815\\the-latte-myth-261116161815_final.mp4",
+   "duration": 41,
+   "render_seconds": 53,
+   "total_seconds": 82,
+   "problems": []
+  },
+  "02_stick_pay-yourself-first.txt": {
+   "state": "ok",
+   "id": "who-gets-paid-first-261116161937",
+   "file": "output\\who-gets-paid-first-261116161937\\who-gets-paid-first-261116161937_final.mp4",
+   "duration": 30.1,
+   "render_seconds": 30,
+   "total_seconds": 58,
+   "problems": []
+  },
+  "03_motion_paycheck-plan.txt": {
+   "state": "ok",
+   "id": "your-paycheck-has-no-plan-261116162035",
+   "file": "output\\your-paycheck-has-no-plan-261116162035\\your-paycheck-has-no-plan-261116162035_final.mp4",
+   "duration": 28,
+   "render_seconds": 26,
+   "total_seconds": 125,
+   "problems": []
+  },
+  "04_board_rule-of-72.txt": {
+   "state": "ok",
+   "id": "when-does-your-money-double-261116162429",
+   "file": "output\\when-does-your-money-double-261116162429\\when-does-your-money-double-261116162429_final.mp4",
+   "duration": 35.4,
+   "render_seconds": 34,
+   "total_seconds": 155,
+   "problems": []
+  },
+  "05_story_first-paper-money.txt": {
+   "state": "ok",
+   "id": "the-first-paper-money-261116162515",
+   "file": "output\\the-first-paper-money-261116162515\\the-first-paper-money-261116162515_final.mp4",
+   "duration": 36.6,
+   "render_seconds": 37,
+   "total_seconds": 67,
+   "problems": []
+  },
+  "06_silent_the-jar.txt": {
+   "state": "ok",
+   "id": "the-clerk-and-the-jar-261116162622",
+   "file": "output\\the-clerk-and-the-jar-261116162622\\the-clerk-and-the-jar-261116162622_final.mp4",
+   "duration": 31.1,
+   "render_seconds": 31,
+   "total_seconds": 61,
+   "problems": []
+  },
+  "08_toon-color_subscriptions.txt": {
+   "state": "ok",
+   "id": "five-little-leaks-261116162930",
+   "file": "output\\five-little-leaks-261116162930\\five-little-leaks-261116162930_final.mp4",
+   "duration": 27.9,
+   "render_seconds": 26,
+   "total_seconds": 66,
+   "problems": []
+  },
+  "09_toon_slow-thief.txt": {
+   "state": "ok",
+   "id": "the-slow-thief-261116163143",
+   "file": "output\\the-slow-thief-261116163143\\the-slow-thief-261116163143_final.mp4",
+   "duration": 26.3,
+   "render_seconds": 25,
+   "total_seconds": 112,
+   "problems": []
+  },
+  "07_pixel_debt-dragon.txt": {
+   "state": "ok",
+   "id": "the-debt-dragon-261116163404",
+   "file": "output\\the-debt-dragon-261116163404\\the-debt-dragon-261116163404_final.mp4",
+   "duration": 28.5,
+   "render_seconds": 15,
+   "total_seconds": 20,
+   "problems": []
+  }
+ },
+ "updated": "2026-11-16T16:34:24.014Z",
+ "finished": "2026-11-16T16:34:24.014Z"
+}

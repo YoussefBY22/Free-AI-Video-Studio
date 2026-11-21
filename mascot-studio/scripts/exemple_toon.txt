@@ -1,0 +1,28 @@
+# title: The cat who bought everything
+# style: toon
+# voice: NARRATOR=brian
+
+[card The cat who bought everything]
+NARRATOR: Once upon a payday.
+
+[jump | street]
+TOM (happy): Payday! I am rich! I am finally rich!
+
+[money]
+TOM (happy): New shoes. New phone. New everything!
+
+[two | room]
+BEN (thinking): Tom, how much is left for the rent?
+TOM (surprised): The rent?
+
+[shock]
+TOM (surprised): Oh no. I spent it all in one afternoon!
+
+[card One month later]
+NARRATOR: One month later.
+
+[think | office]
+TOM (thinking): This time, I pay my future first. Then I play.
+
+[walk | park]
+TOM (happy): Rent paid. Savings done. And still enough for ice cream!

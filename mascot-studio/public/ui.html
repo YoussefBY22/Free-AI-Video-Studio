@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Vidéos animées</title>
+<link rel="stylesheet" href="/studio.css">
+<script src="/dictee.js"></script>
+<style>
+  body.editPage .grid2 { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px) minmax(0, 1fr); }
+  body.editPage .grid2 > section.panel, body.editPage #libBox { display: none; }
+  body.editPage #stageBox { grid-column: 2; margin: 0 auto; width: 100%; }
+  #notesBox { display: none; }
+  body.editPage #notesBox { display: block; grid-column: 3; grid-row: 1; max-width: 460px; }
+  @media (max-width: 1100px) { body.editPage .grid2 { grid-template-columns: 1fr; } body.editPage #stageBox { grid-column: 1; max-width: 420px; } body.editPage #notesBox { grid-column: 1; grid-row: auto; max-width: none; } }
+  #notesBox textarea { width: 100%; height: 110px; min-height: 0; box-sizing: border-box; }
+  .noteItem { font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .noteItem.done { opacity: .6; }
+  .noteItem i { color: var(--mute); }
+  .zbar { display: none; }
+  #stage.zoom { position: fixed !important; inset: 0; width: 100vw !important; height: 100vh; aspect-ratio: auto; z-index: 9999; background: #000; border: 0; border-radius: 0; }
+  #stage.zoom iframe { width: min(100vw, 100vh * 9 / 16); height: 100vh; }
+  #stage.zoom .zbar { display: flex; position: absolute; top: 14px; left: 14px; gap: 10px; z-index: 2; }
+  .zbar button { font-size: 18px; font-weight: 700; padding: 12px 22px; border-radius: 12px; background: rgba(20,22,40,.9); color: #fff; border: 1px solid rgba(255,255,255,.4); cursor: pointer; }
+  .rangeBox .boxHead { display: flex; align-items: center; gap: 6px; }
+  body.editPage #stage.float { position: static; width: 100%; }
+  .rangeBox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+  .rangeBox textarea { width: 100%; height: 90px; min-height: 0; box-sizing: border-box; font-family: Consolas, monospace; }
+  .rangeBox .rgSeg button.on { outline: 2px solid #ffd83d; }
+  .reqList div { font-size: 13px; padding: 4px 0; border-top: 1px solid var(--line); }
+  .pubBox pre { white-space: pre-wrap; font-size: 13px; background: #0c0d1c; padding: 8px; border-radius: 8px; max-height: 220px; overflow: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte" class="on">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+  <span class="grow"></span>
+  <select id="projSel" title="Vidéos déjà créées"></select>
+  <button id="btnNewVid">+ Nouvelle vidéo</button>
+</header>
+
+<main class="wrap">
+  <div class="row" id="openBar" hidden style="margin:0"><b id="openName"></b><span class="grow"></span><button id="btnExport" title="Copie la vidéo, la voix et les sous-titres (.srt) dans un dossier pour OpenShot, CapCut ou DaVinci">Exporter pour montage</button><button id="btnCloseVid">← Revenir à toutes mes vidéos</button></div>
+  <div class="grid2">
+    <section class="panel">
+      <div class="tabs">
+        <button id="tabFree">1. Texte libre</button>
+        <button id="tabTagged" class="on">2. Script balisé</button>
+      </div>
+      <div id="paneFree" hidden>
+        <p class="hint">Écris ton texte normalement, en anglais. Le studio choisit plans, expressions et incrustations par des règles locales (0 token), puis te montre le script balisé produit.</p>
+        <textarea id="free" spellcheck="false"></textarea>
+        <div class="row">
+          <select id="freeStyle"><option value="blocks">Style : blocs 3D (mascotte)</option><option value="stick">Style : stickman (voix off)</option><option value="stick paper">Style : stickman papier (voix off)</option><option value="stick tv">Style : stickman télé rétro (voix off)</option><option value="stick dark">Style : stickman thriller sombre (voix off)</option><option value="stick meme">Style : stickman mème (voix off)</option><option value="motion">Style : motion design (voix off)</option><option value="board">Style : tableau blanc (voix off)</option><option value="tooncolor">Style : cartoon en couleur (personnages)</option><option value="toon">Style : cartoon années 30 (personnages)</option><option value="story">Style : histoire illustrée (voix off)</option><option value="silent2">Style : film muet 2 (encre, personnages à visage)</option><option value="silent">Style : film muet (silhouettes)</option><option value="pixel">Style : jeu vidéo pixel (RPG rétro)</option><option value="diorama">Style : diorama (scène 3D en pixels)</option><option value="cinema">Style : cinéma 3D (personnages animés, caméra)</option></select>
+          <button id="btnDirect" class="main">Mettre en scène automatiquement</button>
+          <button id="exFree">Charger l'exemple</button>
+        </div>
+      </div>
+      <div id="paneTagged">
+        <p class="hint">Tu contrôles chaque plan. Rien n'est deviné.</p>
+        <textarea id="tagged" spellcheck="false"></textarea>
+        <div class="row"><button id="exTagged">Exemple blocs 3D</button><button id="exStick">Exemple stickman</button><button id="exMotion">Exemple motion design</button><button id="exBoard">Exemple tableau blanc</button><button id="exToon">Exemple cartoon</button><button id="exToonC">Exemple cartoon couleur</button><button id="exStory">Exemple histoire</button><button id="exSilent">Exemple film muet</button><button id="exPixel">Exemple jeu pixel</button><button id="exDiorama">Exemple diorama</button></div>
+        <details>
+          <summary>Aide-mémoire du format</summary>
+          <table class="help">
+            <tr><td># title: …</td><td>Titre de la vidéo</td></tr>
+            <tr><td># style: stick · motion · board · toon · story</td><td>Style stickman (variantes : « # style: stick paper », « stick tv », « stick dark », « stick meme »), motion design, tableau blanc, cartoon ou histoire (sinon blocs 3D). « # style: toon color » donne le cartoon en couleur.</td></tr>
+            <tr><td>scènes (histoire illustrée, # style: story)</td><td>title TITRE; sous-titre · date 1453; légende · number 80,000; légende · portrait NOM; rôle; crown (ou helmet, turban, scholar, hat) · map Lieu A; Lieu B; Lieu C · timeline 1299=Début; 1453=Conquête · scene castle; légende (vignettes : castle, ship, battle, city, desert, temple, pyramid, village, crown, book) · quote TEXTE; auteur · image fichier.jpg; légende (tes images, dossier images)</td></tr>
+            <tr><td>scènes (film muet, # style: silent)</td><td>alone · walk · run · chase (poursuite à deux) · meet (deux personnes se saluent) · point · fall · dance · sit · cheer · think · carry (valise) · cartons : title TEXTE, card TEXTE, shout TEXTE (cri), tender TEXTE (tendre). Décors : street, room, park, factory, station, hill. Exemple : [chase | street]</td></tr>
+            <tr><td>scènes (jeu pixel, # style: pixel)</td><td>title TITRE · road · town · castle · cave · battle NOM DU MONSTRE; ACTION · shop Objet=Prix; Objet=Prix · chest +100 GOLD · levelup STAT +10; STAT +5 · quest TEXTE · map Lieu A; Lieu B; Lieu C · win TEXTE · gameover TEXTE. Le texte dit s'écrit dans la boîte de dialogue du jeu.</td></tr>
+            <tr><td>scènes (diorama, # style: diorama)</td><td>title TITRE · bank · office · home · street · shop · cafe · vault $10,000 · rain · end TEXTE. Un texte après le nom s'affiche en haut. Personnages : NARRATOR (voix off), SAM, ALEX (à l'écran, un vêtement de couleur chacun).</td></tr>
+            <tr><td>scènes (cartoon)</td><td>talk · walk · run · jump · think · shock · sleep · money · two (deux personnages face à face) · card TEXTE (carton de titre). Décors : room, street, office, night, stage, park. Exemple : [walk | street]. Chaque NOM qui parle devient un personnage (chat, ours, lapin, monsieur au chapeau) ; NARRATOR reste une voix off.</td></tr>
+            <tr><td>scènes (tableau blanc)</td><td>write TITRE; phrase · draw FIGURE; légende · steps A; B; C · versus AVANT; APRÈS · formula a² + b² = c²; légende · chart A=30; B=70. Figures : triangle (Pythagore), circle, square, arrow, down, house, person, people, bulb, coin, clock, heart, star, check, cross, target, book, phone</td></tr>
+            <tr><td># voice: NARRATOR=moi</td><td>Ta voix clonée (calculée sur ton PC, 0 token, plusieurs minutes par vidéo)</td></tr>
+            <tr><td># voice: MAX=andrew BOT=ana</td><td>Voix : andrew, brian, guy, chris, ryan, eric, roger, steffan, thomas, william, aria, jenny, emma, ava, michelle, sonia, natasha, ana (enfant)</td></tr>
+            <tr><td># look: MAX glasses=1 beard=1</td><td>Apparence (blocs 3D) : skin, hair, hoodie = #rrggbb ; glasses, beard, headphones = 1 ou 0</td></tr>
+            <tr><td>[décor | cadrage | incrustation]</td><td>Nouveau plan, éléments séparés par |</td></tr>
+            <tr><td>décors (blocs 3D)</td><td>office-night, office-day, studio</td></tr>
+            <tr><td>scènes (stickman)</td><td>stand, walk, grind, boss, gap, desk, clock, ladder, idea, crowd, chains MOT, cheer, headline TEXTE, countdown 10; histoires à deux : talk SAM; ALEX, argue, hug, walkaway, phone, redflag, wall, puppet</td></tr>
+            <tr><td>scènes (motion design)</td><td>big TEXTE · stat $10,000; libellé · ring 70%; libellé · bars A=30; B=70 · versus AVANT; APRÈS · list A; B; C · icons money; clock; rocket · flow A; B; C · phone message 1; message 2 · quote TEXTE · grow LIBELLÉ</td></tr>
+            <tr><td>cartes ouvertes (motion)</td><td>image photo.png; légende · carousel a.png; b.png; c.png · mix text:TITRE@top; icon:rocket; stat:$500@bottom; image:logo.png@left (types : text, small, box, stat, icon, image ; positions : top, bottom, left, right, top-left…). Tes images vont dans le dossier images.</td></tr>
+            <tr><td>verset ou hadith (motion)</td><td>verse TEXTE ARABE; traduction; référence — les trois obligatoires, fournis par toi. Rendu final refusé sans la case « Relu par moi ».</td></tr>
+            <tr><td>icônes</td><td>money, clock, rocket, idea, heart, phone, chart, lock, star, user, check, cross, fire, target (icône=libellé pour changer le texte)</td></tr>
+            <tr><td>cadrages</td><td>wide, medium, close, side, buddy</td></tr>
+            <tr><td>NOM (expression, geste): texte</td><td>MAX = personnage, BOT = compagnon, NARRATOR = voix off</td></tr>
+            <tr><td>expressions</td><td>neutral, happy, tired, surprised, angry, thinking, sad</td></tr>
+            <tr><td>gestes</td><td>typing, nod, cheer, wave, lean, shrug</td></tr>
+            <tr><td>incrustations</td><td>badge TEXTE · title TEXTE · counter $0 -> $1,000 · notif TEXTE · chart LIBELLÉ · checklist A; B; C (lue à voix haute)</td></tr>
+            <tr><td>sfx pop</td><td>Bruitage au début du plan (dossier sounds)</td></tr>
+            <tr><td>MAX: *fahh*</td><td>Joue sounds/fahh.mp3 à la place de la voix</td></tr>
+          </table>
+        </details>
+      </div>
+      <div class="row">
+        <button id="btnPreview" class="main">▶ Créer / aperçu avec la voix</button>
+        <button id="btnDraft">Rendre en brouillon (540p)</button>
+        <button id="btnFinal">Rendre en final (1080p)</button>
+      </div>
+      <div class="row"><label class="mini">Puissance du rendu <select id="power"></select></label><span id="powerInfo" class="hint"></span></div>
+      <div class="row" id="vocalRow" style="flex-wrap:wrap;gap:8px;align-items:center">
+        <label class="mini"><input type="checkbox" id="useVocal"> Utiliser un vocal déjà fait</label>
+        <span id="vocalPick" style="display:none;gap:6px;align-items:center"><select id="vocalSel"></select><button type="button" id="vocalPlay">▶ Écouter</button></span>
+        <span id="vocalInfo" class="hint">Sur ton PC · 0 token : la vidéo reprend le son d'un vocal fait dans la page Voix, au lieu de synthétiser la voix.</span>
+      </div>
+      <div id="reviewBox" class="wordEdit" hidden style="margin-top:8px">
+        <b>Verset ou hadith dans cette vidéo : relecture obligatoire</b>
+        <div class="hint" style="margin-top:2px">Le studio n'écrit ni ne corrige jamais ces textes. Vérifie chaque carte avec ta source. Le rendu final est refusé tant que la case n'est pas cochée ; elle se décoche si une carte change.</div>
+        <div id="reviewList"></div>
+        <label class="mini" style="margin-top:8px;color:var(--text);font-size:14px"><input type="checkbox" id="reviewOk"> Relu par moi : le texte arabe, la traduction et la référence sont exacts.</label>
+      </div>
+      <div id="status" class="hint"></div>
+      <ul id="warn"></ul>
+      <progress id="prog" max="1" value="0" hidden></progress>
+    </section>
+    <aside class="panel" id="stageBox">
+      <div class="stageWrap" id="stage"><p>L'aperçu apparaît ici.<br>Écris un script puis clique « Créer / aperçu ».</p></div>
+    </aside>
+    <aside class="panel" id="notesBox">
+      <h2 style="margin-top:0">Ce que je veux changer</h2>
+      <p class="hint" style="margin-top:0">Écris librement, en français : une scène, un son, une voix, ce qui ne va pas, ou rien de précis. Tu peux ajouter plusieurs commentaires. Une plage de temps est facultative.</p>
+      <textarea id="ntTxt" placeholder="Ex. : le début est trop lent, mets un son de caisse enregistreuse quand on parle d'argent, et change la voix de la fin…"></textarea>
+      <div class="row"><label class="mini">De (s) <input id="ntFrom" type="number" min="0" step="0.1" style="width:66px"></label><label class="mini">à (s) <input id="ntTo" type="number" min="0" step="0.1" style="width:66px"></label><button id="ntHere" title="Remplit De puis à avec la position de lecture, au clic suivant">Prendre la position de lecture</button></div>
+      <div class="row"><span class="hint">Claude · tokens, seulement quand tu le lances</span><span class="grow"></span><button id="ntAdd" class="main">Ajouter ce commentaire</button></div>
+      <div id="ntMsg" class="hint"></div>
+      <div id="ntList"></div>
+      <p class="hint">Claude les traitera à ta prochaine session : dis-lui « traite mes demandes » (tokens).</p>
+    </aside>
+  </div>
+
+  <section class="panel" id="pipeBox" hidden>
+    <h2>Qui fait quoi <span id="pipeTitle" class="mute"></span></h2>
+    <div id="pipe" class="pipe"></div>
+    <div id="pipeTok" class="hint"></div>
+  </section>
+
+  <section class="panel" id="editorBox" hidden>
+    <h2>Éditeur <span id="edInfo" class="mute"></span></h2>
+    <p class="hint">Retouches sans IA, 0 token. Clique dans les pistes pour te placer ; clique sur un plan, une voix, un mot ou un texte pour le choisir. Si tu recrées l'aperçu depuis le script, cela crée une nouvelle version sans ces retouches.</p>
+    <div class="tlWrap"><div id="tl" class="tl"></div></div>
+    <div id="rgBoxes"></div>
+    <div class="row" id="rgAllRow" hidden style="margin:0 0 6px"><span class="hint">Plusieurs plages : les remplacements sur le PC se font l'un après l'autre, du plus tardif au plus tôt ; les demandes à Claude sont seulement enregistrées.</span><span class="grow"></span><button id="rgAll" class="main">Tout appliquer</button></div>
+    <div id="rgReq" class="reqList"></div>
+    <div class="rangeBox" id="musicBox">
+      <div class="row" style="margin-top:0"><b>Musique de fond</b>
+        <select id="musPick"></select><button id="musPlay">▶ Écouter</button>
+        <label class="mini">Volume <input id="musVol" type="range" min="0" max="100" value="25" style="width:120px"> <span id="musVolN">25</span></label>
+        <span class="grow"></span><button id="musApply" class="main">Appliquer la musique</button>
+      </div>
+      <p class="hint">Sur ton PC · 0 token. La musique baisse toute seule quand la voix parle, avec un fondu au début et à la fin, et boucle si elle est trop courte. Elle est mixée tout de suite sans refaire la voix ; relance un rendu pour l'avoir dans la vidéo. Les crédits (obligatoires) sont ajoutés à la description à publier. Dans un script : <code># music: carefree 25</code>.</p>
+    </div>
+    <div class="rangeBox" id="coverBox">
+      <div class="row" style="margin-top:0;align-items:flex-start">
+        <img id="coverImg" alt="Couverture" style="width:108px;height:192px;object-fit:cover;border-radius:8px;background:#0c0d1c" hidden>
+        <div class="grow">
+          <b>Couverture</b> <span id="coverNone" class="mute">pas encore d'image : fais un aperçu puis « Refaire la couverture ».</span>
+          <div class="row"><input id="coverTxt" maxlength="80" placeholder="Texte d'accroche : 3 à 6 mots" style="flex:1;min-width:180px"><button id="coverMake">Refaire la couverture</button></div>
+          <label class="mini"><input type="checkbox" id="coverStart" checked> Mettre la couverture au début de la vidéo</label>
+          <p class="hint">Sur ton PC · 0 token. L'image (1080×1920, une image de la vidéo floutée et ton texte en gros) occupe les 0,15 premières secondes : tu la choisis en un clic comme couverture sur Instagram, TikTok ou YouTube. Cochée par défaut pour le rendu final ; si tu changes la case, elle vaut aussi pour les aperçus. Le fichier cover.jpg est aussi copié dans l'export pour montage. Dans un script : <code># cover: TON TEXTE</code>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="rangeBox pubBox" id="pubBox" hidden><b>Paquet de publication</b> <button id="pubCopy">Copier</button><pre id="pubTxt"></pre></div>
+    <div class="row wordEdit" id="capEdit" hidden>
+      <span>Sous-titre du mot choisi :</span><input id="capTxt"><button id="capOk" class="main">Appliquer</button><button id="capHide">Masquer ce mot</button>
+    </div>
+    <div class="row edRow">
+      <b>Plan</b><span id="shInfo" class="hint"></span>
+      <button id="shAdd">+ Insérer un plan…</button><button id="shDel" class="danger" disabled>Supprimer le plan choisi</button>
+      <span class="grow"></span><span class="tag loc">sur ton PC · 0 token</span>
+    </div>
+    <div class="wordEdit" id="shPanel" hidden>
+      <div class="row" style="margin-top:0"><span>Nouveau plan</span><select id="shPos"><option value="after">après le plan choisi</option><option value="before">avant le plan choisi</option></select><span class="hint">Écris une phrase en anglais (le studio choisit le plan tout seul) ou un petit script balisé.</span></div>
+      <textarea id="shTxt" spellcheck="false" style="min-height:74px;height:74px"></textarea>
+      <div class="row"><button id="shGo" class="main">Insérer ce plan</button><button id="shEx">Exemple</button><button id="shCancel">Annuler</button></div>
+    </div>
+    <div class="row edRow">
+      <b>Voix</b>
+      <select id="voSpk" title="Qui parle"></select><select id="voVoice" title="Quelle voix"></select>
+      <input id="voTxt" placeholder="Texte à dire, en anglais" style="flex:1;min-width:180px">
+      <button id="voAdd">+ Ajouter cette voix ici</button><button id="voSet" disabled>Remplacer la voix choisie</button>
+      <span class="tag loc">edge-tts · 0 token</span>
+    </div>
+    <div class="row edRow">
+      <b>Ma voix</b>
+      <select id="ownScope"><option value="all">pour toute la vidéo</option><option value="line">pour la voix choisie</option></select>
+      <button id="ownOpen">🎙 Poser ma propre voix…</button><span id="ownInfo" class="hint"></span>
+      <span class="grow"></span><span class="tag loc">sur ton PC · 0 token</span>
+    </div>
+    <div class="wordEdit" id="ownPanel" hidden>
+      <div class="hint" style="margin-top:0">Lis ce texte d'une traite, à ton rythme, près du micro. Le studio retrouve chaque mot avec Whisper (sur ton PC) et cale l'animation et les sous-titres sur ta voix.</div>
+      <div id="ownText" style="font-size:17px;line-height:1.6;margin:8px 0;max-height:220px;overflow:auto"></div>
+      <div class="row"><button id="ownRec" class="main">● Démarrer l'enregistrement</button><button id="ownStop" disabled>■ Arrêter et poser ma voix</button>
+        <button id="ownPick">Choisir un fichier audio…</button><input id="ownFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg" hidden><button id="ownCancel">Annuler</button><span id="ownMsg" class="hint"></span></div>
+    </div>
+    <div class="row edRow">
+      <b>Texte libre</b>
+      <input id="cfTxt" placeholder="Sous-titre sans voix" style="flex:1;min-width:180px">
+      <label class="mini">Début (s) <input id="cfS" type="number" min="0" step="0.1" style="width:72px" disabled></label>
+      <label class="mini">Fin (s) <input id="cfE" type="number" min="0" step="0.1" style="width:72px" disabled></label>
+      <button id="cfAdd">+ Ajouter ce texte ici</button><button id="cfSet" disabled>Modifier le texte choisi</button><button id="cfDel" disabled>Supprimer le texte choisi</button>
+    </div>
+    <div class="row edRow">
+      <b>Sons</b>
+      <select id="sndPick"></select><button id="sndAdd">+ Son à la position de lecture</button><button id="sndPlay">Écouter</button>
+      <label class="mini">Début (s) <input id="sndAt" type="number" min="0" step="0.1" style="width:72px" disabled></label>
+      <label class="mini">Fin (s) <input id="sndEnd" type="number" min="0" step="0.1" style="width:72px" disabled></label>
+      <button id="sndDel" disabled>Supprimer le son choisi</button>
+    </div>
+    <div class="row edRow">
+      <b>Coupes</b>
+      <button id="cutA">Début de coupe ici</button><button id="cutB" disabled>Fin de coupe ici</button><span id="cutInfo" class="hint"></span><button id="cutDel" disabled>Supprimer la coupe choisie</button>
+      <span class="grow"></span><span id="edMsg" class="hint"></span><button id="edSave" class="main">Enregistrer les retouches</button>
+    </div>
+  </section>
+
+  <section class="panel" id="libBox">
+    <div class="row" style="margin-top:0"><h2 style="margin:0">Mes vidéos animées</h2><span class="grow"></span>
+      <div class="chips"><button data-f="all" class="on">Toutes</button><button data-f="blocks">Blocs 3D</button><button data-f="stick">Stickman</button><button data-f="motion">Motion design</button><button data-f="board">Tableau blanc</button><button data-f="toon">Cartoon</button><button data-f="story">Histoire</button><button data-f="silent">Film muet</button><button data-f="silent2">Film muet 2</button><button data-f="pixel">Jeu pixel</button><button data-f="diorama">Diorama</button></div>
+      <button id="btnOutDir">Ouvrir le dossier</button></div>
+    <div id="lib" class="lib"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let mode = localStorage.getItem('ms-mode') || 'tagged';
+const EDITPAGE = location.pathname === '/modifier';
+if (EDITPAGE) { document.body.classList.add('editPage'); document.title = 'Studio — Modifier une vidéo'; }
+let project = null, builtFrom = null, lastDirected = null, LIB = [], filter = 'all';
+
+function setMode(m) {
+  mode = m; localStorage.setItem('ms-mode', m);
+  $('tabFree').classList.toggle('on', m === 'free'); $('tabTagged').classList.toggle('on', m === 'tagged');
+  $('paneFree').hidden = m !== 'free'; $('paneTagged').hidden = m !== 'tagged';
+}
+$('tabFree').onclick = () => setMode('free');
+$('tabTagged').onclick = () => setMode('tagged');
+for (const id of ['free', 'tagged']) { $(id).value = localStorage.getItem('ms-' + id) || ''; $(id).addEventListener('input', () => localStorage.setItem('ms-' + id, $(id).value)); }
+const status = (msg, err) => { $('status').textContent = msg; $('status').className = err ? 'hint err' : 'hint'; };
+const warn = (list) => { $('warn').innerHTML = ''; for (const w of list || []) { const li = document.createElement('li'); li.textContent = w; $('warn').appendChild(li); } };
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j;
+}
+const get = async (u) => (await fetch(u)).json();
+async function loadExample(name, target) { $(target).value = await (await fetch('/scripts/' + name)).text(); localStorage.setItem('ms-' + target, $(target).value); }
+$('exFree').onclick = () => loadExample('exemple_libre.txt', 'free');
+$('exTagged').onclick = () => loadExample('exemple_balise.txt', 'tagged');
+$('exStick').onclick = () => loadExample('exemple_stick.txt', 'tagged');
+$('exMotion').onclick = () => loadExample('exemple_motion.txt', 'tagged');
+$('exBoard').onclick = () => loadExample('exemple_board.txt', 'tagged');
+$('exToon').onclick = () => loadExample('exemple_toon.txt', 'tagged');
+$('exToonC').onclick = () => loadExample('exemple_toon_couleur.txt', 'tagged');
+$('exStory').onclick = () => loadExample('exemple_story.txt', 'tagged');
+$('exSilent').onclick = () => loadExample('exemple_silent.txt', 'tagged');
+$('exPixel').onclick = () => loadExample('exemple_pixel.txt', 'tagged');
+$('exDiorama').onclick = () => loadExample('exemple_diorama.txt', 'tagged');
+const STYLE = { blocks: 'Blocs 3D', stick: 'Stickman', motion: 'Motion design', board: 'Tableau blanc', toon: 'Cartoon', story: 'Histoire illustrée', silent: 'Film muet', silent2: 'Film muet 2', pixel: 'Jeu pixel', diorama: 'Diorama', cinema: 'Cinéma 3D' };
+const styleOf = (p) => STYLE[p.style] || STYLE.blocks;
+$('btnNewVid').onclick = () => { project = null; builtFrom = null; $('tagged').value = ''; $('pipeBox').hidden = $('editorBox').hidden = true; $('stage').innerHTML = '<p>Écris un script puis clique « Créer / aperçu ».</p>'; $('projSel').value = ''; setMode('tagged'); $('tagged').focus(); drawLib(); setOpen(false); };
+// une video ouverte s'affiche seule ; la bibliotheque revient quand on la ferme
+function setOpen(on) { $('libBox').hidden = on; $('openBar').hidden = !on; if (on) $('openName').textContent = 'Vidéo ouverte : ' + (LIB.find((p) => p.id === project?.id)?.title || ''); else $('stage').classList.remove('float'); }
+$('btnCloseVid').onclick = () => (EDITPAGE ? (location.href = '/mascotte') : $('btnNewVid').onclick());
+new IntersectionObserver(([e]) => $('stage').classList.toggle('float', !EDITPAGE && !e.isIntersecting && !!project), { threshold: 0.05 }).observe($('stageBox'));
+
+$('btnDirect').onclick = async () => {
+  if (!$('free').value.trim()) return status('Écris d\'abord un texte.', true);
+  const [fs0, fv] = $('freeStyle').value.split(' ');
+  let { script } = await api('/api/direct', { text: $('free').value, style: fs0 });
+  if (fv) script = script.replace(/^# style: stick\s*$/m, '# style: stick ' + fv);
+  $('tagged').value = script; lastDirected = script; localStorage.setItem('ms-tagged', script);
+  setMode('tagged');
+  status('Mise en scène prête (règles locales, 0 token). Corrige le script si besoin, puis crée l\'aperçu.');
+};
+
+// Vocal déjà fait : la vidéo reprend CE son au lieu de synthétiser la voix
+let VOC = [], builtVocal = '', vocAudio = null;
+const vocalId = () => ($('useVocal').checked && $('vocalSel').value) || '';
+const vocDur = (s) => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function vocFill() {
+  $('vocalPick').style.display = $('useVocal').checked ? 'inline-flex' : 'none';
+  const v = VOC.find((x) => x.id === $('vocalSel').value);
+  if (!$('useVocal').checked) { $('vocalInfo').textContent = "Sur ton PC · 0 token : la vidéo reprend le son d'un vocal fait dans la page Voix, au lieu de synthétiser la voix."; return; }
+  if (!VOC.length) { $('vocalInfo').innerHTML = 'Aucun vocal pour l’instant.<a href="/voix/creer">Fabrique-en un dans la page Voix</a>.'; return; }
+  $('vocalInfo').textContent = v ? 'Le texte du vocal est mis dans « Texte libre » s’il est vide. Dans un script balisé, chaque réplique est retrouvée dans le son (Whisper a déjà minuté les mots) et les plans suivent. 0 seconde de synthèse.' : '';
+}
+async function vocLoad() {
+  try { VOC = await get('/api/vocaux'); } catch { VOC = []; }
+  const keep = $('vocalSel').value;
+  $('vocalSel').innerHTML = VOC.map((v) => '<option value="' + v.id + '">' + esc(v.name || v.id) + ' · ' + esc(v.voice || '?') + ' · ' + vocDur(v.seconds) + '</option>').join('');
+  if (keep && VOC.some((v) => v.id === keep)) $('vocalSel').value = keep;
+  vocFill();
+}
+$('useVocal').onchange = async () => {
+  if ($('useVocal').checked) { await vocLoad(); const v = VOC.find((x) => x.id === $('vocalSel').value); if (v && !$('free').value.trim() && v.plain) { $('free').value = v.plain; localStorage.setItem('ms-free', v.plain); status('Texte du vocal mis dans « Texte libre ». Clique « Mettre en scène », puis crée la vidéo : elle utilisera ce son.'); } }
+  else { if (vocAudio) vocAudio.pause(); vocFill(); }
+};
+$('vocalSel').onchange = () => { if (vocAudio) vocAudio.pause(); vocFill(); const v = VOC.find((x) => x.id === $('vocalSel').value); if (v && !$('free').value.trim() && v.plain) $('free').value = v.plain; };
+$('vocalPlay').onclick = () => {
+  const id = $('vocalSel').value; if (!id) return;
+  if (vocAudio && !vocAudio.paused) { vocAudio.pause(); $('vocalPlay').textContent = '▶ Écouter'; return; }
+  vocAudio = new Audio('/vocaux/' + encodeURIComponent(id) + '/vocal.wav'); vocAudio.onended = () => { $('vocalPlay').textContent = '▶ Écouter'; };
+  vocAudio.play().catch(() => status('Impossible de jouer ce vocal.', true)); $('vocalPlay').textContent = '■ Arrêter';
+};
+
+async function ensureBuilt() {
+  const script = $('tagged').value;
+  if (!script.trim()) throw new Error(mode === 'free' ? 'Clique d\'abord sur « Mettre en scène automatiquement ».' : 'Le script est vide.');
+  if (project && builtFrom === script && builtVocal === vocalId()) return project;
+  status(/=\s*moi\b/i.test(script) ? 'Ta voix clonée est calculée sur ton PC (0 token) : compte plusieurs minutes, ne ferme pas la page…' : 'Génération de la voix… (quelques secondes ; jusqu\'à 2 minutes si la connexion est mauvaise)');
+  project = await api('/api/build', { script, by: script === lastDirected ? 'auto' : 'toi', free: script === lastDirected ? $('free').value : '', vocal: vocalId() }); builtFrom = script; builtVocal = vocalId();
+  warn(project.warnings);
+  await refreshLib();
+  return project;
+}
+function busy(b) { for (const id of ['btnPreview', 'btnDraft', 'btnFinal', 'btnDirect']) $(id).disabled = b; }
+const ZBAR = '<div class="zbar"><button data-z="back">← Retour</button><button data-z="full">Écran entier</button></div>';
+function showPreview(t = 0, paused = EDITPAGE) { $('stage').innerHTML = ZBAR + `<iframe src="/stage.html?id=${encodeURIComponent(project.id)}&preview=1${t ? '&t=' + t.toFixed(2) : ''}${paused ? '&paused=1' : ''}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; }
+
+$('btnPreview').onclick = async () => {
+  busy(true);
+  try {
+    const p = await ensureBuilt();
+    showPreview();
+    status(`Aperçu : ${p.duration.toFixed(1)} s, ${p.lines} répliques, ${p.shots} plans. Clique sur l'image pour lire ou mettre en pause.`);
+    await loadEditor(); drawPipe();
+  } catch (e) { status(e.message, true); }
+  busy(false);
+};
+
+async function doRender(quality) {
+  busy(true);
+  try {
+    const p = await ensureBuilt();
+    const { job } = await api('/api/render', { id: p.id, quality });
+    $('prog').hidden = false;
+    const t0 = Date.now();
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 700));
+      const j = await get('/api/job/' + encodeURIComponent(job));
+      $('prog').value = j.progress || 0;
+      status(`Rendu ${quality === 'final' ? 'final' : 'brouillon'} (navigateur + ffmpeg, sur ton PC) : ${Math.round((j.progress || 0) * 100)} % (${Math.round((Date.now() - t0) / 1000)} s)`);
+      if (j.state === 'done') { $('stage').innerHTML = `<video src="${j.url}?${Date.now()}" controls autoplay></video>`; status(`Vidéo prête en ${Math.round(j.seconds)} s, sans token${j.note ? ' — ' + j.note : ''}.`); break; }
+      if (j.state === 'error') throw new Error(j.error);
+    }
+    await refreshLib(); drawPipe();
+  } catch (e) { status(e.message, true); }
+  $('prog').hidden = true; busy(false);
+}
+$('btnDraft').onclick = () => doRender('draft');
+$('btnFinal').onclick = () => doRender('final');
+
+// ----- qui fait quoi -----
+function stepHtml(n, title, who, state, detail, tag, cls) {
+  const lbl = { done: 'Fait', todo: 'À faire', running: 'En cours…' }[state] || state;
+  return `<div class="step ${state}"><div class="n">${n}</div><div><b>${title}</b><div class="who">${esc(who)} <span class="tag ${cls}">${tag}</span></div><div class="st">${lbl}${detail ? ' · ' + esc(detail) : ''}</div></div></div>`;
+}
+const pct = (w) => (w && w.before != null && w.after != null ? `${w.before} % → ${w.after} %` : 'non mesuré');
+function drawPipe() {
+  setOpen(!!project);
+  const m = LIB.find((p) => p.id === project?.id);
+  $('pipeBox').hidden = !m; if (!m) return;
+  $('pipeTitle').textContent = '— ' + m.title;
+  const by = { toi: 'Toi (script écrit à la main)', auto: 'Mise en scène automatique (règles locales)', Claude: 'Claude' }[m.script_by] || 'Inconnu (projet ancien)';
+  const claude = m.script_by === 'Claude';
+  const v = m.voice, r = m.renders[m.renders.length - 1];
+  $('pipe').innerHTML =
+    stepHtml(1, 'Script et mise en scène', by, 'done', `${m.lines} répliques, ${m.shots} plans`, claude ? 'tokens Claude' : 'local · 0 token', claude ? 'tok' : 'loc') +
+    stepHtml(2, 'Voix', v ? v.by : 'edge-tts (service en ligne gratuit)', 'done', v ? `${v.seconds} s · ${v.cached}/${v.lines} reprises du cache` : '', 'en ligne · 0 token', 'loc') +
+    stepHtml(3, 'Animation', m.style === 'stick' ? 'Moteur stickman (dessin 2D, sur ton PC)' : m.style === 'motion' ? 'Moteur motion design (dessin 2D, sur ton PC)' : m.style === 'board' ? 'Moteur tableau blanc (dessin 2D, sur ton PC)' : m.style === 'toon' ? 'Moteur cartoon (dessin 2D, sur ton PC)' : m.style === 'story' ? 'Moteur histoire illustrée (dessin 2D, sur ton PC)' : m.style === 'silent' ? 'Moteur film muet (dessin 2D, sur ton PC)' : m.style === 'pixel' ? 'Moteur jeu pixel (dessin 2D, sur ton PC)' : m.style === 'diorama' ? 'Moteur diorama (3D rendu en pixels, sur ton PC)' : 'Moteur blocs 3D (Three.js, sur ton PC)', 'done', `${m.duration.toFixed(1)} s`, 'local · 0 token', 'loc') +
+    stepHtml(4, 'Rendu vidéo', 'Navigateur sans fenêtre + ffmpeg', r || m.videos.length ? 'done' : 'todo', r ? `${r.quality === 'final' ? '1080p' : '540p'} en ${r.seconds} s` : m.videos.length ? `${m.videos.length} fichier(s) vidéo` : 'clique « Rendre »', 'local · 0 token', 'loc')
+    + (m.edits?.length ? stepHtml(5, 'Retouches dans l\'éditeur', m.edits[m.edits.length - 1].by || 'Toi, dans l\'éditeur', 'done', `${m.edits.length} retouche(s) · dernière : ${m.edits[m.edits.length - 1].what} en ${m.edits[m.edits.length - 1].seconds} s`, 'local · 0 token', 'loc') : '');
+  const u = m.usage;
+  $('pipeTok').innerHTML = claude
+    ? (u ? `<b>Consommation Claude pour cette vidéo :</b> ${esc(u.model || '?')} · ${(u.tokens?.input || 0) + (u.tokens?.output || 0)} tokens · limite 5 h ${pct(u.five_hour)} · hebdomadaire ${pct(u.weekly)}` : '<b>Consommation Claude :</b> script écrit par Claude, non mesuré.')
+    : '<b>Consommation Claude pour cette vidéo : 0 token.</b> Le moteur a été écrit une fois par Claude ; fabriquer une vidéo ne lui demande plus rien.';
+}
+
+// ----- bibliotheque -----
+async function refreshLib() {
+  LIB = await get('/api/lib/mascot');
+  $('projSel').innerHTML = '<option value="">Mes vidéos (' + LIB.length + ')</option>' + LIB.map((p) => `<option value="${p.id}">${esc(p.title.slice(0, 44))} · ${styleOf(p)}</option>`).join('');
+  if (project) $('projSel').value = project.id;
+  drawLib();
+}
+function drawLib() {
+  const list = LIB.filter((p) => filter === 'all' || (p.style || 'blocks') === filter);
+  $('lib').innerHTML = list.length ? list.map((p) => {
+    const v = p.videos[0], r = p.renders[p.renders.length - 1];
+    const tok = p.script_by === 'Claude' ? (p.usage ? `${(p.usage.tokens?.input || 0) + (p.usage.tokens?.output || 0)} tokens` : 'tokens non mesurés') : '0 token';
+    return `<div class="vcard${project?.id === p.id ? ' cur' : ''}" data-id="${p.id}">
+      ${v ? `<video src="${v.url}" controls preload="metadata"></video>` : '<div class="novid">Pas encore rendu</div>'}
+      <div><div class="ttl" title="${esc(p.title)}">${esc(p.title)}</div>
+        <div class="facts"><span>${styleOf(p)}</span><span>${p.duration.toFixed(1)} s</span><span>${new Date(p.created).toLocaleDateString('fr-FR')}</span>
+          <span>Script : ${esc({ toi: 'toi', auto: 'auto', Claude: 'Claude' }[p.script_by] || '?')}</span><span>${tok}</span>${r ? `<span>Rendu ${r.seconds} s</span>` : ''}${v ? `<span>${(v.size / 1e6).toFixed(1)} Mo${v.quality === 'draft' ? ' · brouillon' : ''}</span>` : ''}</div>
+        <div class="row"><button data-act="open" class="main">Modifier</button><button data-act="dir">Dossier</button><span class="grow"></span><button data-act="del" class="danger">Supprimer</button></div></div></div>`;
+  }).join('') : '<span class="hint">Aucune vidéo dans cette catégorie.</span>';
+}
+document.querySelector('.chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; for (const x of document.querySelectorAll('.chips button')) x.classList.toggle('on', x === b); drawLib(); };
+async function openProject(id) {
+  try {
+    const p = await get('/api/lib/script?id=' + encodeURIComponent(id));
+    if (p.error) throw new Error(p.error);
+    project = { id: p.id, duration: p.duration, lines: p.lines, shots: p.shots }; builtFrom = p.script;
+    $('tagged').value = p.script; $('free').value = p.free || ''; setMode('tagged'); showPreview(0, true); warn([]);
+    status(`Vidéo ouverte : ${p.duration.toFixed(1)} s. Tu peux la retoucher dans l'éditeur ou la re-rendre.`);
+    $('projSel').value = id; drawLib(); drawPipe();
+    if (p.editable) await loadEditor(); else { $('editorBox').hidden = true; builtFrom = null; status('Vidéo ouverte. Ce projet date d\'avant l\'éditeur : recrée l\'aperçu pour pouvoir le retoucher.'); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) { status(e.message, true); }
+}
+$('projSel').onchange = () => { if ($('projSel').value) location.href = '/modifier?id=' + encodeURIComponent($('projSel').value); };
+$('lib').onclick = async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const id = b.closest('.vcard').dataset.id, p = LIB.find((x) => x.id === id);
+  if (b.dataset.act === 'open') location.href = '/modifier?id=' + encodeURIComponent(id);
+  if (b.dataset.act === 'dir') api('/api/lib/reveal', { kind: 'mascot', id, file: p.videos[0]?.name });
+  if (b.dataset.act === 'del') {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmer ?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Supprimer'; }, 3500); return; }
+    await api('/api/lib/delete', { kind: 'mascot', id });
+    if (project?.id === id) { project = null; builtFrom = null; $('pipeBox').hidden = $('editorBox').hidden = true; setOpen(false); }
+    await refreshLib(); status('Vidéo déplacée dans le dossier _corbeille du studio (récupérable).');
+  }
+};
+$('btnOutDir').onclick = () => (LIB[0] ? api('/api/lib/reveal', { kind: 'mascot', id: LIB[0].id }) : status('Aucune vidéo pour l\'instant.', true));
+
+// ----- editeur : pistes, coupes, sons, sous-titres -----
+let SB = null, ED = { snd: -1, cut: -1, shot: -1, line: -1, capF: -1, cutStart: null, fixes: [], dirty: false, cap: null, saved: '[]', lastT: 0 };
+const PX = 70; let DUR = {};
+const frame = () => document.querySelector('#stage iframe')?.contentWindow || null;
+const now = () => frame()?.__t || 0;
+const base = (f) => String(f).split(/[\\/]/).pop().replace(/\.\w+$/, '');
+async function loadEditor() {
+  SB = await get(`/output/${project.id}/storyboard.json?${Date.now()}`);
+  SB.sfxUser ||= []; SB.cuts ||= []; SB.captions = (SB.captions || []).map((c) => ({ text: c.text, s: c.s, e: c.e }));
+  $('voSpk').innerHTML = ['NARRATOR', ...Object.keys(SB.cast || {}).filter((n) => !SB.cast[n].silent)].map((n) => `<option value="${n}">${n === 'NARRATOR' ? 'Voix off (NARRATOR)' : esc(n)}</option>`).join('');
+  $('shPanel').hidden = true; $('shTxt').placeholder = EX[SB.style || 'blocks'];
+  ED = { snd: -1, cut: -1, shot: -1, line: -1, capF: -1, cutStart: null, fixes: [], dirty: false, cap: null, saved: JSON.stringify(SB.sfxUser), lastT: 0 };
+  const a = await get('/api/clip/assets');
+  $('sndPick').innerHTML = a.sounds.map((f) => `<option>${esc(f)}</option>`).join(''); DUR = a.durations || {};
+  drawReview(); drawMusic(a.music || []); drawCover();
+  $('editorBox').hidden = false; $('edMsg').textContent = ''; $('capEdit').hidden = true; drawTl();
+}
+function drawTl() {
+  const w = Math.max(600, SB.duration * PX + 40), bar = (s, e, txt, bg, attr = '', sel = false) => `<div class="seg${sel ? ' sel' : ''}" ${attr} style="left:${s * PX}px;width:${Math.max(6, (e - s) * PX - 2)}px${bg ? ';background:' + bg : ''}" title="${esc(txt)}">${esc(txt)}</div>`;
+  let h = `<div class="ruler" style="width:${w}px">` + Array.from({ length: Math.ceil(SB.duration) + 1 }, (_, s) => `<i style="left:${s * PX}px">${s}s</i>`).join('') + '</div>';
+  h += `<div class="track" style="width:${w}px"><em>Plans</em>` + SB.shots.map((s, i) => bar(s.start, s.end, `${i + 1} · ` + (s.scene || `${s.shot} · ${s.decor}`), '', `data-s="${i}"`, i === ED.shot)).join('') + '</div>';
+  h += `<div class="track" style="width:${w}px"><em>Voix</em>` + SB.lines.map((l, i) => bar(l.start, l.end, `${l.own ? '🎙 ' : ''}${l.speaker}: ${l.text}`, l.own ? '#8f3d6b' : '#5a3d8f', `data-l="${i}"`, i === ED.line)).join('') + '</div>';
+  h += `<div class="track" style="width:${w}px"><em>Sous-titres</em>` + SB.lines.map((l, li) => (l.words || []).map((x, wi) => `<div class="cap${x.w ? '' : ' fix'}${ED.cap && ED.cap[0] === li && ED.cap[1] === wi ? ' sel' : ''}" data-l="${li}" data-w="${wi}" style="left:${x.s * PX}px;width:${Math.max(6, (x.e - x.s) * PX - 1)}px" title="Clic pour corriger">${esc(x.w || '—')}</div>`).join('')).join('') + '</div>';
+  h += `<div class="track" style="width:${w}px"><em>Textes libres</em>` + SB.captions.map((c, j) => `<div class="cap capf${j === ED.capF ? ' sel' : ''}" data-f="${j}" style="left:${c.s * PX}px;width:${Math.max(10, (c.e - c.s) * PX - 1)}px" title="${esc(c.text)}">${esc(c.text)}</div>`).join('') + '</div>';
+  h += `<div class="track snd" style="width:${w}px"><em>Sons</em>` + (SB.sfxAuto || []).map((s) => `<div class="sn" style="left:${s.at * PX}px;opacity:.55;cursor:default" title="Son automatique">♪ ${esc(base(s.file))}</div>`).join('')
+    + SB.sfxUser.map((s, j) => `<div class="sn${j === ED.snd ? ' on' : ''}" data-j="${j}" style="left:${s.at * PX}px;width:${Math.max(44, (s.dur || DUR[s.file] || 0.6) * PX)}px;overflow:hidden" title="Glisse pour déplacer">♪ ${esc(base(s.file))}</div>`).join('') + '</div>';
+  h += SB.cuts.map((c, j) => `<div class="cut" data-c="${j}" style="position:absolute;top:18px;bottom:0;left:${c[0] * PX}px;width:${(c[1] - c[0]) * PX}px;background:${j === ED.cut ? 'rgba(255,90,90,.6)' : 'rgba(255,90,90,.33)'};border:1px solid #ff8f8f;z-index:2;cursor:pointer" title="Passage coupé : ${c[0].toFixed(2)} → ${c[1].toFixed(2)} s"></div>`).join('');
+  h += '<div id="ph" class="ph"></div>';
+  $('tl').innerHTML = h; $('tl').style.width = w + 'px';
+  const cutLen = SB.cuts.reduce((n, c) => n + c[1] - c[0], 0);
+  $('edInfo').textContent = `— ${SB.duration.toFixed(1)} s${cutLen ? `, ${(SB.duration - cutLen).toFixed(1)} s après coupes` : ''}${ED.dirty ? ' · retouches non enregistrées' : ''}`;
+  const snd = SB.sfxUser[ED.snd];
+  $('sndAt').disabled = $('sndEnd').disabled = !snd;
+  if (snd && document.activeElement !== $('sndAt')) $('sndAt').value = snd.at.toFixed(2);
+  if (snd && document.activeElement !== $('sndEnd')) $('sndEnd').value = (snd.at + (snd.dur || DUR[snd.file] || 0)).toFixed(2);
+  const cf = SB.captions[ED.capF];
+  $('cfS').disabled = $('cfE').disabled = $('cfSet').disabled = $('cfDel').disabled = !cf;
+  if (cf && document.activeElement !== $('cfS')) $('cfS').value = cf.s.toFixed(2);
+  if (cf && document.activeElement !== $('cfE')) $('cfE').value = cf.e.toFixed(2);
+  const own = SB.lines.filter((l) => l.own).length; $('ownInfo').textContent = own ? `${own} réplique(s) sur ${SB.lines.length} avec ta voix` : '';
+  $('shDel').disabled = ED.shot < 0 || SB.shots.length < 2; $('voSet').disabled = ED.line < 0;
+  $('shInfo').textContent = ED.shot >= 0 ? `plan ${ED.shot + 1} choisi (sur ${SB.shots.length})` : `${SB.shots.length} plans · clique sur un plan pour le choisir`;
+  $('sndDel').disabled = ED.snd < 0; $('cutDel').disabled = ED.cut < 0; $('cutB').disabled = ED.cutStart == null;
+  $('cutInfo').textContent = ED.cutStart != null ? `Début à ${ED.cutStart.toFixed(2)} s : place-toi à la fin puis clique « Fin de coupe ici ».` : '';
+}
+setInterval(() => {
+  if (!SB) return; const ph = $('ph'), t = now(); if (ph) ph.style.left = t * PX + 'px';
+  // un son pas encore enregistre s'entend quand meme pendant la lecture
+  if (t > ED.lastT && t - ED.lastT < 0.5) { for (const s of SB.sfxUser) if (s.at > ED.lastT && s.at <= t && !ED.saved.includes(JSON.stringify(s))) { const a = new Audio('/sounds/' + encodeURIComponent(s.file)); a.volume = Math.min(1, s.volume ?? 0.8); a.play().catch(() => {}); if (s.dur) setTimeout(() => a.pause(), s.dur * 1000); } }
+  ED.lastT = t;
+}, 50);
+const touch = () => { ED.dirty = true; drawTl(); };
+let drag = null;
+$('tl').onpointerdown = (e) => {
+  const sn = e.target.closest('.sn[data-j]'), cut = e.target.closest('.cut'), cap = e.target.closest('.cap');
+  if (sn) { ED.snd = +sn.dataset.j; ED.cut = -1; drag = { j: ED.snd, x: e.clientX, at: SB.sfxUser[ED.snd].at }; $('tl').setPointerCapture(e.pointerId); drawTl(); return; }
+  if (cut) { ED.cut = +cut.dataset.c; ED.snd = -1; drawTl(); return; }
+  const cf = e.target.closest('.capf'), sg = e.target.closest('.seg[data-s]'), vl = e.target.closest('.seg[data-l]');
+  if (cf) { ED.capF = +cf.dataset.f; $('cfTxt').value = SB.captions[ED.capF].text; drawTl(); return; }
+  if (sg) ED.shot = +sg.dataset.s;
+  if (vl) { ED.line = +vl.dataset.l; const l = SB.lines[ED.line]; $('voTxt').value = l.text; $('voSpk').value = l.speaker; $('voVoice').value = l.voice || ''; }
+  if (cap) { ED.cap = [+cap.dataset.l, +cap.dataset.w]; $('capEdit').hidden = false; $('capTxt').value = SB.lines[ED.cap[0]].words[ED.cap[1]].w; drawTl(); setTimeout(() => { $('capTxt').focus(); $('capTxt').select(); }, 0); return; }
+  const t = Math.max(0, Math.min(SB.duration, (e.clientX - $('tl').getBoundingClientRect().left) / PX));
+  const f = frame(); if (f?.__audio) { f.__audio.currentTime = t; f.renderAt(t); }
+  if (sg || vl) drawTl();
+};
+$('tl').onpointermove = (e) => { if (!drag) return; const s = SB.sfxUser[drag.j]; s.at = Math.max(0, +(drag.at + (e.clientX - drag.x) / PX).toFixed(2)); ED.dirty = true; const el = $('tl').querySelector(`.sn[data-j="${drag.j}"]`); if (el) el.style.left = s.at * PX + 'px'; };
+$('tl').onpointerup = () => { if (drag) { drag = null; drawTl(); } };
+function setCap(v) { if (!ED.cap) return; const [li, wi] = ED.cap; SB.lines[li].words[wi].w = v; ED.fixes.push({ line: li, word: wi, w: v }); $('capTxt').value = v; touch(); }
+$('capOk').onclick = () => setCap($('capTxt').value.trim());
+$('capTxt').onkeydown = (e) => { if (e.key === 'Enter') setCap($('capTxt').value.trim()); };
+$('capHide').onclick = () => setCap('');
+$('sndAdd').onclick = () => { if (!$('sndPick').value) return; SB.sfxUser.push({ file: $('sndPick').value, at: +now().toFixed(2), volume: 0.8 }); ED.snd = SB.sfxUser.length - 1; touch(); };
+$('sndPlay').onclick = () => $('sndPick').value && new Audio('/sounds/' + encodeURIComponent($('sndPick').value)).play();
+$('sndAt').onchange = () => { const s = SB.sfxUser[ED.snd]; if (!s) return; s.at = Math.max(0, +(parseFloat($('sndAt').value) || 0).toFixed(2)); touch(); };
+$('sndEnd').onchange = () => { const s = SB.sfxUser[ED.snd]; if (!s) return; const d = (parseFloat($('sndEnd').value) || 0) - s.at; if (d > 0.05) s.dur = +d.toFixed(2); else delete s.dur; touch(); };
+$('sndDel').onclick = () => { if (ED.snd >= 0) { SB.sfxUser.splice(ED.snd, 1); ED.snd = -1; touch(); } };
+$('cutA').onclick = () => { ED.cutStart = +now().toFixed(2); drawTl(); };
+$('cutB').onclick = () => { const t = +now().toFixed(2); if (t - ED.cutStart < 0.05) { $('cutInfo').textContent = 'La fin de la coupe doit être après son début.'; return; } SB.cuts.push([ED.cutStart, t]); SB.cuts.sort((a, b) => a[0] - b[0]); ED.cutStart = null; touch(); };
+$('cutDel').onclick = () => { if (ED.cut >= 0) { SB.cuts.splice(ED.cut, 1); ED.cut = -1; touch(); } };
+async function saveEdits() {
+  await api('/api/project/save', { id: project.id, sfxUser: SB.sfxUser, cuts: SB.cuts, fixes: ED.fixes, captions: SB.captions, music: SB.music ? { name: base(SB.music.name), volume: SB.music.volume } : null });
+  ED.fixes = []; ED.dirty = false; ED.saved = JSON.stringify(SB.sfxUser);
+}
+$('edSave').onclick = async () => {
+  $('edSave').disabled = true; $('edMsg').textContent = 'Enregistrement…';
+  try {
+    const t = now(); await saveEdits();
+    showPreview(t);
+    $('edMsg').textContent = 'Retouches enregistrées. Lance un rendu pour obtenir la vidéo.'; drawTl();
+  } catch (e) { $('edMsg').textContent = 'Erreur : ' + e.message; }
+  $('edSave').disabled = false;
+};
+
+// ----- editeur complet : plans, voix, textes libres. Tout se fait sur le PC, sans token -----
+const EX = { diorama: '[cafe]\nSAM: I lent him the money.\nALEX: And he never paid you back.', pixel: '[battle DOUBT; BELIEVE]\nNARRATOR: Then doubt attacked again.', silent: '[chase | street]\nNARRATOR: He ran after it through the whole town.', story: '[scene ship; The fleet arrives]\nNARRATOR: Then the ships appeared on the horizon.', toon: '[shock | street]\nMAX (surprised): Wait. Where did all my money go?', board: '[draw bulb; One simple idea]\nNARRATOR: Then one question changed everything.', blocks: '[close | badge 3:12 AM]\nMAX (tired): One more hour.', stick: '[idea]\nNARRATOR: Then one question changed everything.', motion: '[stat $10,000; per month]\nNARRATOR: That is ten thousand dollars a month.' };
+get('/api/voices').then((v) => {
+  const opt = (x) => `<option value="${esc(x.id)}">${esc(x.label.split(' · ')[0])}} (${x.gender === 'male' ? 'homme' : 'femme'}, ${esc(x.locale)})</option>`;
+  const en = (x) => x.locale.startsWith('en-');
+  const grp = (t, a) => a.length ? `<optgroup label="${t}">${a.map(opt).join('')}</optgroup>` : '';
+  const alias = (x) => !x.id.includes('-');
+  $('voVoice').innerHTML = '<option value="">Voix du personnage</option>'
+    + v.filter((x) => x.id === 'moi').map((x) => '<option value="moi">moi (ta voix clonée, lent)</option>').join('')
+    + grp('Anglais · en ligne (préférées)', v.filter((x) => x.engine === 'edge' && en(x) && alias(x)))
+    + grp('Anglais · sur ton PC (Kokoro, hors ligne)', v.filter((x) => x.engine === 'kokoro' && en(x)))
+    + grp('Anglais · en ligne (autres)', v.filter((x) => x.engine === 'edge' && en(x) && !alias(x)))
+    + grp('Autres langues', v.filter((x) => x.engine !== 'clone' && !en(x)));
+});
+// une retouche de structure : les retouches en attente sont enregistrees d'abord, puis le serveur recale tout
+async function structEdit(body, btn) {
+  if (!project || !SB) return null;
+  const msg = (m) => ($('edMsg').textContent = m);
+  btn.disabled = true; msg('Retouche en cours sur ton PC…');
+  let out = null;
+  try {
+    if (ED.dirty) await saveEdits();
+    const t = now();
+    const r = await api('/api/project/edit', { id: project.id, ...body });
+    Object.assign(project, { duration: r.duration, lines: r.lines, shots: r.shots });
+    warn(r.warnings); showPreview(Math.max(0, Math.min(t, r.duration - 0.2)));
+    await loadEditor(); await refreshLib(); drawPipe();
+    msg(`${r.done} en ${r.seconds} s, sur ton PC, 0 token${r.voices ? ` (${r.voices} voix par edge-tts)` : ''}. Lance un rendu pour obtenir la vidéo.`);
+    out = r;
+  } catch (e) { msg('Erreur : ' + e.message); }
+  btn.disabled = false; drawTl();
+  return out;
+}
+// ----- ma propre voix : micro ou fichier, puis Whisper sur le PC -----
+let REC = null;
+const ownLines = () => ($('ownScope').value === 'line' && ED.line >= 0 ? [SB.lines[ED.line]] : SB.lines).filter((l) => !/^\*[a-z0-9_-]+\*$/i.test(l.text));
+function ownDraw() { $('ownText').innerHTML = ownLines().map((l) => `<div>${esc(l.text)}</div>`).join(''); const n = ownLines().reduce((k, l) => k + l.text.split(/\s+/).length, 0); $('ownMsg').textContent = `${n} mots, environ ${Math.round(n / 2.5)} s de lecture.`; }
+$('ownOpen').onclick = () => {
+  if ($('ownScope').value === 'line' && ED.line < 0) { $('edMsg').textContent = 'Clique d\'abord sur une voix dans la piste Voix, ou choisis « pour toute la vidéo ».'; return; }
+  $('ownPanel').hidden = !$('ownPanel').hidden; if (!$('ownPanel').hidden) ownDraw();
+};
+$('ownScope').onchange = () => { if (!$('ownPanel').hidden) ownDraw(); };
+$('ownCancel').onclick = () => { if (REC) { REC.cancel = true; REC.mr.stop(); } $('ownPanel').hidden = true; };
+async function ownSend(blob, ext) {
+  const msg = (m) => ($('ownMsg').textContent = m);
+  try {
+    msg('Envoi de l\'enregistrement…');
+    const r = await fetch(`/api/project/upload?id=${encodeURIComponent(project.id)}&ext=${ext}`, { method: 'POST', body: blob });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur');
+    msg('Whisper cherche chaque mot sur ton PC (compte environ la durée de l\'enregistrement)…');
+    const body = { op: 'ownVoice', file: j.file }; if ($('ownScope').value === 'line' && ED.line >= 0) body.line = ED.line;
+    const out = await structEdit(body, $('ownStop'));
+    $('ownStop').disabled = true;
+    if (out) { $('ownPanel').hidden = true; $('edMsg').textContent = `${out.done} en ${out.seconds} s — ${out.by}. Lance un rendu pour obtenir la vidéo.`; } else msg($('edMsg').textContent);
+  } catch (e) { msg('Erreur : ' + e.message); }
+}
+$('ownRec').onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true } });
+    frame()?.__audio?.pause();
+    const mr = new MediaRecorder(stream), chunks = [], t0 = Date.now();
+    REC = { mr, cancel: false };
+    mr.ondataavailable = (e) => chunks.push(e.data);
+    mr.onstop = () => { stream.getTracks().forEach((t) => t.stop()); clearInterval(tick); $('ownRec').disabled = false; const r = REC; REC = null; if (!r.cancel) ownSend(new Blob(chunks, { type: mr.mimeType }), /ogg/.test(mr.mimeType) ? 'ogg' : /mp4/.test(mr.mimeType) ? 'm4a' : 'webm'); };
+    const tick = setInterval(() => { $('ownMsg').textContent = `● Enregistrement en cours : ${Math.round((Date.now() - t0) / 1000)} s`; }, 500);
+    mr.start(); $('ownRec').disabled = true; $('ownStop').disabled = false;
+  } catch (e) { $('ownMsg').textContent = 'Micro indisponible (' + e.message + '). Enregistre avec ton téléphone ou l\'Enregistreur vocal de Windows, puis « Choisir un fichier audio ».'; }
+};
+$('ownStop').onclick = () => { if (REC) { $('ownStop').disabled = true; REC.mr.stop(); } };
+$('ownPick').onclick = () => $('ownFile').click();
+$('ownFile').onchange = () => { const f = $('ownFile').files[0]; if (!f) return; const ext = (f.name.split('.').pop() || '').toLowerCase(); $('ownFile').value = ''; ownSend(f, ext); };
+
+const shotAt = (t) => { const i = SB.shots.findIndex((s) => t >= s.start && t < s.end); return i < 0 ? SB.shots.length - 1 : i; };
+$('shAdd').onclick = () => { $('shPanel').hidden = !$('shPanel').hidden; if (!$('shPanel').hidden) $('shTxt').focus(); };
+$('shCancel').onclick = () => { $('shPanel').hidden = true; };
+$('shEx').onclick = () => { $('shTxt').value = EX[SB.style || 'blocks']; };
+$('shGo').onclick = async () => {
+  if (!$('shTxt').value.trim()) { $('edMsg').textContent = 'Écris d\'abord le texte du plan à insérer.'; return; }
+  const baseShot = ED.shot >= 0 ? ED.shot : shotAt(now());
+  const r = await structEdit({ op: 'addShot', at: $('shPos').value === 'before' ? baseShot : baseShot + 1, script: $('shTxt').value }, $('shGo'));
+  if (r) $('shTxt').value = '';
+};
+$('shDel').onclick = () => {
+  const b = $('shDel');
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `Confirmer : supprimer le plan ${ED.shot + 1} ?`; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Supprimer le plan choisi'; }, 3500); return; }
+  b.dataset.sure = ''; b.textContent = 'Supprimer le plan choisi';
+  structEdit({ op: 'delShot', shot: ED.shot }, b);
+};
+$('voAdd').onclick = async () => {
+  if (!$('voTxt').value.trim()) { $('edMsg').textContent = 'Écris d\'abord le texte à dire.'; return; }
+  const r = await structEdit({ op: 'addLine', at: now(), text: $('voTxt').value, speaker: $('voSpk').value, voice: $('voVoice').value }, $('voAdd'));
+  if (r) $('voTxt').value = '';
+};
+$('voSet').onclick = async () => {
+  if (ED.line < 0) return;
+  if (!$('voTxt').value.trim()) { $('edMsg').textContent = 'Écris d\'abord le texte à dire.'; return; }
+  const r = await structEdit({ op: 'setLine', line: ED.line, text: $('voTxt').value, voice: $('voVoice').value }, $('voSet'));
+  if (r) $('voTxt').value = '';
+};
+$('cfAdd').onclick = () => {
+  const text = $('cfTxt').value.trim(); if (!text) { $('edMsg').textContent = 'Écris d\'abord le texte à afficher.'; return; }
+  const s = Math.min(+now().toFixed(2), Math.max(0, SB.duration - 0.5)), e = Math.min(SB.duration, +(s + Math.max(1.2, text.split(/\s+/).length * 0.4)).toFixed(2));
+  SB.captions.push({ text, s, e }); ED.capF = SB.captions.length - 1; $('edMsg').textContent = 'Texte ajouté : enregistre les retouches pour le voir dans l\'aperçu.'; touch();
+};
+$('cfSet').onclick = () => { const c = SB.captions[ED.capF], text = $('cfTxt').value.trim(); if (!c || !text) return; c.text = text; touch(); };
+$('cfS').onchange = () => { const c = SB.captions[ED.capF]; if (!c) return; const d = c.e - c.s; c.s = Math.max(0, Math.min(SB.duration - 0.3, +(parseFloat($('cfS').value) || 0).toFixed(2))); c.e = Math.min(SB.duration, +(c.s + d).toFixed(2)); touch(); };
+$('cfE').onchange = () => { const c = SB.captions[ED.capF]; if (!c) return; c.e = Math.min(SB.duration, Math.max(c.s + 0.3, +(parseFloat($('cfE').value) || 0).toFixed(2))); touch(); };
+$('cfDel').onclick = () => { if (ED.capF >= 0) { SB.captions.splice(ED.capF, 1); ED.capF = -1; $('cfTxt').value = ''; touch(); } };
+
+// ----- versets et hadiths : relecture obligatoire avant le rendu final -----
+function drawReview() {
+  const cards = (SB?.shots || []).filter((s) => s.scene === 'verse').map((s) => s.sceneArg || '');
+  $('reviewBox').hidden = !cards.length; if (!cards.length) return;
+  $('reviewList').innerHTML = cards.map((c, i) => { const [ar, tr, ref] = c.split(';').map((x) => x.trim()); return `<div class="card" style="margin-top:8px"><div dir="rtl" style="font-size:24px;line-height:1.9">${esc(ar || '(texte arabe manquant)')}</div><div style="margin-top:4px">${esc(tr || '(traduction manquante)')}</div><div class="mute">${esc(ref || '(référence manquante)')}</div></div>`; }).join('');
+  $('reviewOk').checked = SB.reviewed === JSON.stringify(cards);
+}
+$('reviewOk').onchange = async () => {
+  try { await api('/api/project/review', { id: project.id, ok: $('reviewOk').checked }); SB.reviewed = $('reviewOk').checked ? JSON.stringify(SB.shots.filter((s) => s.scene === 'verse').map((s) => s.sceneArg || '')) : undefined; status($('reviewOk').checked ? 'Relecture notée. Le rendu final est autorisé pour ce texte.' : 'Relecture retirée : le rendu final est de nouveau refusé.'); }
+  catch (e) { status(e.message, true); }
+};
+$('btnNewVid').addEventListener('click', () => { $('reviewBox').hidden = true; });
+
+// ----- puissance du rendu -----
+function drawPower(p) {
+  $('power').innerHTML = p.options.map((o) => `<option value="${o.id}" ${o.id === p.mode ? 'selected' : ''}>${o.label} — ${o.workers} navigateur${o.workers > 1 ? 's' : ''}</option>`).join('');
+  const o = p.options.find((x) => x.id === p.mode);
+  $('powerInfo').textContent = `${o.desc} Ton PC : ${p.pc.cores} cœurs logiques, ${p.pc.ram} Go de mémoire (${p.pc.free} Go libres).`;
+}
+get('/api/lib/power').then(drawPower);
+$('power').onchange = async () => drawPower(await api('/api/lib/power', { mode: $('power').value }));
+
+// ----- page Modifier : plage de temps, demandes a Claude, export, publication -----
+const RG_HINT = {
+  free: ['Écris en anglais ce qui doit être dit à la place de cette plage. Le studio la remet en scène tout seul (0 token).', 'Sur ton PC · 0 token', 'Remplacer la plage'],
+  tagged: ['[stat $3,000; a month]\nNARRATOR: Say you take home three thousand a month.', 'Sur ton PC · 0 token · même syntaxe qu\'à la création', 'Remplacer la plage'],
+  claude: ['Dis en français ce que tu veux changer dans cette plage (ex. : « mets un graphique et rends la phrase plus drôle »).', 'Claude · tokens · traité à ta prochaine session avec Claude (dis-lui « traite mes demandes »)', 'Envoyer la demande'],
+};
+const BOXHTML = `<div class="row" style="margin-top:0"><b>Modifier une plage</b>
+  <label class="mini">De (s) <input class="rgFrom" type="number" min="0" step="0.1" style="width:72px"></label>
+  <label class="mini">à (s) <input class="rgTo" type="number" min="0" step="0.1" style="width:72px"></label>
+  <button class="rgHere" title="Début = position de lecture">Début ici</button><button class="rgHereEnd" title="Fin = position de lecture">Fin ici</button>
+  <span class="grow"></span>
+  <span class="rgSeg"><button data-rg="free" class="on">Texte libre</button><button data-rg="tagged">Balises</button><button data-rg="claude">Demander à Claude</button></span>
+  <button class="rgPlus" title="Ajouter une autre plage à modifier en même temps">+</button><button class="rgDel" title="Retirer cette plage" hidden>✕</button>
+</div>
+<textarea class="rgTxt" placeholder=""></textarea>
+<div class="row"><span class="rgWho hint">Sur ton PC · 0 token</span><span class="grow"></span><button class="rgGo main">Remplacer la plage</button></div>`;
+let activeBox = null;
+const boxes = () => [...document.querySelectorAll('#rgBoxes .rangeBox')];
+function addBox() {
+  const el = document.createElement('div'); el.className = 'rangeBox'; el.innerHTML = BOXHTML; el.dataset.rg = 'free';
+  const q = (c) => el.querySelector('.' + c);
+  q('rgTxt').placeholder = RG_HINT.free[0];
+  el.querySelector('.rgSeg').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return; el.dataset.rg = b.dataset.rg;
+    for (const x of el.querySelectorAll('.rgSeg button')) x.classList.toggle('on', x === b);
+    q('rgTxt').placeholder = RG_HINT[b.dataset.rg][0]; q('rgWho').textContent = RG_HINT[b.dataset.rg][1]; q('rgGo').textContent = RG_HINT[b.dataset.rg][2];
+  };
+  q('rgHere').onclick = () => { q('rgFrom').value = now().toFixed(1); };
+  q('rgHereEnd').onclick = () => { q('rgTo').value = now().toFixed(1); };
+  q('rgPlus').onclick = () => { addBox().scrollIntoView({ block: 'nearest' }); };
+  q('rgDel').onclick = () => { el.remove(); if (activeBox === el) activeBox = boxes()[0] || null; syncBoxes(); };
+  q('rgGo').onclick = async () => { const r = await applyBox(el, true); if (r === 'ok') q('rgTxt').value = ''; };
+  el.addEventListener('focusin', () => { activeBox = el; for (const b of boxes()) b.style.outline = ''; if (boxes().length > 1) el.style.outline = '2px solid #ffd83d55'; });
+  $('rgBoxes').appendChild(el); addDictee(q('rgTxt')); activeBox = el; syncBoxes(); return el;
+}
+function syncBoxes() { const n = boxes().length; for (const b of boxes()) b.querySelector('.rgDel').hidden = n < 2; $('rgAllRow').hidden = n < 2; }
+// lit une boite : renvoie { from, to, txt, mode } ou une erreur lisible
+function readBox(el) {
+  const q = (c) => el.querySelector('.' + c), from = +q('rgFrom').value, to = +q('rgTo').value, txt = q('rgTxt').value.trim(), mode = el.dataset.rg;
+  if (!(to > from)) return { err: 'Choisis une plage : la fin doit être après le début.' };
+  if (!txt) return { err: 'Écris d\'abord le texte de remplacement.' };
+  if (mode === 'tagged' && !/^\s*\[/m.test(txt)) return { err: 'En mode Balises, commence par un plan entre crochets, par exemple [stat $500; saved].' };
+  return { from, to, txt, mode };
+}
+// applique une boite ; renvoie 'ok' ou 'erreur'
+async function applyBox(el, alone) {
+  const msg = (m) => ($('edMsg').textContent = m), b = readBox(el);
+  if (b.err) { msg(b.err); return 'erreur'; }
+  if (b.mode === 'claude') { await api('/api/project/request', { id: project.id, from: b.from, to: b.to, text: b.txt }); if (alone) msg('Demande enregistrée : Claude la traitera à ta prochaine session (0 token tant que tu ne la lances pas).'); await drawRequests(); return 'ok'; }
+  const r = await structEdit({ op: 'replaceRange', from: b.from, to: b.to, script: b.txt }, el.querySelector('.rgGo'));
+  return r ? 'ok' : 'erreur';
+}
+$('rgAll').onclick = async () => {
+  const msg = (m) => ($('edMsg').textContent = m), list = boxes().map((el) => ({ el, b: readBox(el) }));
+  const bad = list.findIndex((x) => x.b.err); if (bad >= 0) return msg(`Plage ${bad + 1} : ${list[bad].b.err}`);
+  const loc = list.filter((x) => x.b.mode !== 'claude').sort((a, c) => c.b.from - a.b.from);
+  for (let i = 1; i < loc.length; i++) if (loc[i].b.to > loc[i - 1].b.from) return msg('Deux plages à remplacer sur le PC se chevauchent : sépare-les.');
+  $('rgAll').disabled = true; let n = 0;
+  try {
+    for (const x of list.filter((y) => y.b.mode === 'claude')) { await applyBox(x.el, false); n++; x.el.querySelector('.rgTxt').value = ''; }
+    for (const x of loc) { const r = await applyBox(x.el, false); if (r !== 'ok') { msg(`Arrêté à la plage ${list.indexOf(x) + 1} : ${$('edMsg').textContent}`); $('rgAll').disabled = false; return; } n++; x.el.querySelector('.rgTxt').value = ''; }
+    for (const x of list.slice(1)) x.el.remove();
+    syncBoxes();
+    msg(`${n} plage(s) traitée(s). ${loc.length ? 'Lance un rendu pour obtenir la vidéo.' : ''}`);
+  } catch (e) { msg('Erreur : ' + e.message); }
+  $('rgAll').disabled = false;
+};
+// double-clic sur un plan : la boite de plage prend son debut et sa fin exacts
+$('tl').ondblclick = (e) => {
+  const sg = e.target.closest('.seg[data-s]'); if (!sg || !SB) return;
+  const s = SB.shots[+sg.dataset.s], el = activeBox && activeBox.isConnected ? activeBox : boxes()[0];
+  el.querySelector('.rgFrom').value = s.start.toFixed(2); el.querySelector('.rgTo').value = s.end.toFixed(2);
+  const f = frame(); if (f?.__audio) { f.__audio.currentTime = s.start; f.renderAt(s.start); }
+  $('edMsg').textContent = `Plan ${+sg.dataset.s + 1} : plage ${s.start.toFixed(2)} s → ${s.end.toFixed(2)} s prête dans la boîte « Modifier une plage ».`;
+  el.scrollIntoView({ block: 'nearest' });
+};
+async function drawRequests() {
+  if (!project) return;
+  const { list } = await api('/api/project/request', { id: project.id });
+  const all = list.map((r, i) => ({ ...r, i })), reqs = all.filter((r) => r.kind !== 'note'), notes = all.filter((r) => r.kind === 'note');
+  const ok = (r) => r.state === 'fait';
+  $('rgReq').innerHTML = reqs.length ? '<b style="font-size:13px">Demandes à Claude</b>' + reqs.map((r) => `<div>${(r.from || 0).toFixed(1)} s → ${(r.to || 0).toFixed(1)} s · ${esc(r.text)} · <i>${esc(r.state)}</i>${r.reponse ? ' · ' + esc(r.reponse) : ''} <button data-rm="${r.i}">Retirer</button></div>`).join('') : '';
+  $('ntList').innerHTML = notes.map((r) => `<div class="noteItem${ok(r) ? ' done' : ''}">${r.from != null ? `<b>${r.from.toFixed(1)} s${r.to ? ' → ' + r.to.toFixed(1) + ' s' : ''}</b> · ` : ''}${esc(r.text)}<div><i>${ok(r) ? 'fait' : esc(r.state)}</i>${r.reponse ? ' · ' + esc(r.reponse) : ''} <button data-rm="${r.i}">Retirer</button></div></div>`).join('');
+}
+$('rgReq').onclick = $('ntList').onclick = async (e) => { const b = e.target.closest('button[data-rm]'); if (!b) return; await api('/api/project/request', { id: project.id, remove: +b.dataset.rm }); drawRequests(); };
+// zone « Ce que je veux changer » : commentaires libres, plage facultative
+let ntStep = 0;
+$('ntHere').onclick = () => {
+  const t = +now().toFixed(1);
+  if (ntStep === 0 || !(t > +$('ntFrom').value)) { $('ntFrom').value = t; $('ntTo').value = ''; ntStep = 1; $('ntHere').textContent = 'Prendre la fin (position de lecture)'; }
+  else { $('ntTo').value = t; ntStep = 0; $('ntHere').textContent = 'Prendre la position de lecture'; }
+};
+$('ntAdd').onclick = async () => {
+  const text = $('ntTxt').value.trim(); if (!project) return;
+  if (!text) { $('ntMsg').textContent = 'Écris d\'abord ce que tu veux changer (ou dicte-le avec le micro).'; return; }
+  const from = $('ntFrom').value, to = $('ntTo').value;
+  await api('/api/project/request', { id: project.id, kind: 'note', text, ...(from !== '' ? { from: +from } : {}), ...(to !== '' ? { to: +to } : {}) });
+  $('ntTxt').value = ''; $('ntFrom').value = $('ntTo').value = ''; ntStep = 0; $('ntHere').textContent = 'Prendre la position de lecture';
+  $('ntMsg').textContent = 'Commentaire rangé. Il sera traité à ta prochaine session avec Claude.'; drawRequests();
+};
+addDictee($('ntTxt')); addBox();
+// agrandissement du lecteur : la page parente remplit la fenêtre (le lecteur est dans une iframe)
+function zoomOn(on) {
+  const st = $('stage'); st.classList.toggle('zoom', on);
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  st.querySelector('iframe')?.contentWindow?.postMessage({ ms: 'zoomState', on }, '*');
+}
+addEventListener('message', (e) => { if (e.data?.ms === 'zoom') zoomOn(!$('stage').classList.contains('zoom')); if (e.data?.ms === 'zoomClose') zoomOn(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('stage').classList.contains('zoom') && !document.fullscreenElement) zoomOn(false); });
+document.addEventListener('fullscreenchange', () => { const b = document.querySelector('#stage [data-z="full"]'); if (b) b.textContent = document.fullscreenElement ? 'Quitter l\'écran entier' : 'Écran entier'; });
+$('stage').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-z]'); if (!b) return;
+  if (b.dataset.z === 'back') zoomOn(false);
+  else if (document.fullscreenElement) document.exitFullscreen(); else $('stage').requestFullscreen().catch(() => { b.textContent = 'Écran entier indisponible ici'; });
+});
+$('btnExport').onclick = async () => {
+  if (!project) return;
+  try { const r = await api('/api/project/export', { id: project.id }); status(`Dossier « pour-montage » prêt (${r.files.join(', ')}), sur ton PC, 0 token.${r.note ? ' Attention : ' + r.note + '.' : ''}`, !!r.note); api('/api/lib/reveal', { kind: 'mascot', id: project.id }); }
+  catch (e) { status(e.message, true); }
+};
+async function drawPublication() {
+  $('pubBox').hidden = true; if (!project) return;
+  try {
+    const r = await fetch(`/output/${project.id}/publication.json?${Date.now()}`); if (!r.ok) return;
+    const j = await r.json();
+    $('pubTxt').textContent = `Chaîne : ${j.channel || '?'}\n\nTitres :\n- ${(j.titles || []).join('\n- ')}\n\n${j.description || ''}\n\n${j.hashtags || ''}`;
+    $('pubBox').hidden = false;
+  } catch {}
+}
+// musique de fond et couverture (sur le PC, 0 token)
+let MUS = {};
+async function drawMusic(list) {
+  try { MUS = await get('/sounds/CREDITS.json?' + Date.now()); } catch { MUS = {}; }
+  const cur = SB.music ? base(SB.music.name) : '';
+  $('musPick').innerHTML = '<option value="">Aucune musique</option>' + list.map((f) => { const k = base(f), t = MUS[f]?.title || k; return `<option value="${esc(k)}" data-f="${esc(f)}"${k === cur ? ' selected' : ''}>${esc(t)}${MUS[f]?.mood ? ' (' + esc(MUS[f].mood) + ')' : ''}</option>`; }).join('');
+  $('musVol').value = SB.music?.volume ?? 25; $('musVolN').textContent = $('musVol').value;
+}
+$('musVol').oninput = () => { $('musVolN').textContent = $('musVol').value; };
+let musAudio = null;
+$('musPlay').onclick = () => {
+  if (musAudio) { musAudio.pause(); musAudio = null; $('musPlay').textContent = '▶ Écouter'; return; }
+  const f = $('musPick').selectedOptions[0]?.dataset.f; if (!f) return;
+  musAudio = new Audio('/sounds/' + encodeURIComponent(f)); musAudio.volume = $('musVol').value / 100; musAudio.play(); $('musPlay').textContent = '■ Arrêter'; musAudio.onended = () => { musAudio = null; $('musPlay').textContent = '▶ Écouter'; };
+};
+$('musApply').onclick = async () => {
+  const name = $('musPick').value;
+  if (musAudio) $('musPlay').click();
+  $('musApply').disabled = true; $('edMsg').textContent = 'Mixage de la musique…';
+  try {
+    if (name) SB.music = { name, volume: +$('musVol').value }; else delete SB.music;
+    const t = now(); await saveEdits(); showPreview(t); drawPublication();
+    $('edMsg').textContent = name ? 'Musique appliquée à l\'aperçu (sur ton PC, 0 token). Lance un rendu pour l\'avoir dans la vidéo ; ses crédits sont dans le paquet de publication.' : 'Musique retirée.';
+  } catch (e) { $('edMsg').textContent = 'Erreur : ' + e.message; }
+  $('musApply').disabled = false;
+};
+function drawCover() {
+  $('coverTxt').value = SB.cover || SB.title || ''; $('coverStart').checked = SB.coverStart ?? true;
+  const img = $('coverImg'); img.hidden = true; $('coverNone').hidden = false;
+  img.onload = () => { img.hidden = false; $('coverNone').hidden = true; };
+  img.src = `/output/${project.id}/cover.jpg?${Date.now()}`;
+}
+$('coverStart').onchange = async () => { SB.coverStart = $('coverStart').checked; await api('/api/project/cover', { id: project.id, start: SB.coverStart }); $('edMsg').textContent = SB.coverStart ? 'La couverture sera au début de la vidéo au prochain rendu.' : 'Pas de couverture au début au prochain rendu.'; };
+$('coverMake').onclick = async () => {
+  $('coverMake').disabled = true; $('edMsg').textContent = 'Couverture en cours…';
+  try { const r = await api('/api/project/cover', { id: project.id, text: $('coverTxt').value, make: true }); SB.cover = r.text; drawCover(); $('edMsg').textContent = 'Couverture refaite (sur ton PC, 0 token). Elle sera au début de la vidéo au prochain rendu.'; }
+  catch (e) { $('edMsg').textContent = 'Erreur : ' + e.message; }
+  $('coverMake').disabled = false;
+};
+$('pubCopy').onclick =() => { navigator.clipboard.writeText($('pubTxt').textContent).then(() => status('Paquet de publication copié.')); };
+
+setMode(mode); busy(false); refreshLib().then(() => {
+  const q = new URLSearchParams(location.search), o = EDITPAGE ? q.get('id') : q.get('open');
+  if (o && LIB.some((p) => p.id === o)) openProject(o).then(() => { setOpen(true); drawRequests(); drawPublication(); });
+  else if (EDITPAGE) location.href = '/mascotte';
+});
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

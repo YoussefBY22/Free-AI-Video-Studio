@@ -1,0 +1,10 @@
+LOT 2026-11-15
+2 reussie(s), 1 a verifier, 0 en echec, sur 3 script(s).
+
+OK         01_your-salary-is-a-ceiling.txt
+           output\your-salary-is-a-ceiling-261115175238\your-salary-is-a-ceiling-261115175238_final.mp4  (25.7 s, rendu en 42 s)
+OK         02_who-owns-your-time.txt
+           output\who-owns-your-time-261115175402\who-owns-your-time-261115175402_final.mp4  (33 s, rendu en 54 s)
+A VERIFIER 03_the-3-am-lesson.txt
+           output\the-3-am-lesson-about-money-261115175518\the-3-am-lesson-about-money-261115175518_final.mp4  (24.4 s, rendu en 43 s)
+           - plan 3 : le sous-titre « And I got » depasse du cadre

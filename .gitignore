@@ -1,0 +1,57 @@
+# Dépendances et environnements (à réinstaller : npm install, voir README)
+node_modules/
+mascot-studio/voice-env/
+__pycache__/
+*.pyc
+
+# Ce que le studio fabrique (vidéos, caches, corbeille)
+mascot-studio/output/
+mascot-studio/cache/
+mascot-studio/lots/*/run.json
+mascot-studio/lots/*/run.log
+assemblages/
+_corbeille/
+clip-studio/projects/
+clip-studio/extras/
+
+# Données personnelles : voix, images, essais
+Mes voix/
+mascot-studio/voice/
+mascot-studio/essais_voix/*.mp3
+images/*
+!images/.gitkeep
+
+# Autres projets et copies de dépôts tiers
+LLM seif/
+lemo-opuscar/
+
+# Divers
+*.lnk
+.DS_Store
+Thumbs.db
+
+# Comptes et chiffres des chaines
+mascot-studio/data/
+
+# Voix Kokoro (modele telecharge, ~350 Mo)
+mascot-studio/voices/kokoro/
+
+# sons importés (46 Mo, re-téléchargeables, crédits dans sounds/CREDITS.json)
+sounds/music/
+sounds/sfx/
+sounds/instruments/
+
+# Références analysées (vidéos et images ; les fiches .md restent)
+mascot-studio/references/*/source.*
+mascot-studio/references/*/*.jpg
+mascot-studio/references/*/*.png
+mascot-studio/references/*/_vign/
+
+# Vocaux fabriques (page /voix/creer)
+mascot-studio/vocaux/
+
+# Documents de travail et fichiers d'assistant : gardes en local, jamais versionnes
+*.md
+!README.md
+.claude/
+CLAUDE.md

@@ -1,0 +1,21 @@
+# title: The Pythagorean theorem in 30 seconds
+# style: board
+# voice: NARRATOR=andrew
+
+[write Pythagoras; One triangle, one rule]
+NARRATOR: Two thousand five hundred years ago, one rule changed mathematics.
+
+[draw triangle; A right triangle]
+NARRATOR: Take a right triangle. Two short sides, a and b. One long side, c.
+
+[formula a² + b² = c²; Works for every right triangle]
+NARRATOR: A squared plus b squared equals c squared. Always.
+
+[chart a²=9; b²=16; c²=25]
+NARRATOR: Three squared is nine. Four squared is sixteen. Together, twenty five.
+
+[steps Square the short sides; Add them; Take the square root]
+NARRATOR: Square the two short sides. Add them. Take the square root.
+
+[draw check; Now you know it]
+NARRATOR: That is the whole theorem. Now you know it.

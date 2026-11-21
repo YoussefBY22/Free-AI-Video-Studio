@@ -1,0 +1,28 @@
+# title: The cat and the piggy bank
+# style: toon color
+# voice: NARRATOR=brian
+
+[card The cat and the piggy bank]
+NARRATOR: A very short story about a very small habit.
+
+[walk | park]
+LEO (happy): Every day, I put one coin in my piggy bank. Just one.
+
+[two | street]
+MAX (thinking): One coin? That is nothing. I spend mine right away.
+LEO (happy): We will see in a year.
+
+[money | room]
+MAX (happy): New toys! New snacks! Life is great!
+
+[card One year later]
+NARRATOR: One year later.
+
+[shock | room]
+MAX (surprised): My pockets are empty. Where did it all go?
+
+[jump | park]
+LEO (happy): Three hundred sixty five coins. My new bike is paid!
+
+[think | night]
+MAX (thinking): Tomorrow, I start with one coin too.

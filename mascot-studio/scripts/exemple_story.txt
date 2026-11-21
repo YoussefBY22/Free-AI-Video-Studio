@@ -1,0 +1,27 @@
+# title: The fall of Constantinople
+# style: story
+# voice: NARRATOR=brian
+
+[title The fall of Constantinople; How a thousand year old city changed hands]
+NARRATOR: For a thousand years, one city was said to be impossible to take.
+
+[scene castle; The walls of Constantinople]
+NARRATOR: Its walls had stopped army after army.
+
+[date 1453; A new sultan arrives]
+NARRATOR: Then, in fourteen fifty three, a young sultan decided to try.
+
+[portrait Mehmed II; Ottoman sultan, twenty one years old; turban]
+NARRATOR: Mehmed the Second was only twenty one years old.
+
+[scene battle; A siege of fifty three days]
+NARRATOR: The siege lasted fifty three days, with some of the largest cannons the world had seen.
+
+[map Bosphorus; Galata hills; Golden Horn]
+NARRATOR: When a chain blocked the harbor, his ships were dragged over land, around it.
+
+[timeline April 6=The siege begins; May 29=The city falls]
+NARRATOR: It began on the sixth of April. On the twenty ninth of May, the city fell.
+
+[quote One city, two ages; The end of the Middle Ages, for many historians]
+NARRATOR: Many historians call that day the end of the Middle Ages.

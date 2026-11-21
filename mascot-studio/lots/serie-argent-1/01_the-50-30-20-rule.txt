@@ -1,0 +1,21 @@
+# title: The 50 30 20 rule
+# style: motion
+# voice: NARRATOR=andrew
+
+[big WHERE DOES IT GO?]
+NARRATOR: You earn money every month. But where does it actually go?
+
+[ring 50%; needs]
+NARRATOR: Fifty percent for needs. Rent, food, transport.
+
+[ring 30%; wants]
+NARRATOR: Thirty percent for wants. The things that make life fun.
+
+[ring 20%; your future]
+NARRATOR: And twenty percent for your future self. Savings first, not last.
+
+[bars Needs=50; Wants=30; Future=20]
+NARRATOR: Three numbers. One simple plan you can check in a minute.
+
+[quote Pay your future first]
+NARRATOR: Pay your future first. Spend what is left without guilt.

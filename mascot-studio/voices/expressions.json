@@ -1,0 +1,25 @@
+{
+  "_aide": "Table des expressions du vocal. speed = multiplicateur de vitesse (1 = normal), pitch = demi-tons (+ aigu, - grave), volume = decibels. Une interjection a un texte (l'orthographe qui sonne bien en synthese vocale) + ses reglages. Ajoute tes lignes ici, le studio relit le fichier a chaque vocal.",
+  "tags": {
+    "fort":  { "label": "Fort",  "speed": 0.95, "pitch": 1.5,  "volume": 6,  "hint": "plus fort, plus aigu, un peu plus lent" },
+    "doux":  { "label": "Doux",  "speed": 0.95, "pitch": -1.0, "volume": -6, "hint": "moins fort, plus bas" },
+    "vite":  { "label": "Vite",  "speed": 1.3,  "hint": "plus rapide" },
+    "lent":  { "label": "Lent",  "speed": 0.75, "hint": "plus lent" },
+    "aigu":  { "label": "Aigu",  "pitch": 3,    "hint": "voix plus aigue" },
+    "grave": { "label": "Grave", "pitch": -3,   "hint": "voix plus grave" }
+  },
+  "interjections": {
+    "ouch":         { "text": "Ouuuch!",        "speed": 0.9,  "pitch": 2,    "volume": 4 },
+    "ouch colere":  { "text": "OUCH!",          "speed": 0.95, "pitch": 3,    "volume": 8 },
+    "aie":          { "text": "Aïïïe!",         "speed": 0.9,  "pitch": 2.5,  "volume": 4 },
+    "hmm":          { "text": "Hmmm...",        "speed": 0.8,  "pitch": -1,   "volume": -3 },
+    "euh":          { "text": "Uhh...",         "speed": 0.8,  "pitch": -0.5, "volume": -3 },
+    "oh non":       { "text": "Oh no... noo!",  "speed": 0.85, "pitch": 1,    "volume": 3 },
+    "quoi":         { "text": "WHAT?!",         "speed": 0.95, "pitch": 3,    "volume": 8 },
+    "waouh":        { "text": "Waaow!",         "speed": 0.85, "pitch": 2,    "volume": 4 },
+    "rire":         { "text": "Ha ha ha ha!",   "speed": 1.1,  "pitch": 1.5,  "volume": 2 },
+    "soupir":       { "text": "Haaah...",       "speed": 0.7,  "pitch": -2,   "volume": -4 },
+    "cri":          { "text": "Aaaaaah!",       "speed": 0.9,  "pitch": 4,    "volume": 10 }
+  },
+  "pause_defaut": 0.6
+}

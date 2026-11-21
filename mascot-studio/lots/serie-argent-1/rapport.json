@@ -1,0 +1,88 @@
+{
+ "started": "2026-11-15T22:04:16.707Z",
+ "videos": {
+  "01_the-50-30-20-rule.txt": {
+   "state": "ok",
+   "id": "the-50-30-20-rule-261115220416",
+   "file": "output\\the-50-30-20-rule-261115220416\\the-50-30-20-rule-261115220416_final.mp4",
+   "duration": 24.5,
+   "render_seconds": 37,
+   "total_seconds": 66,
+   "problems": []
+  },
+  "02_inflation-is-a-silent-thief.txt": {
+   "state": "ok",
+   "id": "inflation-is-a-silent-thief-261115220522",
+   "file": "output\\inflation-is-a-silent-thief-261115220522\\inflation-is-a-silent-thief-261115220522_final.mp4",
+   "duration": 30.8,
+   "render_seconds": 47,
+   "total_seconds": 71,
+   "problems": []
+  },
+  "03_buy-now-pay-later.txt": {
+   "state": "ok",
+   "id": "buy-now-pay-later-261115220633",
+   "file": "output\\buy-now-pay-later-261115220633\\buy-now-pay-later-261115220633_final.mp4",
+   "duration": 25.1,
+   "render_seconds": 37,
+   "total_seconds": 77,
+   "problems": []
+  },
+  "04_the-rich-buy-time.txt": {
+   "state": "ok",
+   "id": "the-rich-buy-time-261115220750",
+   "file": "output\\the-rich-buy-time-261115220750\\the-rich-buy-time-261115220750_final.mp4",
+   "duration": 29.8,
+   "render_seconds": 45,
+   "total_seconds": 70,
+   "problems": []
+  },
+  "05_compound-interest-in-30-seconds.txt": {
+   "state": "ok",
+   "id": "compound-interest-in-30-seconds-261115221720",
+   "file": "output\\compound-interest-in-30-seconds-261115221720\\compound-interest-in-30-seconds-261115221720_final.mp4",
+   "duration": 26.4,
+   "render_seconds": 42,
+   "total_seconds": 46,
+   "problems": []
+  },
+  "06_emergency-fund-first.txt": {
+   "state": "ok",
+   "id": "emergency-fund-first-261115221806",
+   "file": "output\\emergency-fund-first-261115221806\\emergency-fund-first-261115221806_final.mp4",
+   "duration": 32.4,
+   "render_seconds": 48,
+   "total_seconds": 75,
+   "problems": []
+  },
+  "07_my-boss-said-no.txt": {
+   "state": "ok",
+   "id": "my-boss-said-no-raise-261115221922",
+   "file": "output\\my-boss-said-no-raise-261115221922\\my-boss-said-no-raise-261115221922_final.mp4",
+   "duration": 27.1,
+   "render_seconds": 48,
+   "total_seconds": 88,
+   "problems": []
+  },
+  "08_the-subscription-audit.txt": {
+   "state": "ok",
+   "id": "the-subscription-audit-261115222049",
+   "file": "output\\the-subscription-audit-261115222049\\the-subscription-audit-261115222049_final.mp4",
+   "duration": 25.3,
+   "render_seconds": 43,
+   "total_seconds": 70,
+   "problems": []
+  },
+  "09_the-cat-who-bought-everything.txt": {
+   "state": "ok",
+   "id": "the-cat-who-bought-everything-261115222159",
+   "file": "output\\the-cat-who-bought-everything-261115222159\\the-cat-who-bought-everything-261115222159_final.mp4",
+   "duration": 26.9,
+   "render_seconds": 41,
+   "total_seconds": 52,
+   "problems": []
+  }
+ },
+ "updated": "2026-11-15T22:22:52.025Z",
+ "finished": "2026-11-15T22:22:52.025Z"
+}

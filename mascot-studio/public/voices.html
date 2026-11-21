@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Voix</title>
+<link rel="stylesheet" href="/studio.css">
+<style>
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+  .voc { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .voc.playing { border-color: var(--accent); }
+  .voc .ttl { font-weight: 700; font-size: 15px; }
+  .voc .sub { color: var(--mute); font-size: 12.5px; }
+  .voc code { background: #0c0d1c; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font-size: 12px; word-break: break-all; }
+  .tag.edge { background: #1c2a4a; color: #8fb6ff; }
+  .frow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .frow .lab { color: var(--mute); font-size: 12.5px; min-width: 64px; }
+  #count { color: var(--mute); }
+  .voc { position: relative; }
+  .heart { position: absolute; top: 8px; right: 8px; background: none; border: none; padding: 2px 6px; font-size: 20px; line-height: 1; color: #5b6090; cursor: pointer; }
+  .heart:hover { color: #ff7a9c; border: none; }
+  .heart.on { color: #ff4f7b; }
+  .voc .note { font-size: 12.5px; color: var(--accent); }
+  #favSec { margin-top: 4px; }
+  #favSec[hidden] { display: none; }
+  #favgrid .voc { cursor: grab; border-color: #4a3a5a; }
+  #favgrid .voc.drag { opacity: .35; }
+  #favgrid .voc.over { border-color: var(--accent); }
+  .big { font-size: 15px; padding: 10px 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix" class="on">Voix</a><a href="/voix/creer">Créer un vocal</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="row" style="margin:0 0 6px"><h2 style="margin:0">Les voix <span id="count"></span></h2><span class="grow"></span><a href="/voix/creer"><button class="main big">Créer un vocal →</button></a></div>
+    <p class="hint">Chaque carte est une voix. « En ligne » : voix gratuites de Microsoft (edge), il faut du réseau. « Sur ton PC » : voix Kokoro, calculées hors ligne, un peu plus lentes à fabriquer. « Écouter » joue une phrase dans la langue de la voix (créée une seule fois, puis gardée). « Copier » met dans le presse-papiers le nom à écrire dans ton script, par exemple <code># voice: NARRATOR=andrew</code>. Plus aucune voix Windows de secours : si une voix échoue, la fabrication s'arrête et dit pourquoi.</p>
+    <div id="vfilters">
+      <div class="frow"><span class="lab">Langue</span><div class="chips" id="fLang"></div></div>
+      <div class="frow"><span class="lab">Voix</span><div class="chips" id="fGender"></div></div>
+      <div class="frow"><span class="lab">Moteur</span><div class="chips" id="fEngine"></div></div>
+      <div class="frow"><span class="lab">Recherche</span><input id="q" placeholder="Nom, accent, style : warm, british, news…" style="flex:1;min-width:200px"></div>
+    </div>
+  </section>
+  <section class="panel" id="favSec" hidden>
+    <h2 style="margin:0">♥ Mes favoris</h2>
+    <p class="hint">Glisse une carte pour changer l'ordre ; l'ordre est gardé par le studio.</p>
+    <div class="vgrid" id="favgrid"></div>
+  </section>
+  <div class="vgrid" id="vgrid"></div>
+  <p class="hint" id="msg"></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let ALL = [], lang = 'en', gender = '', engine = '';
+const audio = new Audio();
+let playing = '';
+const GENDERS = [['', 'Toutes'], ['female', 'Femmes'], ['male', 'Hommes']];
+const ENGINES = [['', 'Tous'], ['edge', 'En ligne (edge)'], ['kokoro', 'Sur ton PC (Kokoro)'], ['clone', 'Ta voix']];
+const code = (v) => v.locale.split('-')[0];
+function chips(el, items, cur, key) {
+  $(el).innerHTML = items.map(([k, t]) => `<button data-k="${esc(k)}" class="${cur === k ? 'on' : ''}">${esc(t)}</button>`).join('');
+  $(el).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (key === 'lang') lang = b.dataset.k; else if (key === 'gender') gender = b.dataset.k; else engine = b.dataset.k; drawFilters(); draw(); };
+}
+function drawFilters() {
+  const names = new Intl.DisplayNames(['fr'], { type: 'language' });
+  const codes = [...new Set(ALL.map(code))].sort((a, b) => (b === 'en') - (a === 'en') || (a === 'fr') - (b === 'fr') || names.of(a).localeCompare(names.of(b)));
+  const nm = (c) => { try { return names.of(c); } catch { return c; } };
+  chips('fLang', [['', 'Toutes'], ...codes.map((c) => [c, nm(c)])], lang, 'lang');
+  chips('fGender', GENDERS, gender, 'gender');
+  chips('fEngine', ENGINES.filter(([k]) => !k || ALL.some((v) => v.engine === k)), engine, 'engine');
+}
+let FAVS = [];
+const NOTES = { 'kokoro-af_nicole': 'chuchote toujours (c’est sa voix)' };
+function card(v, fav) {
+  const eng = v.engine === 'kokoro' ? '<span class="tag loc">sur ton PC</span>' : v.engine === 'clone' ? '<span class="tag loc">ta voix</span>' : '<span class="tag edge">en ligne</span>';
+  const st = (v.styles || []).filter((s) => s !== 'local').slice(0, 4).join(', ');
+  return `<div class="voc${playing === v.id ? ' playing' : ''}" data-id="${esc(v.id)}"${fav ? ' draggable="true"' : ''}>
+    <button class="heart${fav ? ' on' : ''}" data-a="fav" title="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${fav ? '♥' : '♡'}</button>
+    <div class="ttl">${esc(v.label.split(' · ')[0])} <span class="mute" style="font-weight:400;font-size:12.5px">${v.gender === 'male' ? 'homme' : 'femme'}</span></div>
+    <div>${eng}</div>
+    <div class="sub">${esc(v.language)} · ${esc(v.locale)}${st ? ' · ' + esc(st) : ''}</div>
+    ${NOTES[v.id] ? `<div class="note">${esc(NOTES[v.id])}</div>` : ''}
+    <div><code>${esc(v.id)}</code></div>
+    <div class="row">${v.engine === 'clone' ? '' : '<button data-a="play">▶ Écouter</button>'}<button data-a="copy">Copier</button></div>
+  </div>`;
+}
+function draw() {
+  const q = $('q').value.trim().toLowerCase();
+  const favs = FAVS.map((id) => ALL.find((v) => v.id === id)).filter(Boolean);
+  const list = ALL.filter((v) => !FAVS.includes(v.id) && (!lang || code(v) === lang) && (!gender || v.gender === gender) && (!engine || v.engine === engine)
+    && (!q || [v.id, v.shortName, v.label, v.language, v.locale, v.gender === 'male' ? 'homme' : 'femme', ...(v.styles || [])].join(' ').toLowerCase().includes(q)));
+  $('count').textContent = `— ${list.length} affichée(s) sur ${ALL.length - favs.length}`;
+  $('favSec').hidden = !favs.length;
+  $('favgrid').innerHTML = favs.map((v) => card(v, true)).join('');
+  $('vgrid').innerHTML = list.map((v) => card(v, false)).join('') || '<span class="hint">Aucune voix ne correspond.</span>';
+}
+async function saveFavs() {
+  try { await fetch('/api/voix/favoris', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(FAVS) }); }
+  catch { $('msg').textContent = 'Favoris non enregistrés (serveur injoignable).'; }
+}
+// glisser-deposer des favoris
+let dragId = '';
+$('favgrid').addEventListener('dragstart', (e) => { const c = e.target.closest('.voc'); if (!c) return; dragId = c.dataset.id; c.classList.add('drag'); try { e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'move'; } catch {} });
+$('favgrid').addEventListener('dragover', (e) => { if (!dragId) return; e.preventDefault(); document.querySelectorAll('#favgrid .over').forEach((x) => x.classList.remove('over')); const c = e.target.closest('.voc'); if (c && c.dataset.id !== dragId) c.classList.add('over'); });
+$('favgrid').addEventListener('drop', (e) => {
+  e.preventDefault();
+  const c = e.target.closest('.voc');
+  if (c && dragId && c.dataset.id !== dragId) {
+    const from = FAVS.indexOf(dragId), to = FAVS.indexOf(c.dataset.id);
+    if (from >= 0 && to >= 0) { FAVS.splice(from, 1); FAVS.splice(to, 0, dragId); saveFavs(); }
+  }
+  dragId = ''; draw();
+});
+$('favgrid').addEventListener('dragend', () => { dragId = ''; draw(); });
+$('q').oninput = draw;
+async function onCard(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.closest('.voc').dataset.id;
+  if (b.dataset.a === 'fav') { FAVS = FAVS.includes(id) ? FAVS.filter((x) => x !== id) : [...FAVS, id]; saveFavs(); draw(); return; }
+  if (b.dataset.a === 'copy') {
+    try {
+      try { await navigator.clipboard.writeText(id); }
+      catch { const t = document.createElement('textarea'); t.value = id; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (!ok) throw new Error('copy'); }
+      $('msg').textContent = `« ${id} » copié : écris-le dans ton script, par exemple # voice: NARRATOR=${id}`;
+    } catch { $('msg').textContent = `Copie impossible ici : le nom de la voix est ${id}`; }
+    return;
+  }
+  if (playing === id && !audio.paused) { audio.pause(); playing = ''; draw(); return; }
+  b.disabled = true; b.textContent = 'Préparation…';
+  $('msg').textContent = '';
+  try {
+    const r = await fetch('/api/voices/sample', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Erreur');
+    audio.src = j.url; await audio.play(); playing = id;
+    audio.onended = () => { playing = ''; draw(); };
+  } catch (err) { $('msg').textContent = err.message; playing = ''; }
+  draw();
+}
+$('vgrid').onclick = onCard; $('favgrid').onclick = onCard;
+Promise.all([fetch('/api/voices').then((r) => r.json()), fetch('/api/voix/favoris').then((r) => r.json()).catch(() => [])]).then(([j, f]) => { ALL = j; FAVS = Array.isArray(f) ? f : []; drawFilters(); draw(); });
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

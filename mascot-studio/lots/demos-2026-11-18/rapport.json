@@ -1,0 +1,25 @@
+{
+ "started": "2026-11-18T16:16:00.187Z",
+ "videos": {
+  "01_stick_paper.txt": {
+   "state": "ok",
+   "id": "why-money-disappears-261118161600",
+   "file": "output\\why-money-disappears-261118161600\\why-money-disappears-261118161600_final.mp4",
+   "duration": 39,
+   "render_seconds": 65,
+   "total_seconds": 70,
+   "problems": []
+  },
+  "02_stick_relations.txt": {
+   "state": "ok",
+   "id": "love-bombing-red-flag-261118161710",
+   "file": "output\\love-bombing-red-flag-261118161710\\love-bombing-red-flag-261118161710_final.mp4",
+   "duration": 40.7,
+   "render_seconds": 69,
+   "total_seconds": 74,
+   "problems": []
+  }
+ },
+ "updated": "2026-11-18T16:18:24.691Z",
+ "finished": "2026-11-18T16:18:24.691Z"
+}

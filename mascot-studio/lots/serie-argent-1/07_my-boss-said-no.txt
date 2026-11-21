@@ -1,0 +1,21 @@
+# title: My boss said no raise
+# voice: MAX=andrew BOT=ana
+# look: MAX glasses=1
+
+[office-day | close | badge MONDAY 9:00]
+MAX (sad): I asked for a raise today. My boss said no.
+
+[buddy]
+BOT (thinking): Did you show him numbers, or did you just ask?
+
+[medium]
+MAX (surprised): Numbers? I said I work hard.
+
+[side | checklist What I delivered; What it earned; What I want]
+BOT (happy): Next time, bring three things.
+
+[close | counter $0 -> $40,000]
+MAX (thinking, typing): My last project saved the company forty thousand dollars.
+
+[wide | title ASK WITH PROOF]
+MAX (happy, cheer): Now I am not asking. I am showing!

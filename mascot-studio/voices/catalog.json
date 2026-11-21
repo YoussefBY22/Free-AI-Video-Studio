@@ -1,0 +1,5124 @@
+[
+ {
+  "id": "af-ZA-AdriNeural",
+  "shortName": "af-ZA-AdriNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "af-ZA",
+  "language": "afrikaans (Afrique du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Adri · afrikaans (Afrique du Sud)"
+ },
+ {
+  "id": "af-ZA-WillemNeural",
+  "shortName": "af-ZA-WillemNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "af-ZA",
+  "language": "afrikaans (Afrique du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Willem · afrikaans (Afrique du Sud)"
+ },
+ {
+  "id": "sq-AL-AnilaNeural",
+  "shortName": "sq-AL-AnilaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "sq-AL",
+  "language": "albanais (Albanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Anila · albanais (Albanie)"
+ },
+ {
+  "id": "sq-AL-IlirNeural",
+  "shortName": "sq-AL-IlirNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "sq-AL",
+  "language": "albanais (Albanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ilir · albanais (Albanie)"
+ },
+ {
+  "id": "am-ET-AmehaNeural",
+  "shortName": "am-ET-AmehaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "am-ET",
+  "language": "amharique (Éthiopie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ameha · amharique (Éthiopie)"
+ },
+ {
+  "id": "am-ET-MekdesNeural",
+  "shortName": "am-ET-MekdesNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "am-ET",
+  "language": "amharique (Éthiopie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Mekdes · amharique (Éthiopie)"
+ },
+ {
+  "id": "ar-DZ-AminaNeural",
+  "shortName": "ar-DZ-AminaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-DZ",
+  "language": "arabe (Algérie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Amina · arabe (Algérie)"
+ },
+ {
+  "id": "ar-DZ-IsmaelNeural",
+  "shortName": "ar-DZ-IsmaelNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-DZ",
+  "language": "arabe (Algérie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ismael · arabe (Algérie)"
+ },
+ {
+  "id": "ar-BH-AliNeural",
+  "shortName": "ar-BH-AliNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-BH",
+  "language": "arabe (Bahreïn)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ali · arabe (Bahreïn)"
+ },
+ {
+  "id": "ar-BH-LailaNeural",
+  "shortName": "ar-BH-LailaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-BH",
+  "language": "arabe (Bahreïn)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Laila · arabe (Bahreïn)"
+ },
+ {
+  "id": "ar-EG-SalmaNeural",
+  "shortName": "ar-EG-SalmaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-EG",
+  "language": "arabe (Égypte)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Salma · arabe (Égypte)"
+ },
+ {
+  "id": "ar-EG-ShakirNeural",
+  "shortName": "ar-EG-ShakirNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-EG",
+  "language": "arabe (Égypte)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Shakir · arabe (Égypte)"
+ },
+ {
+  "id": "ar-IQ-BasselNeural",
+  "shortName": "ar-IQ-BasselNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-IQ",
+  "language": "arabe (Irak)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Bassel · arabe (Irak)"
+ },
+ {
+  "id": "ar-IQ-RanaNeural",
+  "shortName": "ar-IQ-RanaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-IQ",
+  "language": "arabe (Irak)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Rana · arabe (Irak)"
+ },
+ {
+  "id": "ar-JO-SanaNeural",
+  "shortName": "ar-JO-SanaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-JO",
+  "language": "arabe (Jordanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sana · arabe (Jordanie)"
+ },
+ {
+  "id": "ar-JO-TaimNeural",
+  "shortName": "ar-JO-TaimNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-JO",
+  "language": "arabe (Jordanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Taim · arabe (Jordanie)"
+ },
+ {
+  "id": "ar-KW-FahedNeural",
+  "shortName": "ar-KW-FahedNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-KW",
+  "language": "arabe (Koweït)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Fahed · arabe (Koweït)"
+ },
+ {
+  "id": "ar-KW-NouraNeural",
+  "shortName": "ar-KW-NouraNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-KW",
+  "language": "arabe (Koweït)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Noura · arabe (Koweït)"
+ },
+ {
+  "id": "ar-LB-LaylaNeural",
+  "shortName": "ar-LB-LaylaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-LB",
+  "language": "arabe (Liban)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Layla · arabe (Liban)"
+ },
+ {
+  "id": "ar-LB-RamiNeural",
+  "shortName": "ar-LB-RamiNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-LB",
+  "language": "arabe (Liban)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Rami · arabe (Liban)"
+ },
+ {
+  "id": "ar-LY-ImanNeural",
+  "shortName": "ar-LY-ImanNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-LY",
+  "language": "arabe (Libye)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Iman · arabe (Libye)"
+ },
+ {
+  "id": "ar-LY-OmarNeural",
+  "shortName": "ar-LY-OmarNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-LY",
+  "language": "arabe (Libye)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Omar · arabe (Libye)"
+ },
+ {
+  "id": "ar-MA-JamalNeural",
+  "shortName": "ar-MA-JamalNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-MA",
+  "language": "arabe (Maroc)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Jamal · arabe (Maroc)"
+ },
+ {
+  "id": "ar-MA-MounaNeural",
+  "shortName": "ar-MA-MounaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-MA",
+  "language": "arabe (Maroc)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Mouna · arabe (Maroc)"
+ },
+ {
+  "id": "ar-OM-AbdullahNeural",
+  "shortName": "ar-OM-AbdullahNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-OM",
+  "language": "arabe (Oman)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Abdullah · arabe (Oman)"
+ },
+ {
+  "id": "ar-OM-AyshaNeural",
+  "shortName": "ar-OM-AyshaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-OM",
+  "language": "arabe (Oman)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Aysha · arabe (Oman)"
+ },
+ {
+  "id": "ar-QA-AmalNeural",
+  "shortName": "ar-QA-AmalNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-QA",
+  "language": "arabe (Qatar)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Amal · arabe (Qatar)"
+ },
+ {
+  "id": "ar-QA-MoazNeural",
+  "shortName": "ar-QA-MoazNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-QA",
+  "language": "arabe (Qatar)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Moaz · arabe (Qatar)"
+ },
+ {
+  "id": "ar-SA-HamedNeural",
+  "shortName": "ar-SA-HamedNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-SA",
+  "language": "arabe (Arabie saoudite)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Hamed · arabe (Arabie saoudite)"
+ },
+ {
+  "id": "ar-SA-ZariyahNeural",
+  "shortName": "ar-SA-ZariyahNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-SA",
+  "language": "arabe (Arabie saoudite)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Zariyah · arabe (Arabie saoudite)"
+ },
+ {
+  "id": "ar-SY-AmanyNeural",
+  "shortName": "ar-SY-AmanyNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-SY",
+  "language": "arabe (Syrie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Amany · arabe (Syrie)"
+ },
+ {
+  "id": "ar-SY-LaithNeural",
+  "shortName": "ar-SY-LaithNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-SY",
+  "language": "arabe (Syrie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Laith · arabe (Syrie)"
+ },
+ {
+  "id": "ar-TN-HediNeural",
+  "shortName": "ar-TN-HediNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-TN",
+  "language": "arabe (Tunisie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Hedi · arabe (Tunisie)"
+ },
+ {
+  "id": "ar-TN-ReemNeural",
+  "shortName": "ar-TN-ReemNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-TN",
+  "language": "arabe (Tunisie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Reem · arabe (Tunisie)"
+ },
+ {
+  "id": "ar-AE-FatimaNeural",
+  "shortName": "ar-AE-FatimaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-AE",
+  "language": "arabe (Émirats arabes unis)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Fatima · arabe (Émirats arabes unis)"
+ },
+ {
+  "id": "ar-AE-HamdanNeural",
+  "shortName": "ar-AE-HamdanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-AE",
+  "language": "arabe (Émirats arabes unis)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Hamdan · arabe (Émirats arabes unis)"
+ },
+ {
+  "id": "ar-YE-MaryamNeural",
+  "shortName": "ar-YE-MaryamNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ar-YE",
+  "language": "arabe (Yémen)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Maryam · arabe (Yémen)"
+ },
+ {
+  "id": "ar-YE-SalehNeural",
+  "shortName": "ar-YE-SalehNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ar-YE",
+  "language": "arabe (Yémen)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Saleh · arabe (Yémen)"
+ },
+ {
+  "id": "az-AZ-BabekNeural",
+  "shortName": "az-AZ-BabekNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "az-AZ",
+  "language": "azerbaïdjanais (Azerbaïdjan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Babek · azerbaïdjanais (Azerbaïdjan)"
+ },
+ {
+  "id": "az-AZ-BanuNeural",
+  "shortName": "az-AZ-BanuNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "az-AZ",
+  "language": "azerbaïdjanais (Azerbaïdjan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Banu · azerbaïdjanais (Azerbaïdjan)"
+ },
+ {
+  "id": "bn-BD-NabanitaNeural",
+  "shortName": "bn-BD-NabanitaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "bn-BD",
+  "language": "bengali (Bangladesh)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Nabanita · bengali (Bangladesh)"
+ },
+ {
+  "id": "bn-BD-PradeepNeural",
+  "shortName": "bn-BD-PradeepNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "bn-BD",
+  "language": "bengali (Bangladesh)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Pradeep · bengali (Bangladesh)"
+ },
+ {
+  "id": "bn-IN-BashkarNeural",
+  "shortName": "bn-IN-BashkarNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "bn-IN",
+  "language": "bengali (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Bashkar · bengali (Inde)"
+ },
+ {
+  "id": "bn-IN-TanishaaNeural",
+  "shortName": "bn-IN-TanishaaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "bn-IN",
+  "language": "bengali (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Tanishaa · bengali (Inde)"
+ },
+ {
+  "id": "bs-BA-VesnaNeural",
+  "shortName": "bs-BA-VesnaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "bs-BA",
+  "language": "bosniaque (Bosnie-Herzégovine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Vesna · bosniaque (Bosnie-Herzégovine)"
+ },
+ {
+  "id": "bs-BA-GoranNeural",
+  "shortName": "bs-BA-GoranNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "bs-BA",
+  "language": "bosniaque (Bosnie-Herzégovine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Goran · bosniaque (Bosnie-Herzégovine)"
+ },
+ {
+  "id": "bg-BG-BorislavNeural",
+  "shortName": "bg-BG-BorislavNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "bg-BG",
+  "language": "bulgare (Bulgarie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Borislav · bulgare (Bulgarie)"
+ },
+ {
+  "id": "bg-BG-KalinaNeural",
+  "shortName": "bg-BG-KalinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "bg-BG",
+  "language": "bulgare (Bulgarie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Kalina · bulgare (Bulgarie)"
+ },
+ {
+  "id": "my-MM-NilarNeural",
+  "shortName": "my-MM-NilarNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "my-MM",
+  "language": "birman (Myanmar (Birmanie))",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Nilar · birman (Myanmar (Birmanie))"
+ },
+ {
+  "id": "my-MM-ThihaNeural",
+  "shortName": "my-MM-ThihaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "my-MM",
+  "language": "birman (Myanmar (Birmanie))",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Thiha · birman (Myanmar (Birmanie))"
+ },
+ {
+  "id": "ca-ES-EnricNeural",
+  "shortName": "ca-ES-EnricNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ca-ES",
+  "language": "catalan (Espagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Enric · catalan (Espagne)"
+ },
+ {
+  "id": "ca-ES-JoanaNeural",
+  "shortName": "ca-ES-JoanaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ca-ES",
+  "language": "catalan (Espagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Joana · catalan (Espagne)"
+ },
+ {
+  "id": "zh-HK-HiuGaaiNeural",
+  "shortName": "zh-HK-HiuGaaiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-HK",
+  "language": "chinois (R.A.S. chinoise de Hong Kong)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "HiuGaai · chinois (R.A.S. chinoise de Hong Kong)"
+ },
+ {
+  "id": "zh-HK-HiuMaanNeural",
+  "shortName": "zh-HK-HiuMaanNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-HK",
+  "language": "chinois (R.A.S. chinoise de Hong Kong)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "HiuMaan · chinois (R.A.S. chinoise de Hong Kong)"
+ },
+ {
+  "id": "zh-HK-WanLungNeural",
+  "shortName": "zh-HK-WanLungNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "zh-HK",
+  "language": "chinois (R.A.S. chinoise de Hong Kong)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "WanLung · chinois (R.A.S. chinoise de Hong Kong)"
+ },
+ {
+  "id": "zh-CN-XiaoxiaoNeural",
+  "shortName": "zh-CN-XiaoxiaoNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-CN",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Warm",
+   "News",
+   "Novel"
+  ],
+  "label": "Xiaoxiao · chinois (Chine)"
+ },
+ {
+  "id": "zh-CN-XiaoyiNeural",
+  "shortName": "zh-CN-XiaoyiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-CN",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Lively",
+   "Cartoon",
+   "Novel"
+  ],
+  "label": "Xiaoyi · chinois (Chine)"
+ },
+ {
+  "id": "zh-CN-YunjianNeural",
+  "shortName": "zh-CN-YunjianNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Passion",
+   "Sports",
+   " Novel"
+  ],
+  "label": "Yunjian · chinois (Chine)"
+ },
+ {
+  "id": "zh-CN-YunxiNeural",
+  "shortName": "zh-CN-YunxiNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Lively",
+   "Sunshine",
+   "Novel"
+  ],
+  "label": "Yunxi · chinois (Chine)"
+ },
+ {
+  "id": "zh-CN-YunxiaNeural",
+  "shortName": "zh-CN-YunxiaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Cute",
+   "Cartoon",
+   "Novel"
+  ],
+  "label": "Yunxia · chinois (Chine)"
+ },
+ {
+  "id": "zh-CN-YunyangNeural",
+  "shortName": "zh-CN-YunyangNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Professional",
+   "Reliable",
+   "News"
+  ],
+  "label": "Yunyang · chinois (Chine)"
+ },
+ {
+  "id": "zh-CN-liaoning-XiaobeiNeural",
+  "shortName": "zh-CN-liaoning-XiaobeiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-CN-liaoning",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Humorous",
+   "Dialect"
+  ],
+  "label": "Xiaobei · chinois (Chine)"
+ },
+ {
+  "id": "zh-TW-HsiaoChenNeural",
+  "shortName": "zh-TW-HsiaoChenNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-TW",
+  "language": "chinois (Taïwan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "HsiaoChen · chinois (Taïwan)"
+ },
+ {
+  "id": "zh-TW-YunJheNeural",
+  "shortName": "zh-TW-YunJheNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "zh-TW",
+  "language": "chinois (Taïwan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "YunJhe · chinois (Taïwan)"
+ },
+ {
+  "id": "zh-TW-HsiaoYuNeural",
+  "shortName": "zh-TW-HsiaoYuNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-TW",
+  "language": "chinois (Taïwan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "HsiaoYu · chinois (Taïwan)"
+ },
+ {
+  "id": "zh-CN-shaanxi-XiaoniNeural",
+  "shortName": "zh-CN-shaanxi-XiaoniNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zh-CN-shaanxi",
+  "language": "chinois (Chine)",
+  "styles": [
+   "Bright",
+   "Dialect"
+  ],
+  "label": "Xiaoni · chinois (Chine)"
+ },
+ {
+  "id": "hr-HR-GabrijelaNeural",
+  "shortName": "hr-HR-GabrijelaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "hr-HR",
+  "language": "croate (Croatie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gabrijela · croate (Croatie)"
+ },
+ {
+  "id": "hr-HR-SreckoNeural",
+  "shortName": "hr-HR-SreckoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "hr-HR",
+  "language": "croate (Croatie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Srecko · croate (Croatie)"
+ },
+ {
+  "id": "cs-CZ-AntoninNeural",
+  "shortName": "cs-CZ-AntoninNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "cs-CZ",
+  "language": "tchèque (Tchéquie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Antonin · tchèque (Tchéquie)"
+ },
+ {
+  "id": "cs-CZ-VlastaNeural",
+  "shortName": "cs-CZ-VlastaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "cs-CZ",
+  "language": "tchèque (Tchéquie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Vlasta · tchèque (Tchéquie)"
+ },
+ {
+  "id": "da-DK-ChristelNeural",
+  "shortName": "da-DK-ChristelNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "da-DK",
+  "language": "danois (Danemark)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Christel · danois (Danemark)"
+ },
+ {
+  "id": "da-DK-JeppeNeural",
+  "shortName": "da-DK-JeppeNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "da-DK",
+  "language": "danois (Danemark)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Jeppe · danois (Danemark)"
+ },
+ {
+  "id": "nl-BE-ArnaudNeural",
+  "shortName": "nl-BE-ArnaudNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "nl-BE",
+  "language": "néerlandais (Belgique)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Arnaud · néerlandais (Belgique)"
+ },
+ {
+  "id": "nl-BE-DenaNeural",
+  "shortName": "nl-BE-DenaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "nl-BE",
+  "language": "néerlandais (Belgique)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Dena · néerlandais (Belgique)"
+ },
+ {
+  "id": "nl-NL-ColetteNeural",
+  "shortName": "nl-NL-ColetteNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "nl-NL",
+  "language": "néerlandais (Pays-Bas)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Colette · néerlandais (Pays-Bas)"
+ },
+ {
+  "id": "nl-NL-FennaNeural",
+  "shortName": "nl-NL-FennaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "nl-NL",
+  "language": "néerlandais (Pays-Bas)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Fenna · néerlandais (Pays-Bas)"
+ },
+ {
+  "id": "nl-NL-MaartenNeural",
+  "shortName": "nl-NL-MaartenNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "nl-NL",
+  "language": "néerlandais (Pays-Bas)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Maarten · néerlandais (Pays-Bas)"
+ },
+ {
+  "id": "en-AU-WilliamMultilingualNeural",
+  "shortName": "en-AU-WilliamMultilingualNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-AU",
+  "language": "anglais (Australie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "William · anglais (Australie)"
+ },
+ {
+  "id": "natasha",
+  "shortName": "en-AU-NatashaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-AU",
+  "language": "anglais (Australie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Natasha · anglais (Australie)"
+ },
+ {
+  "id": "en-CA-ClaraNeural",
+  "shortName": "en-CA-ClaraNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-CA",
+  "language": "anglais (Canada)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Clara · anglais (Canada)"
+ },
+ {
+  "id": "en-CA-LiamNeural",
+  "shortName": "en-CA-LiamNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-CA",
+  "language": "anglais (Canada)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Liam · anglais (Canada)"
+ },
+ {
+  "id": "en-HK-YanNeural",
+  "shortName": "en-HK-YanNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-HK",
+  "language": "anglais (R.A.S. chinoise de Hong Kong)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Yan · anglais (R.A.S. chinoise de Hong Kong)"
+ },
+ {
+  "id": "en-HK-SamNeural",
+  "shortName": "en-HK-SamNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-HK",
+  "language": "anglais (R.A.S. chinoise de Hong Kong)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sam · anglais (R.A.S. chinoise de Hong Kong)"
+ },
+ {
+  "id": "en-IN-NeerjaExpressiveNeural",
+  "shortName": "en-IN-NeerjaExpressiveNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-IN",
+  "language": "anglais (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "NeerjaExpressive · anglais (Inde)"
+ },
+ {
+  "id": "en-IN-NeerjaNeural",
+  "shortName": "en-IN-NeerjaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-IN",
+  "language": "anglais (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Neerja · anglais (Inde)"
+ },
+ {
+  "id": "en-IN-PrabhatNeural",
+  "shortName": "en-IN-PrabhatNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-IN",
+  "language": "anglais (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Prabhat · anglais (Inde)"
+ },
+ {
+  "id": "en-IE-ConnorNeural",
+  "shortName": "en-IE-ConnorNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-IE",
+  "language": "anglais (Irlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Connor · anglais (Irlande)"
+ },
+ {
+  "id": "en-IE-EmilyNeural",
+  "shortName": "en-IE-EmilyNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-IE",
+  "language": "anglais (Irlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Emily · anglais (Irlande)"
+ },
+ {
+  "id": "en-KE-AsiliaNeural",
+  "shortName": "en-KE-AsiliaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-KE",
+  "language": "anglais (Kenya)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Asilia · anglais (Kenya)"
+ },
+ {
+  "id": "en-KE-ChilembaNeural",
+  "shortName": "en-KE-ChilembaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-KE",
+  "language": "anglais (Kenya)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Chilemba · anglais (Kenya)"
+ },
+ {
+  "id": "en-NZ-MitchellNeural",
+  "shortName": "en-NZ-MitchellNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-NZ",
+  "language": "anglais (Nouvelle-Zélande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Mitchell · anglais (Nouvelle-Zélande)"
+ },
+ {
+  "id": "en-NZ-MollyNeural",
+  "shortName": "en-NZ-MollyNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-NZ",
+  "language": "anglais (Nouvelle-Zélande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Molly · anglais (Nouvelle-Zélande)"
+ },
+ {
+  "id": "en-NG-AbeoNeural",
+  "shortName": "en-NG-AbeoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-NG",
+  "language": "anglais (Nigeria)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Abeo · anglais (Nigeria)"
+ },
+ {
+  "id": "en-NG-EzinneNeural",
+  "shortName": "en-NG-EzinneNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-NG",
+  "language": "anglais (Nigeria)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ezinne · anglais (Nigeria)"
+ },
+ {
+  "id": "en-PH-JamesNeural",
+  "shortName": "en-PH-JamesNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-PH",
+  "language": "anglais (Philippines)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "James · anglais (Philippines)"
+ },
+ {
+  "id": "en-PH-RosaNeural",
+  "shortName": "en-PH-RosaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-PH",
+  "language": "anglais (Philippines)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Rosa · anglais (Philippines)"
+ },
+ {
+  "id": "en-SG-LunaNeural",
+  "shortName": "en-SG-LunaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-SG",
+  "language": "anglais (Singapour)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Luna · anglais (Singapour)"
+ },
+ {
+  "id": "en-SG-WayneNeural",
+  "shortName": "en-SG-WayneNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-SG",
+  "language": "anglais (Singapour)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Wayne · anglais (Singapour)"
+ },
+ {
+  "id": "en-ZA-LeahNeural",
+  "shortName": "en-ZA-LeahNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-ZA",
+  "language": "anglais (Afrique du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Leah · anglais (Afrique du Sud)"
+ },
+ {
+  "id": "en-ZA-LukeNeural",
+  "shortName": "en-ZA-LukeNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-ZA",
+  "language": "anglais (Afrique du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Luke · anglais (Afrique du Sud)"
+ },
+ {
+  "id": "en-TZ-ElimuNeural",
+  "shortName": "en-TZ-ElimuNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-TZ",
+  "language": "anglais (Tanzanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Elimu · anglais (Tanzanie)"
+ },
+ {
+  "id": "en-TZ-ImaniNeural",
+  "shortName": "en-TZ-ImaniNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-TZ",
+  "language": "anglais (Tanzanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Imani · anglais (Tanzanie)"
+ },
+ {
+  "id": "en-GB-LibbyNeural",
+  "shortName": "en-GB-LibbyNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Libby · anglais (Royaume-Uni)"
+ },
+ {
+  "id": "en-GB-MaisieNeural",
+  "shortName": "en-GB-MaisieNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Maisie · anglais (Royaume-Uni)"
+ },
+ {
+  "id": "ryan",
+  "shortName": "en-GB-RyanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ryan · anglais (Royaume-Uni)"
+ },
+ {
+  "id": "sonia",
+  "shortName": "en-GB-SoniaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sonia · anglais (Royaume-Uni)"
+ },
+ {
+  "id": "thomas",
+  "shortName": "en-GB-ThomasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Thomas · anglais (Royaume-Uni)"
+ },
+ {
+  "id": "ava",
+  "shortName": "en-US-AvaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Expressive",
+   "Caring",
+   "Pleasant",
+   "Friendly",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Ava · anglais (États-Unis)"
+ },
+ {
+  "id": "andrew",
+  "shortName": "en-US-AndrewNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Warm",
+   "Confident",
+   "Authentic",
+   "Honest",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Andrew · anglais (États-Unis)"
+ },
+ {
+  "id": "emma",
+  "shortName": "en-US-EmmaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Cheerful",
+   "Clear",
+   "Conversational",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Emma · anglais (États-Unis)"
+ },
+ {
+  "id": "brian",
+  "shortName": "en-US-BrianNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Approachable",
+   "Casual",
+   "Sincere",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Brian · anglais (États-Unis)"
+ },
+ {
+  "id": "ana",
+  "shortName": "en-US-AnaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Cute",
+   "Cartoon",
+   "Conversation"
+  ],
+  "label": "Ana · anglais (États-Unis)"
+ },
+ {
+  "id": "en-US-AndrewMultilingualNeural",
+  "shortName": "en-US-AndrewMultilingualNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Warm",
+   "Confident",
+   "Authentic",
+   "Honest",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Andrew · anglais (États-Unis)"
+ },
+ {
+  "id": "aria",
+  "shortName": "en-US-AriaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Positive",
+   "Confident",
+   "News",
+   "Novel"
+  ],
+  "label": "Aria · anglais (États-Unis)"
+ },
+ {
+  "id": "en-US-AvaMultilingualNeural",
+  "shortName": "en-US-AvaMultilingualNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Expressive",
+   "Caring",
+   "Pleasant",
+   "Friendly",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Ava · anglais (États-Unis)"
+ },
+ {
+  "id": "en-US-BrianMultilingualNeural",
+  "shortName": "en-US-BrianMultilingualNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Approachable",
+   "Casual",
+   "Sincere",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Brian · anglais (États-Unis)"
+ },
+ {
+  "id": "chris",
+  "shortName": "en-US-ChristopherNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Reliable",
+   "Authority",
+   "News",
+   "Novel"
+  ],
+  "label": "Chris · anglais (États-Unis)"
+ },
+ {
+  "id": "en-US-EmmaMultilingualNeural",
+  "shortName": "en-US-EmmaMultilingualNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Cheerful",
+   "Clear",
+   "Conversational",
+   "Conversation",
+   "Copilot"
+  ],
+  "label": "Emma · anglais (États-Unis)"
+ },
+ {
+  "id": "eric",
+  "shortName": "en-US-EricNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Rational",
+   "News",
+   "Novel"
+  ],
+  "label": "Eric · anglais (États-Unis)"
+ },
+ {
+  "id": "guy",
+  "shortName": "en-US-GuyNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Passion",
+   "News",
+   "Novel"
+  ],
+  "label": "Guy · anglais (États-Unis)"
+ },
+ {
+  "id": "jenny",
+  "shortName": "en-US-JennyNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Friendly",
+   "Considerate",
+   "Comfort",
+   "General"
+  ],
+  "label": "Jenny · anglais (États-Unis)"
+ },
+ {
+  "id": "michelle",
+  "shortName": "en-US-MichelleNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Friendly",
+   "Pleasant",
+   "News",
+   "Novel"
+  ],
+  "label": "Michelle · anglais (États-Unis)"
+ },
+ {
+  "id": "roger",
+  "shortName": "en-US-RogerNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Lively",
+   "News",
+   "Novel"
+  ],
+  "label": "Roger · anglais (États-Unis)"
+ },
+ {
+  "id": "steffan",
+  "shortName": "en-US-SteffanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "Rational",
+   "News",
+   "Novel"
+  ],
+  "label": "Steffan · anglais (États-Unis)"
+ },
+ {
+  "id": "et-EE-AnuNeural",
+  "shortName": "et-EE-AnuNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "et-EE",
+  "language": "estonien (Estonie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Anu · estonien (Estonie)"
+ },
+ {
+  "id": "et-EE-KertNeural",
+  "shortName": "et-EE-KertNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "et-EE",
+  "language": "estonien (Estonie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Kert · estonien (Estonie)"
+ },
+ {
+  "id": "fil-PH-AngeloNeural",
+  "shortName": "fil-PH-AngeloNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fil-PH",
+  "language": "filipino (Philippines)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Angelo · filipino (Philippines)"
+ },
+ {
+  "id": "fil-PH-BlessicaNeural",
+  "shortName": "fil-PH-BlessicaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fil-PH",
+  "language": "filipino (Philippines)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Blessica · filipino (Philippines)"
+ },
+ {
+  "id": "fi-FI-HarriNeural",
+  "shortName": "fi-FI-HarriNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fi-FI",
+  "language": "finnois (Finlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Harri · finnois (Finlande)"
+ },
+ {
+  "id": "fi-FI-NooraNeural",
+  "shortName": "fi-FI-NooraNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fi-FI",
+  "language": "finnois (Finlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Noora · finnois (Finlande)"
+ },
+ {
+  "id": "fr-BE-CharlineNeural",
+  "shortName": "fr-BE-CharlineNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fr-BE",
+  "language": "français (Belgique)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Charline · français (Belgique)"
+ },
+ {
+  "id": "fr-BE-GerardNeural",
+  "shortName": "fr-BE-GerardNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fr-BE",
+  "language": "français (Belgique)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gerard · français (Belgique)"
+ },
+ {
+  "id": "fr-CA-ThierryNeural",
+  "shortName": "fr-CA-ThierryNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fr-CA",
+  "language": "français (Canada)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Thierry · français (Canada)"
+ },
+ {
+  "id": "fr-CA-AntoineNeural",
+  "shortName": "fr-CA-AntoineNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fr-CA",
+  "language": "français (Canada)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Antoine · français (Canada)"
+ },
+ {
+  "id": "fr-CA-JeanNeural",
+  "shortName": "fr-CA-JeanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fr-CA",
+  "language": "français (Canada)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Jean · français (Canada)"
+ },
+ {
+  "id": "fr-CA-SylvieNeural",
+  "shortName": "fr-CA-SylvieNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fr-CA",
+  "language": "français (Canada)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sylvie · français (Canada)"
+ },
+ {
+  "id": "fr-FR-VivienneMultilingualNeural",
+  "shortName": "fr-FR-VivienneMultilingualNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fr-FR",
+  "language": "français (France)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Vivienne · français (France)"
+ },
+ {
+  "id": "fr-FR-RemyMultilingualNeural",
+  "shortName": "fr-FR-RemyMultilingualNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fr-FR",
+  "language": "français (France)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Remy · français (France)"
+ },
+ {
+  "id": "fr-FR-DeniseNeural",
+  "shortName": "fr-FR-DeniseNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fr-FR",
+  "language": "français (France)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Denise · français (France)"
+ },
+ {
+  "id": "fr-FR-EloiseNeural",
+  "shortName": "fr-FR-EloiseNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fr-FR",
+  "language": "français (France)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Eloise · français (France)"
+ },
+ {
+  "id": "fr-FR-HenriNeural",
+  "shortName": "fr-FR-HenriNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fr-FR",
+  "language": "français (France)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Henri · français (France)"
+ },
+ {
+  "id": "fr-CH-ArianeNeural",
+  "shortName": "fr-CH-ArianeNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fr-CH",
+  "language": "français (Suisse)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ariane · français (Suisse)"
+ },
+ {
+  "id": "fr-CH-FabriceNeural",
+  "shortName": "fr-CH-FabriceNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fr-CH",
+  "language": "français (Suisse)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Fabrice · français (Suisse)"
+ },
+ {
+  "id": "gl-ES-RoiNeural",
+  "shortName": "gl-ES-RoiNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "gl-ES",
+  "language": "galicien (Espagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Roi · galicien (Espagne)"
+ },
+ {
+  "id": "gl-ES-SabelaNeural",
+  "shortName": "gl-ES-SabelaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "gl-ES",
+  "language": "galicien (Espagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sabela · galicien (Espagne)"
+ },
+ {
+  "id": "ka-GE-EkaNeural",
+  "shortName": "ka-GE-EkaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ka-GE",
+  "language": "géorgien (Géorgie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Eka · géorgien (Géorgie)"
+ },
+ {
+  "id": "ka-GE-GiorgiNeural",
+  "shortName": "ka-GE-GiorgiNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ka-GE",
+  "language": "géorgien (Géorgie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Giorgi · géorgien (Géorgie)"
+ },
+ {
+  "id": "de-AT-IngridNeural",
+  "shortName": "de-AT-IngridNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "de-AT",
+  "language": "allemand (Autriche)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ingrid · allemand (Autriche)"
+ },
+ {
+  "id": "de-AT-JonasNeural",
+  "shortName": "de-AT-JonasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "de-AT",
+  "language": "allemand (Autriche)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Jonas · allemand (Autriche)"
+ },
+ {
+  "id": "de-DE-TanjaNeural",
+  "shortName": "de-DE-TanjaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "de-DE",
+  "language": "allemand (Allemagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Tanja · allemand (Allemagne)"
+ },
+ {
+  "id": "de-DE-ChristophNeural",
+  "shortName": "de-DE-ChristophNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "de-DE",
+  "language": "allemand (Allemagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Christoph · allemand (Allemagne)"
+ },
+ {
+  "id": "de-CH-JanNeural",
+  "shortName": "de-CH-JanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "de-CH",
+  "language": "allemand (Suisse)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Jan · allemand (Suisse)"
+ },
+ {
+  "id": "de-CH-LeniNeural",
+  "shortName": "de-CH-LeniNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "de-CH",
+  "language": "allemand (Suisse)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Leni · allemand (Suisse)"
+ },
+ {
+  "id": "el-GR-AthinaNeural",
+  "shortName": "el-GR-AthinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "el-GR",
+  "language": "grec (Grèce)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Athina · grec (Grèce)"
+ },
+ {
+  "id": "el-GR-NestorasNeural",
+  "shortName": "el-GR-NestorasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "el-GR",
+  "language": "grec (Grèce)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Nestoras · grec (Grèce)"
+ },
+ {
+  "id": "gu-IN-DhwaniNeural",
+  "shortName": "gu-IN-DhwaniNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "gu-IN",
+  "language": "goudjarati (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Dhwani · goudjarati (Inde)"
+ },
+ {
+  "id": "gu-IN-NiranjanNeural",
+  "shortName": "gu-IN-NiranjanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "gu-IN",
+  "language": "goudjarati (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Niranjan · goudjarati (Inde)"
+ },
+ {
+  "id": "he-IL-AvriNeural",
+  "shortName": "he-IL-AvriNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "he-IL",
+  "language": "hébreu (Israël)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Avri · hébreu (Israël)"
+ },
+ {
+  "id": "he-IL-HilaNeural",
+  "shortName": "he-IL-HilaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "he-IL",
+  "language": "hébreu (Israël)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Hila · hébreu (Israël)"
+ },
+ {
+  "id": "hi-IN-MadhurNeural",
+  "shortName": "hi-IN-MadhurNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "hi-IN",
+  "language": "hindi (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Madhur · hindi (Inde)"
+ },
+ {
+  "id": "hi-IN-SwaraNeural",
+  "shortName": "hi-IN-SwaraNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "hi-IN",
+  "language": "hindi (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Swara · hindi (Inde)"
+ },
+ {
+  "id": "hu-HU-NoemiNeural",
+  "shortName": "hu-HU-NoemiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "hu-HU",
+  "language": "hongrois (Hongrie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Noemi · hongrois (Hongrie)"
+ },
+ {
+  "id": "hu-HU-TamasNeural",
+  "shortName": "hu-HU-TamasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "hu-HU",
+  "language": "hongrois (Hongrie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Tamas · hongrois (Hongrie)"
+ },
+ {
+  "id": "is-IS-GudrunNeural",
+  "shortName": "is-IS-GudrunNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "is-IS",
+  "language": "islandais (Islande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gudrun · islandais (Islande)"
+ },
+ {
+  "id": "is-IS-GunnarNeural",
+  "shortName": "is-IS-GunnarNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "is-IS",
+  "language": "islandais (Islande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gunnar · islandais (Islande)"
+ },
+ {
+  "id": "id-ID-ArdiNeural",
+  "shortName": "id-ID-ArdiNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "id-ID",
+  "language": "indonésien (Indonésie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ardi · indonésien (Indonésie)"
+ },
+ {
+  "id": "id-ID-GadisNeural",
+  "shortName": "id-ID-GadisNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "id-ID",
+  "language": "indonésien (Indonésie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gadis · indonésien (Indonésie)"
+ },
+ {
+  "id": "iu-Latn-CA-SiqiniqNeural",
+  "shortName": "iu-Latn-CA-SiqiniqNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "iu-Latn-CA",
+  "language": "iu-Latn-CA",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Siqiniq · iu-Latn-CA"
+ },
+ {
+  "id": "iu-Latn-CA-TaqqiqNeural",
+  "shortName": "iu-Latn-CA-TaqqiqNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "iu-Latn-CA",
+  "language": "iu-Latn-CA",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Taqqiq · iu-Latn-CA"
+ },
+ {
+  "id": "iu-Cans-CA-SiqiniqNeural",
+  "shortName": "iu-Cans-CA-SiqiniqNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "iu-Cans-CA",
+  "language": "iu-Cans-CA",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Siqiniq · iu-Cans-CA"
+ },
+ {
+  "id": "iu-Cans-CA-TaqqiqNeural",
+  "shortName": "iu-Cans-CA-TaqqiqNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "iu-Cans-CA",
+  "language": "iu-Cans-CA",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Taqqiq · iu-Cans-CA"
+ },
+ {
+  "id": "ga-IE-ColmNeural",
+  "shortName": "ga-IE-ColmNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ga-IE",
+  "language": "irlandais (Irlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Colm · irlandais (Irlande)"
+ },
+ {
+  "id": "ga-IE-OrlaNeural",
+  "shortName": "ga-IE-OrlaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ga-IE",
+  "language": "irlandais (Irlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Orla · irlandais (Irlande)"
+ },
+ {
+  "id": "it-IT-GiuseppeMultilingualNeural",
+  "shortName": "it-IT-GiuseppeMultilingualNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "it-IT",
+  "language": "italien (Italie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Giuseppe · italien (Italie)"
+ },
+ {
+  "id": "it-IT-DiegoNeural",
+  "shortName": "it-IT-DiegoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "it-IT",
+  "language": "italien (Italie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Diego · italien (Italie)"
+ },
+ {
+  "id": "it-IT-ElsaNeural",
+  "shortName": "it-IT-ElsaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "it-IT",
+  "language": "italien (Italie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Elsa · italien (Italie)"
+ },
+ {
+  "id": "it-IT-IsabellaNeural",
+  "shortName": "it-IT-IsabellaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "it-IT",
+  "language": "italien (Italie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Isabella · italien (Italie)"
+ },
+ {
+  "id": "ja-JP-KeitaNeural",
+  "shortName": "ja-JP-KeitaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ja-JP",
+  "language": "japonais (Japon)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Keita · japonais (Japon)"
+ },
+ {
+  "id": "ja-JP-NanamiNeural",
+  "shortName": "ja-JP-NanamiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ja-JP",
+  "language": "japonais (Japon)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Nanami · japonais (Japon)"
+ },
+ {
+  "id": "jv-ID-DimasNeural",
+  "shortName": "jv-ID-DimasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "jv-ID",
+  "language": "javanais (Indonésie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Dimas · javanais (Indonésie)"
+ },
+ {
+  "id": "jv-ID-SitiNeural",
+  "shortName": "jv-ID-SitiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "jv-ID",
+  "language": "javanais (Indonésie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Siti · javanais (Indonésie)"
+ },
+ {
+  "id": "kn-IN-GaganNeural",
+  "shortName": "kn-IN-GaganNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "kn-IN",
+  "language": "kannada (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gagan · kannada (Inde)"
+ },
+ {
+  "id": "kn-IN-SapnaNeural",
+  "shortName": "kn-IN-SapnaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "kn-IN",
+  "language": "kannada (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sapna · kannada (Inde)"
+ },
+ {
+  "id": "kk-KZ-AigulNeural",
+  "shortName": "kk-KZ-AigulNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "kk-KZ",
+  "language": "kazakh (Kazakhstan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Aigul · kazakh (Kazakhstan)"
+ },
+ {
+  "id": "kk-KZ-DauletNeural",
+  "shortName": "kk-KZ-DauletNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "kk-KZ",
+  "language": "kazakh (Kazakhstan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Daulet · kazakh (Kazakhstan)"
+ },
+ {
+  "id": "km-KH-PisethNeural",
+  "shortName": "km-KH-PisethNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "km-KH",
+  "language": "khmer (Cambodge)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Piseth · khmer (Cambodge)"
+ },
+ {
+  "id": "km-KH-SreymomNeural",
+  "shortName": "km-KH-SreymomNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "km-KH",
+  "language": "khmer (Cambodge)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sreymom · khmer (Cambodge)"
+ },
+ {
+  "id": "ko-KR-HyunsuMultilingualNeural",
+  "shortName": "ko-KR-HyunsuMultilingualNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ko-KR",
+  "language": "coréen (Corée du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Hyunsu · coréen (Corée du Sud)"
+ },
+ {
+  "id": "ko-KR-InJoonNeural",
+  "shortName": "ko-KR-InJoonNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ko-KR",
+  "language": "coréen (Corée du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "InJoon · coréen (Corée du Sud)"
+ },
+ {
+  "id": "ko-KR-SunHiNeural",
+  "shortName": "ko-KR-SunHiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ko-KR",
+  "language": "coréen (Corée du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "SunHi · coréen (Corée du Sud)"
+ },
+ {
+  "id": "lo-LA-ChanthavongNeural",
+  "shortName": "lo-LA-ChanthavongNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "lo-LA",
+  "language": "lao (Laos)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Chanthavong · lao (Laos)"
+ },
+ {
+  "id": "lo-LA-KeomanyNeural",
+  "shortName": "lo-LA-KeomanyNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "lo-LA",
+  "language": "lao (Laos)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Keomany · lao (Laos)"
+ },
+ {
+  "id": "lv-LV-EveritaNeural",
+  "shortName": "lv-LV-EveritaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "lv-LV",
+  "language": "letton (Lettonie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Everita · letton (Lettonie)"
+ },
+ {
+  "id": "lv-LV-NilsNeural",
+  "shortName": "lv-LV-NilsNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "lv-LV",
+  "language": "letton (Lettonie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Nils · letton (Lettonie)"
+ },
+ {
+  "id": "lt-LT-LeonasNeural",
+  "shortName": "lt-LT-LeonasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "lt-LT",
+  "language": "lituanien (Lituanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Leonas · lituanien (Lituanie)"
+ },
+ {
+  "id": "lt-LT-OnaNeural",
+  "shortName": "lt-LT-OnaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "lt-LT",
+  "language": "lituanien (Lituanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ona · lituanien (Lituanie)"
+ },
+ {
+  "id": "mk-MK-AleksandarNeural",
+  "shortName": "mk-MK-AleksandarNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "mk-MK",
+  "language": "macédonien (Macédoine du Nord)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Aleksandar · macédonien (Macédoine du Nord)"
+ },
+ {
+  "id": "mk-MK-MarijaNeural",
+  "shortName": "mk-MK-MarijaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "mk-MK",
+  "language": "macédonien (Macédoine du Nord)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Marija · macédonien (Macédoine du Nord)"
+ },
+ {
+  "id": "ms-MY-OsmanNeural",
+  "shortName": "ms-MY-OsmanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ms-MY",
+  "language": "malais (Malaisie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Osman · malais (Malaisie)"
+ },
+ {
+  "id": "ms-MY-YasminNeural",
+  "shortName": "ms-MY-YasminNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ms-MY",
+  "language": "malais (Malaisie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Yasmin · malais (Malaisie)"
+ },
+ {
+  "id": "ml-IN-MidhunNeural",
+  "shortName": "ml-IN-MidhunNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ml-IN",
+  "language": "malayalam (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Midhun · malayalam (Inde)"
+ },
+ {
+  "id": "ml-IN-SobhanaNeural",
+  "shortName": "ml-IN-SobhanaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ml-IN",
+  "language": "malayalam (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sobhana · malayalam (Inde)"
+ },
+ {
+  "id": "mt-MT-GraceNeural",
+  "shortName": "mt-MT-GraceNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "mt-MT",
+  "language": "maltais (Malte)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Grace · maltais (Malte)"
+ },
+ {
+  "id": "mt-MT-JosephNeural",
+  "shortName": "mt-MT-JosephNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "mt-MT",
+  "language": "maltais (Malte)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Joseph · maltais (Malte)"
+ },
+ {
+  "id": "mr-IN-AarohiNeural",
+  "shortName": "mr-IN-AarohiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "mr-IN",
+  "language": "marathi (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Aarohi · marathi (Inde)"
+ },
+ {
+  "id": "mr-IN-ManoharNeural",
+  "shortName": "mr-IN-ManoharNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "mr-IN",
+  "language": "marathi (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Manohar · marathi (Inde)"
+ },
+ {
+  "id": "mn-MN-BataaNeural",
+  "shortName": "mn-MN-BataaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "mn-MN",
+  "language": "mongol (Mongolie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Bataa · mongol (Mongolie)"
+ },
+ {
+  "id": "mn-MN-YesuiNeural",
+  "shortName": "mn-MN-YesuiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "mn-MN",
+  "language": "mongol (Mongolie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Yesui · mongol (Mongolie)"
+ },
+ {
+  "id": "ne-NP-HemkalaNeural",
+  "shortName": "ne-NP-HemkalaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ne-NP",
+  "language": "népalais (Népal)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Hemkala · népalais (Népal)"
+ },
+ {
+  "id": "ne-NP-SagarNeural",
+  "shortName": "ne-NP-SagarNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ne-NP",
+  "language": "népalais (Népal)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sagar · népalais (Népal)"
+ },
+ {
+  "id": "nb-NO-FinnNeural",
+  "shortName": "nb-NO-FinnNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "nb-NO",
+  "language": "norvégien bokmål (Norvège)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Finn · norvégien bokmål (Norvège)"
+ },
+ {
+  "id": "nb-NO-PernilleNeural",
+  "shortName": "nb-NO-PernilleNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "nb-NO",
+  "language": "norvégien bokmål (Norvège)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Pernille · norvégien bokmål (Norvège)"
+ },
+ {
+  "id": "ps-AF-GulNawazNeural",
+  "shortName": "ps-AF-GulNawazNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ps-AF",
+  "language": "pachto (Afghanistan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "GulNawaz · pachto (Afghanistan)"
+ },
+ {
+  "id": "ps-AF-LatifaNeural",
+  "shortName": "ps-AF-LatifaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ps-AF",
+  "language": "pachto (Afghanistan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Latifa · pachto (Afghanistan)"
+ },
+ {
+  "id": "fa-IR-DilaraNeural",
+  "shortName": "fa-IR-DilaraNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "fa-IR",
+  "language": "persan (Iran)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Dilara · persan (Iran)"
+ },
+ {
+  "id": "fa-IR-FaridNeural",
+  "shortName": "fa-IR-FaridNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "fa-IR",
+  "language": "persan (Iran)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Farid · persan (Iran)"
+ },
+ {
+  "id": "pl-PL-MarekNeural",
+  "shortName": "pl-PL-MarekNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "pl-PL",
+  "language": "polonais (Pologne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Marek · polonais (Pologne)"
+ },
+ {
+  "id": "pl-PL-ZofiaNeural",
+  "shortName": "pl-PL-ZofiaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "pl-PL",
+  "language": "polonais (Pologne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Zofia · polonais (Pologne)"
+ },
+ {
+  "id": "pt-BR-ThalitaMultilingualNeural",
+  "shortName": "pt-BR-ThalitaMultilingualNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "pt-BR",
+  "language": "portugais (Brésil)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Thalita · portugais (Brésil)"
+ },
+ {
+  "id": "pt-BR-AntonioNeural",
+  "shortName": "pt-BR-AntonioNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "pt-BR",
+  "language": "portugais (Brésil)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Antonio · portugais (Brésil)"
+ },
+ {
+  "id": "pt-BR-FranciscaNeural",
+  "shortName": "pt-BR-FranciscaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "pt-BR",
+  "language": "portugais (Brésil)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Francisca · portugais (Brésil)"
+ },
+ {
+  "id": "pt-PT-DuarteNeural",
+  "shortName": "pt-PT-DuarteNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "pt-PT",
+  "language": "portugais (Portugal)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Duarte · portugais (Portugal)"
+ },
+ {
+  "id": "pt-PT-RaquelNeural",
+  "shortName": "pt-PT-RaquelNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "pt-PT",
+  "language": "portugais (Portugal)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Raquel · portugais (Portugal)"
+ },
+ {
+  "id": "ro-RO-AlinaNeural",
+  "shortName": "ro-RO-AlinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ro-RO",
+  "language": "roumain (Roumanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Alina · roumain (Roumanie)"
+ },
+ {
+  "id": "ro-RO-EmilNeural",
+  "shortName": "ro-RO-EmilNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ro-RO",
+  "language": "roumain (Roumanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Emil · roumain (Roumanie)"
+ },
+ {
+  "id": "ru-RU-DmitryNeural",
+  "shortName": "ru-RU-DmitryNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ru-RU",
+  "language": "russe (Russie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Dmitry · russe (Russie)"
+ },
+ {
+  "id": "ru-RU-SvetlanaNeural",
+  "shortName": "ru-RU-SvetlanaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ru-RU",
+  "language": "russe (Russie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Svetlana · russe (Russie)"
+ },
+ {
+  "id": "sr-RS-NicholasNeural",
+  "shortName": "sr-RS-NicholasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "sr-RS",
+  "language": "serbe (Serbie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Nicholas · serbe (Serbie)"
+ },
+ {
+  "id": "sr-RS-SophieNeural",
+  "shortName": "sr-RS-SophieNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "sr-RS",
+  "language": "serbe (Serbie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sophie · serbe (Serbie)"
+ },
+ {
+  "id": "si-LK-SameeraNeural",
+  "shortName": "si-LK-SameeraNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "si-LK",
+  "language": "cingalais (Sri Lanka)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sameera · cingalais (Sri Lanka)"
+ },
+ {
+  "id": "si-LK-ThiliniNeural",
+  "shortName": "si-LK-ThiliniNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "si-LK",
+  "language": "cingalais (Sri Lanka)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Thilini · cingalais (Sri Lanka)"
+ },
+ {
+  "id": "sk-SK-LukasNeural",
+  "shortName": "sk-SK-LukasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "sk-SK",
+  "language": "slovaque (Slovaquie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Lukas · slovaque (Slovaquie)"
+ },
+ {
+  "id": "sk-SK-ViktoriaNeural",
+  "shortName": "sk-SK-ViktoriaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "sk-SK",
+  "language": "slovaque (Slovaquie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Viktoria · slovaque (Slovaquie)"
+ },
+ {
+  "id": "sl-SI-PetraNeural",
+  "shortName": "sl-SI-PetraNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "sl-SI",
+  "language": "slovène (Slovénie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Petra · slovène (Slovénie)"
+ },
+ {
+  "id": "sl-SI-RokNeural",
+  "shortName": "sl-SI-RokNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "sl-SI",
+  "language": "slovène (Slovénie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Rok · slovène (Slovénie)"
+ },
+ {
+  "id": "so-SO-MuuseNeural",
+  "shortName": "so-SO-MuuseNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "so-SO",
+  "language": "somali (Somalie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Muuse · somali (Somalie)"
+ },
+ {
+  "id": "so-SO-UbaxNeural",
+  "shortName": "so-SO-UbaxNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "so-SO",
+  "language": "somali (Somalie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ubax · somali (Somalie)"
+ },
+ {
+  "id": "es-AR-ElenaNeural",
+  "shortName": "es-AR-ElenaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-AR",
+  "language": "espagnol (Argentine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Elena · espagnol (Argentine)"
+ },
+ {
+  "id": "es-AR-TomasNeural",
+  "shortName": "es-AR-TomasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-AR",
+  "language": "espagnol (Argentine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Tomas · espagnol (Argentine)"
+ },
+ {
+  "id": "es-BO-MarceloNeural",
+  "shortName": "es-BO-MarceloNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-BO",
+  "language": "espagnol (Bolivie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Marcelo · espagnol (Bolivie)"
+ },
+ {
+  "id": "es-BO-SofiaNeural",
+  "shortName": "es-BO-SofiaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-BO",
+  "language": "espagnol (Bolivie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sofia · espagnol (Bolivie)"
+ },
+ {
+  "id": "es-CL-CatalinaNeural",
+  "shortName": "es-CL-CatalinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-CL",
+  "language": "espagnol (Chili)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Catalina · espagnol (Chili)"
+ },
+ {
+  "id": "es-CL-LorenzoNeural",
+  "shortName": "es-CL-LorenzoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-CL",
+  "language": "espagnol (Chili)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Lorenzo · espagnol (Chili)"
+ },
+ {
+  "id": "es-ES-XimenaNeural",
+  "shortName": "es-ES-XimenaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-ES",
+  "language": "espagnol (Espagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ximena · espagnol (Espagne)"
+ },
+ {
+  "id": "es-CO-GonzaloNeural",
+  "shortName": "es-CO-GonzaloNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-CO",
+  "language": "espagnol (Colombie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gonzalo · espagnol (Colombie)"
+ },
+ {
+  "id": "es-CO-SalomeNeural",
+  "shortName": "es-CO-SalomeNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-CO",
+  "language": "espagnol (Colombie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Salome · espagnol (Colombie)"
+ },
+ {
+  "id": "es-CR-JuanNeural",
+  "shortName": "es-CR-JuanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-CR",
+  "language": "espagnol (Costa Rica)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Juan · espagnol (Costa Rica)"
+ },
+ {
+  "id": "es-CR-MariaNeural",
+  "shortName": "es-CR-MariaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-CR",
+  "language": "espagnol (Costa Rica)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Maria · espagnol (Costa Rica)"
+ },
+ {
+  "id": "es-CU-BelkysNeural",
+  "shortName": "es-CU-BelkysNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-CU",
+  "language": "espagnol (Cuba)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Belkys · espagnol (Cuba)"
+ },
+ {
+  "id": "es-CU-ManuelNeural",
+  "shortName": "es-CU-ManuelNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-CU",
+  "language": "espagnol (Cuba)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Manuel · espagnol (Cuba)"
+ },
+ {
+  "id": "es-DO-EmilioNeural",
+  "shortName": "es-DO-EmilioNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-DO",
+  "language": "espagnol (République dominicaine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Emilio · espagnol (République dominicaine)"
+ },
+ {
+  "id": "es-DO-RamonaNeural",
+  "shortName": "es-DO-RamonaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-DO",
+  "language": "espagnol (République dominicaine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ramona · espagnol (République dominicaine)"
+ },
+ {
+  "id": "es-EC-AndreaNeural",
+  "shortName": "es-EC-AndreaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-EC",
+  "language": "espagnol (Équateur)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Andrea · espagnol (Équateur)"
+ },
+ {
+  "id": "es-EC-LuisNeural",
+  "shortName": "es-EC-LuisNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-EC",
+  "language": "espagnol (Équateur)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Luis · espagnol (Équateur)"
+ },
+ {
+  "id": "es-SV-LorenaNeural",
+  "shortName": "es-SV-LorenaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-SV",
+  "language": "espagnol (Salvador)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Lorena · espagnol (Salvador)"
+ },
+ {
+  "id": "es-SV-RodrigoNeural",
+  "shortName": "es-SV-RodrigoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-SV",
+  "language": "espagnol (Salvador)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Rodrigo · espagnol (Salvador)"
+ },
+ {
+  "id": "es-GQ-JavierNeural",
+  "shortName": "es-GQ-JavierNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-GQ",
+  "language": "espagnol (Guinée équatoriale)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Javier · espagnol (Guinée équatoriale)"
+ },
+ {
+  "id": "es-GQ-TeresaNeural",
+  "shortName": "es-GQ-TeresaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-GQ",
+  "language": "espagnol (Guinée équatoriale)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Teresa · espagnol (Guinée équatoriale)"
+ },
+ {
+  "id": "es-GT-AndresNeural",
+  "shortName": "es-GT-AndresNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-GT",
+  "language": "espagnol (Guatemala)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Andres · espagnol (Guatemala)"
+ },
+ {
+  "id": "es-GT-MartaNeural",
+  "shortName": "es-GT-MartaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-GT",
+  "language": "espagnol (Guatemala)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Marta · espagnol (Guatemala)"
+ },
+ {
+  "id": "es-HN-CarlosNeural",
+  "shortName": "es-HN-CarlosNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-HN",
+  "language": "espagnol (Honduras)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Carlos · espagnol (Honduras)"
+ },
+ {
+  "id": "es-HN-KarlaNeural",
+  "shortName": "es-HN-KarlaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-HN",
+  "language": "espagnol (Honduras)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Karla · espagnol (Honduras)"
+ },
+ {
+  "id": "es-MX-DaliaNeural",
+  "shortName": "es-MX-DaliaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-MX",
+  "language": "espagnol (Mexique)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Dalia · espagnol (Mexique)"
+ },
+ {
+  "id": "es-MX-JorgeNeural",
+  "shortName": "es-MX-JorgeNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-MX",
+  "language": "espagnol (Mexique)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Jorge · espagnol (Mexique)"
+ },
+ {
+  "id": "es-NI-FedericoNeural",
+  "shortName": "es-NI-FedericoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-NI",
+  "language": "espagnol (Nicaragua)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Federico · espagnol (Nicaragua)"
+ },
+ {
+  "id": "es-NI-YolandaNeural",
+  "shortName": "es-NI-YolandaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-NI",
+  "language": "espagnol (Nicaragua)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Yolanda · espagnol (Nicaragua)"
+ },
+ {
+  "id": "es-PA-MargaritaNeural",
+  "shortName": "es-PA-MargaritaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-PA",
+  "language": "espagnol (Panama)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Margarita · espagnol (Panama)"
+ },
+ {
+  "id": "es-PA-RobertoNeural",
+  "shortName": "es-PA-RobertoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-PA",
+  "language": "espagnol (Panama)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Roberto · espagnol (Panama)"
+ },
+ {
+  "id": "es-PY-MarioNeural",
+  "shortName": "es-PY-MarioNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-PY",
+  "language": "espagnol (Paraguay)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Mario · espagnol (Paraguay)"
+ },
+ {
+  "id": "es-PY-TaniaNeural",
+  "shortName": "es-PY-TaniaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-PY",
+  "language": "espagnol (Paraguay)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Tania · espagnol (Paraguay)"
+ },
+ {
+  "id": "es-PE-AlexNeural",
+  "shortName": "es-PE-AlexNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-PE",
+  "language": "espagnol (Pérou)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Alex · espagnol (Pérou)"
+ },
+ {
+  "id": "es-PE-CamilaNeural",
+  "shortName": "es-PE-CamilaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-PE",
+  "language": "espagnol (Pérou)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Camila · espagnol (Pérou)"
+ },
+ {
+  "id": "es-PR-KarinaNeural",
+  "shortName": "es-PR-KarinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-PR",
+  "language": "espagnol (Porto Rico)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Karina · espagnol (Porto Rico)"
+ },
+ {
+  "id": "es-PR-VictorNeural",
+  "shortName": "es-PR-VictorNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-PR",
+  "language": "espagnol (Porto Rico)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Victor · espagnol (Porto Rico)"
+ },
+ {
+  "id": "es-ES-AlvaroNeural",
+  "shortName": "es-ES-AlvaroNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-ES",
+  "language": "espagnol (Espagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Alvaro · espagnol (Espagne)"
+ },
+ {
+  "id": "es-ES-ElviraNeural",
+  "shortName": "es-ES-ElviraNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-ES",
+  "language": "espagnol (Espagne)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Elvira · espagnol (Espagne)"
+ },
+ {
+  "id": "es-US-AlonsoNeural",
+  "shortName": "es-US-AlonsoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-US",
+  "language": "espagnol (États-Unis)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Alonso · espagnol (États-Unis)"
+ },
+ {
+  "id": "es-US-PalomaNeural",
+  "shortName": "es-US-PalomaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-US",
+  "language": "espagnol (États-Unis)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Paloma · espagnol (États-Unis)"
+ },
+ {
+  "id": "es-UY-MateoNeural",
+  "shortName": "es-UY-MateoNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-UY",
+  "language": "espagnol (Uruguay)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Mateo · espagnol (Uruguay)"
+ },
+ {
+  "id": "es-UY-ValentinaNeural",
+  "shortName": "es-UY-ValentinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-UY",
+  "language": "espagnol (Uruguay)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Valentina · espagnol (Uruguay)"
+ },
+ {
+  "id": "es-VE-PaolaNeural",
+  "shortName": "es-VE-PaolaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "es-VE",
+  "language": "espagnol (Venezuela)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Paola · espagnol (Venezuela)"
+ },
+ {
+  "id": "es-VE-SebastianNeural",
+  "shortName": "es-VE-SebastianNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "es-VE",
+  "language": "espagnol (Venezuela)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sebastian · espagnol (Venezuela)"
+ },
+ {
+  "id": "su-ID-JajangNeural",
+  "shortName": "su-ID-JajangNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "su-ID",
+  "language": "soundanais (Indonésie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Jajang · soundanais (Indonésie)"
+ },
+ {
+  "id": "su-ID-TutiNeural",
+  "shortName": "su-ID-TutiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "su-ID",
+  "language": "soundanais (Indonésie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Tuti · soundanais (Indonésie)"
+ },
+ {
+  "id": "sw-KE-RafikiNeural",
+  "shortName": "sw-KE-RafikiNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "sw-KE",
+  "language": "swahili (Kenya)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Rafiki · swahili (Kenya)"
+ },
+ {
+  "id": "sw-KE-ZuriNeural",
+  "shortName": "sw-KE-ZuriNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "sw-KE",
+  "language": "swahili (Kenya)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Zuri · swahili (Kenya)"
+ },
+ {
+  "id": "sw-TZ-DaudiNeural",
+  "shortName": "sw-TZ-DaudiNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "sw-TZ",
+  "language": "swahili (Tanzanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Daudi · swahili (Tanzanie)"
+ },
+ {
+  "id": "sw-TZ-RehemaNeural",
+  "shortName": "sw-TZ-RehemaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "sw-TZ",
+  "language": "swahili (Tanzanie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Rehema · swahili (Tanzanie)"
+ },
+ {
+  "id": "sv-SE-MattiasNeural",
+  "shortName": "sv-SE-MattiasNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "sv-SE",
+  "language": "suédois (Suède)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Mattias · suédois (Suède)"
+ },
+ {
+  "id": "sv-SE-SofieNeural",
+  "shortName": "sv-SE-SofieNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "sv-SE",
+  "language": "suédois (Suède)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sofie · suédois (Suède)"
+ },
+ {
+  "id": "ta-IN-PallaviNeural",
+  "shortName": "ta-IN-PallaviNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ta-IN",
+  "language": "tamoul (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Pallavi · tamoul (Inde)"
+ },
+ {
+  "id": "ta-IN-ValluvarNeural",
+  "shortName": "ta-IN-ValluvarNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ta-IN",
+  "language": "tamoul (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Valluvar · tamoul (Inde)"
+ },
+ {
+  "id": "ta-MY-KaniNeural",
+  "shortName": "ta-MY-KaniNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ta-MY",
+  "language": "tamoul (Malaisie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Kani · tamoul (Malaisie)"
+ },
+ {
+  "id": "ta-MY-SuryaNeural",
+  "shortName": "ta-MY-SuryaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ta-MY",
+  "language": "tamoul (Malaisie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Surya · tamoul (Malaisie)"
+ },
+ {
+  "id": "ta-SG-AnbuNeural",
+  "shortName": "ta-SG-AnbuNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ta-SG",
+  "language": "tamoul (Singapour)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Anbu · tamoul (Singapour)"
+ },
+ {
+  "id": "ta-SG-VenbaNeural",
+  "shortName": "ta-SG-VenbaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ta-SG",
+  "language": "tamoul (Singapour)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Venba · tamoul (Singapour)"
+ },
+ {
+  "id": "ta-LK-KumarNeural",
+  "shortName": "ta-LK-KumarNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ta-LK",
+  "language": "tamoul (Sri Lanka)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Kumar · tamoul (Sri Lanka)"
+ },
+ {
+  "id": "ta-LK-SaranyaNeural",
+  "shortName": "ta-LK-SaranyaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ta-LK",
+  "language": "tamoul (Sri Lanka)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Saranya · tamoul (Sri Lanka)"
+ },
+ {
+  "id": "te-IN-MohanNeural",
+  "shortName": "te-IN-MohanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "te-IN",
+  "language": "télougou (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Mohan · télougou (Inde)"
+ },
+ {
+  "id": "te-IN-ShrutiNeural",
+  "shortName": "te-IN-ShrutiNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "te-IN",
+  "language": "télougou (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Shruti · télougou (Inde)"
+ },
+ {
+  "id": "th-TH-NiwatNeural",
+  "shortName": "th-TH-NiwatNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "th-TH",
+  "language": "thaï (Thaïlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Niwat · thaï (Thaïlande)"
+ },
+ {
+  "id": "th-TH-PremwadeeNeural",
+  "shortName": "th-TH-PremwadeeNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "th-TH",
+  "language": "thaï (Thaïlande)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Premwadee · thaï (Thaïlande)"
+ },
+ {
+  "id": "tr-TR-EmelNeural",
+  "shortName": "tr-TR-EmelNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "tr-TR",
+  "language": "turc (Turquie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Emel · turc (Turquie)"
+ },
+ {
+  "id": "tr-TR-AhmetNeural",
+  "shortName": "tr-TR-AhmetNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "tr-TR",
+  "language": "turc (Turquie)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ahmet · turc (Turquie)"
+ },
+ {
+  "id": "uk-UA-OstapNeural",
+  "shortName": "uk-UA-OstapNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "uk-UA",
+  "language": "ukrainien (Ukraine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Ostap · ukrainien (Ukraine)"
+ },
+ {
+  "id": "uk-UA-PolinaNeural",
+  "shortName": "uk-UA-PolinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "uk-UA",
+  "language": "ukrainien (Ukraine)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Polina · ukrainien (Ukraine)"
+ },
+ {
+  "id": "ur-IN-GulNeural",
+  "shortName": "ur-IN-GulNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ur-IN",
+  "language": "ourdou (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Gul · ourdou (Inde)"
+ },
+ {
+  "id": "ur-IN-SalmanNeural",
+  "shortName": "ur-IN-SalmanNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ur-IN",
+  "language": "ourdou (Inde)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Salman · ourdou (Inde)"
+ },
+ {
+  "id": "ur-PK-AsadNeural",
+  "shortName": "ur-PK-AsadNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "ur-PK",
+  "language": "ourdou (Pakistan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Asad · ourdou (Pakistan)"
+ },
+ {
+  "id": "ur-PK-UzmaNeural",
+  "shortName": "ur-PK-UzmaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "ur-PK",
+  "language": "ourdou (Pakistan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Uzma · ourdou (Pakistan)"
+ },
+ {
+  "id": "uz-UZ-MadinaNeural",
+  "shortName": "uz-UZ-MadinaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "uz-UZ",
+  "language": "ouzbek (Ouzbékistan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Madina · ouzbek (Ouzbékistan)"
+ },
+ {
+  "id": "uz-UZ-SardorNeural",
+  "shortName": "uz-UZ-SardorNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "uz-UZ",
+  "language": "ouzbek (Ouzbékistan)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Sardor · ouzbek (Ouzbékistan)"
+ },
+ {
+  "id": "vi-VN-HoaiMyNeural",
+  "shortName": "vi-VN-HoaiMyNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "vi-VN",
+  "language": "vietnamien (Viêt Nam)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "HoaiMy · vietnamien (Viêt Nam)"
+ },
+ {
+  "id": "vi-VN-NamMinhNeural",
+  "shortName": "vi-VN-NamMinhNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "vi-VN",
+  "language": "vietnamien (Viêt Nam)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "NamMinh · vietnamien (Viêt Nam)"
+ },
+ {
+  "id": "cy-GB-AledNeural",
+  "shortName": "cy-GB-AledNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "cy-GB",
+  "language": "gallois (Royaume-Uni)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Aled · gallois (Royaume-Uni)"
+ },
+ {
+  "id": "cy-GB-NiaNeural",
+  "shortName": "cy-GB-NiaNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "cy-GB",
+  "language": "gallois (Royaume-Uni)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Nia · gallois (Royaume-Uni)"
+ },
+ {
+  "id": "zu-ZA-ThandoNeural",
+  "shortName": "zu-ZA-ThandoNeural",
+  "engine": "edge",
+  "gender": "female",
+  "locale": "zu-ZA",
+  "language": "zoulou (Afrique du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Thando · zoulou (Afrique du Sud)"
+ },
+ {
+  "id": "zu-ZA-ThembaNeural",
+  "shortName": "zu-ZA-ThembaNeural",
+  "engine": "edge",
+  "gender": "male",
+  "locale": "zu-ZA",
+  "language": "zoulou (Afrique du Sud)",
+  "styles": [
+   "Friendly",
+   "Positive",
+   "General"
+  ],
+  "label": "Themba · zoulou (Afrique du Sud)"
+ },
+ {
+  "id": "kokoro-af_alloy",
+  "shortName": "af_alloy",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Alloy · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_aoede",
+  "shortName": "af_aoede",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Aoede · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_bella",
+  "shortName": "af_bella",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Bella · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_heart",
+  "shortName": "af_heart",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Heart · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_jessica",
+  "shortName": "af_jessica",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Jessica · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_kore",
+  "shortName": "af_kore",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Kore · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_nicole",
+  "shortName": "af_nicole",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Nicole · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_nova",
+  "shortName": "af_nova",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Nova · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_river",
+  "shortName": "af_river",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "River · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_sarah",
+  "shortName": "af_sarah",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Sarah · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-af_sky",
+  "shortName": "af_sky",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Sky · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_adam",
+  "shortName": "am_adam",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Adam · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_echo",
+  "shortName": "am_echo",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Echo · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_eric",
+  "shortName": "am_eric",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Eric · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_fenrir",
+  "shortName": "am_fenrir",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Fenrir · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_liam",
+  "shortName": "am_liam",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Liam · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_michael",
+  "shortName": "am_michael",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Michael · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_onyx",
+  "shortName": "am_onyx",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Onyx · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_puck",
+  "shortName": "am_puck",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Puck · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-am_santa",
+  "shortName": "am_santa",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-US",
+  "language": "anglais (États-Unis)",
+  "styles": [
+   "local"
+  ],
+  "label": "Santa · anglais (États-Unis) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bf_alice",
+  "shortName": "bf_alice",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "Alice · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bf_emma",
+  "shortName": "bf_emma",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "Emma · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bf_isabella",
+  "shortName": "bf_isabella",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "Isabella · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bf_lily",
+  "shortName": "bf_lily",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "Lily · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bm_daniel",
+  "shortName": "bm_daniel",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "Daniel · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bm_fable",
+  "shortName": "bm_fable",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "Fable · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bm_george",
+  "shortName": "bm_george",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "George · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-bm_lewis",
+  "shortName": "bm_lewis",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "en-GB",
+  "language": "anglais (Royaume-Uni)",
+  "styles": [
+   "local"
+  ],
+  "label": "Lewis · anglais (Royaume-Uni) · sur ton PC"
+ },
+ {
+  "id": "kokoro-ef_dora",
+  "shortName": "ef_dora",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "es-ES",
+  "language": "espagnol",
+  "styles": [
+   "local"
+  ],
+  "label": "Dora · espagnol · sur ton PC"
+ },
+ {
+  "id": "kokoro-em_alex",
+  "shortName": "em_alex",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "es-ES",
+  "language": "espagnol",
+  "styles": [
+   "local"
+  ],
+  "label": "Alex · espagnol · sur ton PC"
+ },
+ {
+  "id": "kokoro-em_santa",
+  "shortName": "em_santa",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "es-ES",
+  "language": "espagnol",
+  "styles": [
+   "local"
+  ],
+  "label": "Santa · espagnol · sur ton PC"
+ },
+ {
+  "id": "kokoro-ff_siwis",
+  "shortName": "ff_siwis",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "fr-FR",
+  "language": "français",
+  "styles": [
+   "local"
+  ],
+  "label": "Siwis · français · sur ton PC"
+ },
+ {
+  "id": "kokoro-hf_alpha",
+  "shortName": "hf_alpha",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "hi-IN",
+  "language": "hindi",
+  "styles": [
+   "local"
+  ],
+  "label": "Alpha · hindi · sur ton PC"
+ },
+ {
+  "id": "kokoro-hf_beta",
+  "shortName": "hf_beta",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "hi-IN",
+  "language": "hindi",
+  "styles": [
+   "local"
+  ],
+  "label": "Beta · hindi · sur ton PC"
+ },
+ {
+  "id": "kokoro-hm_omega",
+  "shortName": "hm_omega",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "hi-IN",
+  "language": "hindi",
+  "styles": [
+   "local"
+  ],
+  "label": "Omega · hindi · sur ton PC"
+ },
+ {
+  "id": "kokoro-hm_psi",
+  "shortName": "hm_psi",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "hi-IN",
+  "language": "hindi",
+  "styles": [
+   "local"
+  ],
+  "label": "Psi · hindi · sur ton PC"
+ },
+ {
+  "id": "kokoro-if_sara",
+  "shortName": "if_sara",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "it-IT",
+  "language": "italien",
+  "styles": [
+   "local"
+  ],
+  "label": "Sara · italien · sur ton PC"
+ },
+ {
+  "id": "kokoro-im_nicola",
+  "shortName": "im_nicola",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "it-IT",
+  "language": "italien",
+  "styles": [
+   "local"
+  ],
+  "label": "Nicola · italien · sur ton PC"
+ },
+ {
+  "id": "kokoro-jf_alpha",
+  "shortName": "jf_alpha",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "ja-JP",
+  "language": "japonais",
+  "styles": [
+   "local"
+  ],
+  "label": "Alpha · japonais · sur ton PC"
+ },
+ {
+  "id": "kokoro-jf_gongitsune",
+  "shortName": "jf_gongitsune",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "ja-JP",
+  "language": "japonais",
+  "styles": [
+   "local"
+  ],
+  "label": "Gongitsune · japonais · sur ton PC"
+ },
+ {
+  "id": "kokoro-jf_nezumi",
+  "shortName": "jf_nezumi",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "ja-JP",
+  "language": "japonais",
+  "styles": [
+   "local"
+  ],
+  "label": "Nezumi · japonais · sur ton PC"
+ },
+ {
+  "id": "kokoro-jf_tebukuro",
+  "shortName": "jf_tebukuro",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "ja-JP",
+  "language": "japonais",
+  "styles": [
+   "local"
+  ],
+  "label": "Tebukuro · japonais · sur ton PC"
+ },
+ {
+  "id": "kokoro-jm_kumo",
+  "shortName": "jm_kumo",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "ja-JP",
+  "language": "japonais",
+  "styles": [
+   "local"
+  ],
+  "label": "Kumo · japonais · sur ton PC"
+ },
+ {
+  "id": "kokoro-pf_dora",
+  "shortName": "pf_dora",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "pt-BR",
+  "language": "portugais (Brésil)",
+  "styles": [
+   "local"
+  ],
+  "label": "Dora · portugais (Brésil) · sur ton PC"
+ },
+ {
+  "id": "kokoro-pm_alex",
+  "shortName": "pm_alex",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "pt-BR",
+  "language": "portugais (Brésil)",
+  "styles": [
+   "local"
+  ],
+  "label": "Alex · portugais (Brésil) · sur ton PC"
+ },
+ {
+  "id": "kokoro-pm_santa",
+  "shortName": "pm_santa",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "pt-BR",
+  "language": "portugais (Brésil)",
+  "styles": [
+   "local"
+  ],
+  "label": "Santa · portugais (Brésil) · sur ton PC"
+ },
+ {
+  "id": "kokoro-zf_xiaobei",
+  "shortName": "zf_xiaobei",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Xiaobei · chinois · sur ton PC"
+ },
+ {
+  "id": "kokoro-zf_xiaoni",
+  "shortName": "zf_xiaoni",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Xiaoni · chinois · sur ton PC"
+ },
+ {
+  "id": "kokoro-zf_xiaoxiao",
+  "shortName": "zf_xiaoxiao",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Xiaoxiao · chinois · sur ton PC"
+ },
+ {
+  "id": "kokoro-zf_xiaoyi",
+  "shortName": "zf_xiaoyi",
+  "engine": "kokoro",
+  "gender": "female",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Xiaoyi · chinois · sur ton PC"
+ },
+ {
+  "id": "kokoro-zm_yunjian",
+  "shortName": "zm_yunjian",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Yunjian · chinois · sur ton PC"
+ },
+ {
+  "id": "kokoro-zm_yunxi",
+  "shortName": "zm_yunxi",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Yunxi · chinois · sur ton PC"
+ },
+ {
+  "id": "kokoro-zm_yunxia",
+  "shortName": "zm_yunxia",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Yunxia · chinois · sur ton PC"
+ },
+ {
+  "id": "kokoro-zm_yunyang",
+  "shortName": "zm_yunyang",
+  "engine": "kokoro",
+  "gender": "male",
+  "locale": "zh-CN",
+  "language": "chinois",
+  "styles": [
+   "local"
+  ],
+  "label": "Yunyang · chinois · sur ton PC"
+ }
+]

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stage</title>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<style>
+  html { font-size: 1vh; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: "Segoe UI", Arial, sans-serif; }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #overlays { position: absolute; top: 5.5rem; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 2rem; pointer-events: none; }
+  .ov { opacity: 0; color: #fff; }
+  .ov-badge { background: rgba(12, 14, 34, .82); border: .15rem solid rgba(255, 255, 255, .22); border-radius: 1.4rem; padding: .9rem 2.4rem; font-size: 2.7rem; font-weight: 700; letter-spacing: .05rem; }
+  .ov-title { font-size: 5.4rem; font-weight: 900; text-align: center; max-width: 48rem; line-height: 1.05; text-shadow: 0 .4rem 1.4rem rgba(0, 0, 0, .6); -webkit-text-stroke: .9rem #0b0b18; paint-order: stroke fill; }
+  .ov-counter { font-size: 7.4rem; font-weight: 900; color: #6dff9b; font-variant-numeric: tabular-nums; -webkit-text-stroke: 1rem #06210f; paint-order: stroke fill; text-shadow: 0 .5rem 2rem rgba(40, 255, 130, .35); }
+  .ov-notif { display: flex; gap: 1.6rem; align-items: center; background: rgba(250, 250, 255, .96); color: #14152b; border-radius: 2.2rem; padding: 1.5rem 2.4rem 1.5rem 1.6rem; width: 40rem; box-shadow: 0 1rem 3rem rgba(0, 0, 0, .4); }
+  .ov-notif .ic { width: 5rem; height: 5rem; border-radius: 1.3rem; background: linear-gradient(135deg, #6dff9b, #19b65a); flex: none; }
+  .ov-notif b { display: block; font-size: 1.9rem; opacity: .55; font-weight: 700; }
+  .ov-notif span { font-size: 2.6rem; font-weight: 700; }
+  .ov-chart { background: rgba(12, 14, 34, .85); border: .15rem solid rgba(255, 255, 255, .16); border-radius: 2.2rem; padding: 1.6rem 2rem; width: 38rem; }
+  .ov-chart .lb { font-size: 2.3rem; font-weight: 800; margin-bottom: .6rem; }
+  .ov-chart svg { width: 100%; height: 15rem; display: block; }
+  .ov-chart polyline { fill: none; stroke: #6dff9b; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .ov-checklist { background: rgba(12, 14, 34, .85); border: .15rem solid rgba(255, 255, 255, .16); border-radius: 2.2rem; padding: 1.6rem 2.4rem; min-width: 30rem; }
+  .ov-checklist .row { display: flex; align-items: center; gap: 1.4rem; font-size: 2.7rem; font-weight: 700; padding: .7rem 0; opacity: .45; }
+  .ov-checklist .row i { width: 2.8rem; height: 2.8rem; border-radius: .8rem; border: .3rem solid #fff; box-sizing: border-box; flex: none; }
+  .ov-checklist .row.on { opacity: 1; }
+  .ov-checklist .row.on i { background: #6dff9b; border-color: #6dff9b; }
+  #caption { position: absolute; top: 66%; left: 50%; transform: translateX(-50%); width: 50rem; text-align: center; color: #fff; font-size: 5.2rem; font-weight: 900; line-height: 1.12; -webkit-text-stroke: 1.1rem #0a0a14; paint-order: stroke fill; text-shadow: 0 .5rem 1.6rem rgba(0, 0, 0, .55); pointer-events: none; }
+  #caption span.on { color: #ffd83d; }
+  #play { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .35); color: #fff; font-size: 3rem; font-weight: 800; cursor: pointer; }
+  #bar { position: absolute; left: 0; bottom: 0; height: .6rem; background: #ffd83d; width: 0; display: none; }
+  #ctl { position: absolute; left: 0; right: 0; bottom: 0; display: none; align-items: center; gap: 1.2rem; padding: 1rem 1.6rem; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); color: #fff; font-size: 2.2rem; z-index: 5; }
+  #ctl button { background: none; border: 0; color: #fff; font-size: 3rem; cursor: pointer; width: 4rem; padding: 0; }
+  #ctl button#zoom { width: auto; font-size: 2rem; font-weight: 700; padding: .4rem 1rem; border: .12rem solid rgba(255,255,255,.5); border-radius: .8rem; }
+  #ctl input { flex: 1; accent-color: #ffd83d; height: 2rem; cursor: pointer; }
+  #ctl span { font-variant-numeric: tabular-nums; min-width: 11rem; text-align: right; }
+  #err { position: absolute; inset: 0; display: none; padding: 4rem; color: #ffb4b4; font-size: 2.4rem; background: #1a0d12; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="overlays"></div>
+<div id="caption"></div>
+<div id="bar"></div>
+<div id="play">&#9654; Play</div>
+<div id="ctl"><button id="pp" title="Lecture / pause">&#9654;</button><input id="seek" type="range" min="0" max="1000" value="0" title="Avancer ou reculer"><span id="tm">0:00</span><button id="zoom" title="Agrandir le lecteur (Échap pour revenir)">Agrandir</button></div>
+<div id="err"></div>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const id = q.get('id');
+  const preview = q.has('preview');
+  try {
+    const sb = await (await fetch(`/output/${id}/storyboard.json?${Date.now()}`)).json();
+    const reg = await fetch('/api/styles').then((r) => r.json()).catch(() => []);
+    const { createStage } = await import(reg.find((s) => s.id === sb.style)?.engine || '/engine.js');
+    const stage = createStage(document.getElementById('c'), sb);
+    if (stage.ready) await stage.ready;
+    const fit = () => stage.resize(innerWidth, innerHeight);
+    fit(); addEventListener('resize', () => { fit(); stage.renderAt(window.__t || 0); });
+    window.DURATION = sb.duration;
+    window.renderAt = (t) => { window.__t = t; stage.renderAt(t); };
+    if (stage.check) window.CHECK = () => stage.check();
+    window.renderAt(0);
+    if (preview) {
+      const audio = new Audio(`/output/${id}/audio.m4a?${Date.now()}`);
+      window.__audio = audio;
+      const cuts = sb.cuts || [];
+      if (q.get('t')) audio.currentTime = +q.get('t') || 0;
+      const play = document.getElementById('play'), bar = document.getElementById('bar');
+      bar.style.display = 'block';
+      const loop = () => { const cut = cuts.find(([s, e]) => audio.currentTime >= s && audio.currentTime < e); if (cut) audio.currentTime = cut[1]; window.renderAt(audio.currentTime); bar.style.width = (100 * audio.currentTime / sb.duration) + '%'; requestAnimationFrame(loop); };
+      const start = () => audio.play().then(() => { play.style.display = 'none'; }).catch(() => { play.style.display = 'flex'; });
+      audio.addEventListener('ended', () => { play.style.display = 'flex'; play.textContent = '↻ Replay'; });
+      play.addEventListener('click', () => { audio.currentTime = 0; start(); });
+      document.getElementById('c').addEventListener('click', () => (audio.paused ? start() : audio.pause()));
+      // barre de lecture : lecture/pause, avancer/reculer, temps ; pas de lecture automatique avec &paused=1
+      const ctl = document.getElementById('ctl'), pp = document.getElementById('pp'), seek = document.getElementById('seek'), tm = document.getElementById('tm');
+      ctl.style.display = 'flex'; bar.style.display = 'none';
+      const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+      let dragging = false;
+      seek.addEventListener('input', () => { dragging = true; audio.currentTime = seek.value / 1000 * sb.duration; window.renderAt(audio.currentTime); });
+      seek.addEventListener('change', () => { dragging = false; });
+      pp.addEventListener('click', (e) => { e.stopPropagation(); audio.paused ? start() : audio.pause(); });
+      const sync = () => { pp.innerHTML = audio.paused ? '&#9654;' : '&#10073;&#10073;'; if (!dragging) seek.value = Math.round(1000 * audio.currentTime / sb.duration); tm.textContent = `${fmt(audio.currentTime)} / ${fmt(sb.duration)}`; requestAnimationFrame(sync); };
+      sync();
+      // agrandissement : c'est la page parente qui remplit la fenêtre (postMessage) ; ouverte seule, la page passe en plein écran du navigateur
+      const zoom = document.getElementById('zoom');
+      zoom.addEventListener('click', (e) => { e.stopPropagation(); if (parent !== window) parent.postMessage({ ms: 'zoom' }, '*'); else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); });
+      addEventListener('message', (e) => { if (e.data?.ms === 'zoomState') zoom.textContent = e.data.on ? 'Réduire' : 'Agrandir'; });
+      addEventListener('keydown', (e) => { if (e.key === 'Escape' && parent !== window) parent.postMessage({ ms: 'zoomClose' }, '*'); });
+      loop(); if (q.has('paused')) { play.style.display = 'none'; } else start();
+    }
+    window.READY = true;
+  } catch (e) {
+    const el = document.getElementById('err'); el.style.display = 'block'; el.textContent = 'Stage error: ' + e.message;
+    window.STAGE_ERROR = String(e && e.stack || e);
+  }
+</script>
+</body>
+</html>

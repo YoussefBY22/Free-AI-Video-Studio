@@ -1,0 +1,21 @@
+LOT serie-argent-1
+9 reussie(s), 0 a verifier, 0 en echec, sur 9 script(s).
+
+OK         01_the-50-30-20-rule.txt
+           output\the-50-30-20-rule-261115220416\the-50-30-20-rule-261115220416_final.mp4  (24.5 s, rendu en 37 s)
+OK         02_inflation-is-a-silent-thief.txt
+           output\inflation-is-a-silent-thief-261115220522\inflation-is-a-silent-thief-261115220522_final.mp4  (30.8 s, rendu en 47 s)
+OK         03_buy-now-pay-later.txt
+           output\buy-now-pay-later-261115220633\buy-now-pay-later-261115220633_final.mp4  (25.1 s, rendu en 37 s)
+OK         04_the-rich-buy-time.txt
+           output\the-rich-buy-time-261115220750\the-rich-buy-time-261115220750_final.mp4  (29.8 s, rendu en 45 s)
+OK         05_compound-interest-in-30-seconds.txt
+           output\compound-interest-in-30-seconds-261115221720\compound-interest-in-30-seconds-261115221720_final.mp4  (26.4 s, rendu en 42 s)
+OK         06_emergency-fund-first.txt
+           output\emergency-fund-first-261115221806\emergency-fund-first-261115221806_final.mp4  (32.4 s, rendu en 48 s)
+OK         07_my-boss-said-no.txt
+           output\my-boss-said-no-raise-261115221922\my-boss-said-no-raise-261115221922_final.mp4  (27.1 s, rendu en 48 s)
+OK         08_the-subscription-audit.txt
+           output\the-subscription-audit-261115222049\the-subscription-audit-261115222049_final.mp4  (25.3 s, rendu en 43 s)
+OK         09_the-cat-who-bought-everything.txt
+           output\the-cat-who-bought-everything-261115222159\the-cat-who-bought-everything-261115222159_final.mp4  (26.9 s, rendu en 41 s)

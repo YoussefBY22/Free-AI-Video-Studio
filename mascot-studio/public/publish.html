@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Publier</title>
+<link rel="stylesheet" href="/studio.css">
+<style>
+  .add { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 800px) { .add { grid-template-columns: 1fr; } }
+  .add img, .add .nocover { width: 200px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; background: #000; border: 1px solid var(--line); }
+  .nocover { display: flex; align-items: center; justify-content: center; color: var(--mute); font-size: 12px; }
+  .accs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .accs label { background: #12142a; border: 1px solid var(--line); border-radius: 20px; padding: 3px 10px; font-size: 13px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .fields textarea { min-height: 90px; width: 100%; }
+  .fields input[type=text], .fields input:not([type]), .fields select { width: 100%; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 900px) { .cal { grid-template-columns: 1fr 1fr; } }
+  .day { background: #0c0d1c; border: 1px solid var(--line); border-radius: 8px; min-height: 120px; padding: 6px; }
+  .day.today { border-color: var(--accent); }
+  .day h4 { margin: 0 0 6px; font-size: 12px; color: var(--mute); text-transform: capitalize; }
+  .ev { font-size: 11px; border-radius: 6px; padding: 3px 5px; margin-bottom: 4px; background: #262a4c; overflow: hidden; }
+  .ev b { display: block; }
+  .ev.validated { background: #1b2c55; } .ev.sent { background: #123524; } .ev.error { background: #4a1a1a; } .ev.warn { outline: 1px solid var(--accent); }
+  .st { font-size: 11px; font-weight: 800; padding: 1px 9px; border-radius: 20px; background: #262a4c; white-space: nowrap; }
+  .st.validated { background: #1b2c55; color: #9bb9ff; } .st.sent { background: #123524; color: var(--ok); } .st.error { background: #4a1a1a; color: #ff9a9a; } .st.draft { background: #6a5a1a; color: #ffe08a; }
+  .plat { font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 20px; background: #262a4c; text-transform: uppercase; }
+  .item { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; }
+  .item video, .item img { width: 90px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 6px; background: #000; }
+  .item .fields { gap: 6px; }
+  .warn { color: var(--accent); font-size: 12px; }
+  .err { color: var(--err); font-size: 13px; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  details summary { cursor: pointer; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier" class="on">Publier</a></nav>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="row" style="margin-top:0">
+      <h2 style="margin:0">File de publication</h2><span class="grow"></span>
+      <span class="tag loc">sur ton PC · 0 token</span>
+    </div>
+    <p class="hint"><b>Rien ne part tant que tu n'as pas cliqué « Valider »</b> sur l'élément. Le mode manuel marche tout de suite ; l'envoi automatique ne concerne que YouTube (voir plus bas).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Ajouter une vidéo à la file</h2>
+    <div class="add">
+      <div id="prev"><div class="nocover">choisis une vidéo</div></div>
+      <div class="fields">
+        <label>Vidéo finie <select id="aProj"></select></label>
+        <div><span class="mini">Comptes cibles</span><div class="accs" id="aAcc"></div></div>
+        <label>Titre <input id="aTitle" maxlength="100"></label>
+        <div class="row" style="margin:0"><span class="mini">Autres titres proposés :</span><span id="aVar" class="row" style="margin:0"></span></div>
+        <label>Description <textarea id="aDesc"></textarea></label>
+        <div class="row" style="margin:0"><label class="mini">Date et heure <input id="aWhen" type="datetime-local"></label>
+          <button id="aAdd" class="main">Ajouter à la file (à valider)</button><span id="aMsg" class="hint" style="margin:0"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="margin-top:0">
+      <h2 style="margin:0">Calendrier de la semaine</h2><span class="grow"></span>
+      <button id="wPrev">‹ Semaine précédente</button><button id="wNow">Cette semaine</button><button id="wNext">Semaine suivante ›</button>
+    </div>
+    <div class="cal" id="cal" style="margin-top:10px"></div>
+    <div class="row">
+      <label class="mini">Espacement minimal (heures) <input id="sGap" type="number" min="0" max="72" style="width:80px"></label>
+      <label class="mini">Plafond par jour et par compte <input id="sMax" type="number" min="1" max="20" style="width:80px"></label>
+      <button id="sSave">Enregistrer</button><span id="sMsg" class="hint" style="margin:0"></span>
+    </div>
+    <p class="hint">Un élément qui dépasse le plafond ou l'espacement est entouré en jaune ; la validation te le signale.</p>
+  </section>
+
+  <section class="panel">
+    <h2>À envoyer</h2>
+    <div id="list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <section class="panel">
+    <details id="gBox">
+      <summary>YouTube automatique (connexion Google)</summary>
+      <p class="hint">Pas à pas écran par écran : <code>PUBLIER-AUTO.md</code> à la racine du projet. Tant que Google n'a pas audité ton application, les vidéos envoyées restent <b>privées</b>. Quota gratuit : 10 000 unités par jour, soit environ 6 envois.</p>
+      <div class="g2">
+        <label>Identifiant client <input id="gId" placeholder="123456-abc.apps.googleusercontent.com"></label>
+        <label>Code secret du client <input id="gSec" type="password" placeholder="laisse vide pour garder l'ancien"></label>
+      </div>
+      <div class="row">
+        <button id="gSave">Enregistrer</button><button id="gConn" class="main">Se connecter à YouTube</button><button id="gOff">Se déconnecter</button>
+        <span id="gMsg" class="hint" style="margin:0"></span>
+      </div>
+      <p class="hint" id="gState"></p>
+      <p class="hint">Instagram et TikTok restent en mode manuel (voir <code>PUBLIER-AUTO.md</code> : ce qu'il faudrait pour les automatiser).</p>
+    </details>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PN = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
+const LINKS = { youtube: 'https://studio.youtube.com', tiktok: 'https://www.tiktok.com/tiktokstudio/upload', instagram: 'https://www.instagram.com/', facebook: 'https://business.facebook.com/latest/composer' };
+const STATE = { draft: 'à valider', validated: 'validé', sending: 'envoi…', sent: 'envoyé', error: 'erreur' };
+let S = null, P = [], weekStart = mondayOf(new Date()), askDelete = null, force = new Set();
+
+function mondayOf(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Erreur'); e.status = r.status; throw e; } return j;
+}
+function msg(id, t, bad) { const e = $(id); e.textContent = t || ''; e.className = 'hint' + (bad ? ' err' : ''); e.style.margin = 0; }
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove(); }
+  const o = btn.textContent; btn.textContent = 'Copié'; setTimeout(() => { btn.textContent = o; }, 1200);
+}
+
+function defaultWhen() { const d = new Date(Date.now() + 36e5); d.setMinutes(0, 0, 0); return ymd(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':00'; }
+
+function fillProject() {
+  const p = P.find((x) => x.id === $('aProj').value);
+  $('prev').innerHTML = p ? (p.cover ? `<img src="${p.coverUrl}">` : `<video src="${p.fileUrl}#t=0.5" muted preload="metadata" style="width:200px;aspect-ratio:9/16;border-radius:8px;background:#000"></video>`) : '<div class="nocover">choisis une vidéo</div>';
+  if (!p) return;
+  $('aTitle').value = p.titles[0] || p.id;
+  $('aDesc').value = [p.description, p.hashtags].filter(Boolean).join('\n\n');
+  $('aVar').innerHTML = p.titles.map((t, i) => `<button data-t="${i}">${esc(t.length > 40 ? t.slice(0, 40) + '…' : t)}</button>`).join('') || '<span class="mini">aucun</span>';
+  $('aVar').querySelectorAll('button').forEach((b) => { b.onclick = () => { $('aTitle').value = p.titles[+b.dataset.t]; }; });
+  const pref = p.channel;
+  $('aAcc').querySelectorAll('input').forEach((i) => { i.checked = false; });
+}
+
+function renderForm() {
+  $('aProj').innerHTML = P.map((p) => `<option value="${p.id}">${esc(p.label || p.id)}</option>`).join('') || '<option value="">Aucune vidéo finie</option>';
+  $('aAcc').innerHTML = S.accounts.map((a) => `<label><input type="checkbox" value="${a.id}"> ${esc(a.name)} <span class="plat">${PN[a.platform] || a.platform}</span></label>`).join('') || '<span class="hint">Aucun compte : ajoute-en un dans la page <a href="/chaines">Chaînes</a>.</span>';
+  if (!$('aWhen').value) $('aWhen').value = defaultWhen();
+  fillProject();
+}
+
+function renderCal() {
+  const names = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  const t = ymd(new Date());
+  let h = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart); d.setDate(d.getDate() + i);
+    const key = ymd(d);
+    const ev = S.items.filter((x) => x.when && x.when.slice(0, 10) === key).sort((a, b) => a.when.localeCompare(b.when));
+    h += `<div class="day ${key === t ? 'today' : ''}"><h4>${names[i]} ${d.getDate()}/${d.getMonth() + 1}</h4>${ev.map((x) => `<div class="ev ${x.state} ${x.warnings.length ? 'warn' : ''}" title="${esc(x.title)}${x.warnings.length ? ' — ' + esc(x.warnings.join(' ')) : ''}"><b>${x.when.slice(11)} · ${esc(x.accountName)}</b>${esc(x.title)}<br>${STATE[x.state]}</div>`).join('')}</div>`;
+  }
+  $('cal').innerHTML = h;
+}
+
+function itemHtml(x) {
+  const p = P.find((q) => q.id === x.project);
+  const thumb = p && p.cover ? `<img src="${p.coverUrl}">` : '<div class="nocover" style="width:90px;aspect-ratio:9/16"></div>';
+  const open = x.state !== 'sent' && x.state !== 'sending';
+  const full = x.title + '\n';
+  return `<div class="card item" data-id="${x.id}">
+    <div>${thumb}</div>
+    <div class="fields">
+      <div class="row" style="margin:0"><b>${esc(x.accountName)}</b><span class="plat">${PN[x.platform] || x.platform}</span><span class="st ${x.state}">${STATE[x.state]}</span><span class="mini">${esc(x.project)}</span><span class="grow"></span>
+        ${x.platform === 'youtube' && x.state !== 'sent' ? `<label class="mini"><input type="checkbox" data-a="auto" ${x.auto !== false ? 'checked' : ''}> envoi auto à l'heure</label>` : ''}</div>
+      <input data-f="title" value="${esc(x.title)}" maxlength="100" ${open ? '' : 'disabled'}>
+      <textarea data-f="description" ${open ? '' : 'disabled'}>${esc(x.description)}</textarea>
+      <div class="row" style="margin:0"><label class="mini">Date et heure <input type="datetime-local" data-f="when" value="${esc(x.when)}" ${open ? '' : 'disabled'}></label>
+        ${open ? '<button data-a="save">Enregistrer les changements</button>' : ''}</div>
+      ${x.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join('')}
+      ${x.error ? `<div class="err">${esc(x.error)}</div>` : ''}
+      ${x.note ? `<div class="hint" style="margin:0">${esc(x.note)}</div>` : ''}
+      ${x.url ? `<div class="hint" style="margin:0">Adresse : <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></div>` : ''}
+      <div class="row" style="margin:0">
+        ${x.state === 'draft' ? `<button data-a="validate" class="main">${force.has(x.id) ? 'Valider quand même' : 'Valider'}</button>` : ''}
+        ${x.state === 'validated' ? '<button data-a="unvalidate">Annuler la validation</button>' : ''}
+        ${(x.state === 'validated' || x.state === 'error') && x.platform === 'youtube' ? '<button data-a="send" class="main">Envoyer à YouTube</button>' : ''}
+        ${x.state === 'error' ? '<button data-a="validate">Valider de nouveau</button>' : ''}
+        <button data-a="ctitle">Copier le titre</button><button data-a="cdesc">Copier la description</button><button data-a="reveal">Ouvrir le dossier</button>
+        <a href="${LINKS[x.platform] || '#'}" target="_blank" rel="noopener"><button>Ouvrir ${PN[x.platform] === 'YouTube' ? 'YouTube Studio' : PN[x.platform]}</button></a>
+        ${x.state !== 'sent' && x.state !== 'sending' ? `<span class="row" style="margin:0"><input data-f="purl" placeholder="https:// adresse de la vidéo publiée" style="width:230px"><button data-a="published">Marquer comme publié</button></span>` : ''}
+        <button data-a="delete">${askDelete === x.id ? 'Confirmer la suppression' : 'Supprimer'}</button>
+      </div>
+      <div class="hint err" data-m style="margin:0"></div>
+    </div></div>`;
+}
+
+function renderList() {
+  const order = { error: 0, draft: 1, validated: 2, sending: 3, sent: 4 };
+  const items = [...S.items].sort((a, b) => order[a.state] - order[b.state] || (a.when || '').localeCompare(b.when || ''));
+  $('list').innerHTML = items.map(itemHtml).join('') || '<p class="hint">La file est vide.</p>';
+  $('list').querySelectorAll('.item').forEach(bindItem);
+}
+
+function bindItem(el) {
+  const id = el.dataset.id;
+  const x = S.items.find((q) => q.id === id);
+  const m = (t) => { el.querySelector('[data-m]').textContent = t || ''; };
+  const vals = () => ({ id, title: el.querySelector('[data-f=title]').value, description: el.querySelector('[data-f=description]').value, when: el.querySelector('[data-f=when]').value });
+  const run = async (fn) => { try { S = await fn(); force.delete(id); askDelete = null; renderAll(); } catch (e) { m(e.message); if (e.status === 409) { force.add(id); el.querySelector('[data-a=validate]').textContent = 'Valider quand même'; } } };
+  const dirty = () => { const v = vals(); return v.title !== x.title || v.description !== x.description || v.when !== x.when; };
+  el.querySelectorAll('[data-a]').forEach((b) => {
+    const a = b.dataset.a;
+    if (a === 'auto') b.onchange = () => run(() => api('/api/pub/update', { id, auto: b.checked }));
+    if (a === 'save') b.onclick = () => run(() => api('/api/pub/update', vals()));
+    if (a === 'validate') b.onclick = async () => { try { if (dirty()) await api('/api/pub/update', vals()); S = await api('/api/pub/validate', { id, force: force.has(id) }); force.delete(id); renderAll(); } catch (e) { m(e.message); if (e.status === 409) { force.add(id); b.textContent = 'Valider quand même'; } } };
+    if (a === 'unvalidate') b.onclick = () => run(() => api('/api/pub/unvalidate', { id }));
+    if (a === 'send') b.onclick = async () => { b.disabled = true; m('Envoi en cours… (peut durer une minute)'); try { S = await api('/api/pub/send', { id }); renderAll(); } catch (e) { S = await api('/api/pub/state'); renderAll(); const e2 = $('list').querySelector(`[data-id="${id}"] [data-m]`); if (e2) e2.textContent = e.message; } };
+    if (a === 'ctitle') b.onclick = () => copy(el.querySelector('[data-f=title]').value, b);
+    if (a === 'cdesc') b.onclick = () => copy(el.querySelector('[data-f=description]').value, b);
+    if (a === 'reveal') b.onclick = async () => { try { await api('/api/pub/reveal', { id }); } catch (e) { m(e.message); } };
+    if (a === 'published') b.onclick = () => run(() => api('/api/pub/published', { id, url: el.querySelector('[data-f=purl]').value }));
+    if (a === 'delete') b.onclick = () => { if (askDelete !== id) { askDelete = id; renderList(); return; } run(() => api('/api/pub/delete', { id })); };
+  });
+}
+
+function renderGoogle() {
+  const g = S.google;
+  $('gId').value = g.clientId || '';
+  $('gState').innerHTML = `État : ${g.hasClient ? 'identifiant enregistré' : 'identifiant manquant'} · ${g.connected ? '<b style="color:var(--ok)">connecté</b>' : 'pas connecté'} · envois du jour : ${g.sentToday} sur environ ${Math.floor(g.quota.daily / g.quota.insert)}`;
+}
+function renderAll() { renderCal(); renderList(); renderGoogle(); $('sGap').value = S.settings.minGapHours; $('sMax').value = S.settings.maxPerDay; }
+
+$('aProj').onchange = fillProject;
+$('aAdd').onclick = async () => {
+  try {
+    const accounts = [...$('aAcc').querySelectorAll('input:checked')].map((i) => i.value);
+    S = await api('/api/pub/add', { project: $('aProj').value, accounts, title: $('aTitle').value, description: $('aDesc').value, when: $('aWhen').value });
+    msg('aMsg', `Ajouté : ${accounts.length} élément(s) à valider plus bas.`);
+    weekStart = mondayOf(new Date($('aWhen').value)); renderAll();
+  } catch (e) { msg('aMsg', e.message, true); }
+};
+$('wPrev').onclick = () => { weekStart.setDate(weekStart.getDate() - 7); renderCal(); };
+$('wNext').onclick = () => { weekStart.setDate(weekStart.getDate() + 7); renderCal(); };
+$('wNow').onclick = () => { weekStart = mondayOf(new Date()); renderCal(); };
+$('sSave').onclick = async () => { try { S = await api('/api/pub/settings', { minGapHours: $('sGap').value, maxPerDay: $('sMax').value }); msg('sMsg', 'Enregistré.'); renderAll(); } catch (e) { msg('sMsg', e.message, true); } };
+$('gSave').onclick = async () => { try { S = await api('/api/pub/google/save', { clientId: $('gId').value, clientSecret: $('gSec').value }); $('gSec').value = ''; msg('gMsg', 'Enregistré.'); renderAll(); } catch (e) { msg('gMsg', e.message, true); } };
+$('gConn').onclick = async () => { try { const r = await api('/api/pub/google/connect', {}); msg('gMsg', 'Page Google ouverte dans un nouvel onglet. Adresse de retour à déclarer si Google la demande : ' + r.redirect); window.open(r.url, '_blank', 'noopener'); } catch (e) { msg('gMsg', e.message, true); } };
+$('gOff').onclick = async () => { S = await api('/api/pub/google/disconnect', {}); renderAll(); msg('gMsg', 'Déconnecté.'); };
+
+(async () => {
+  try { [S, P] = await Promise.all([api('/api/pub/state'), api('/api/pub/projects')]); renderForm(); renderAll(); }
+  catch (e) { msg('aMsg', 'Chargement impossible : ' + e.message, true); }
+  setInterval(async () => { if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; try { S = await api('/api/pub/state'); renderAll(); } catch {} }, 30000);
+})();
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

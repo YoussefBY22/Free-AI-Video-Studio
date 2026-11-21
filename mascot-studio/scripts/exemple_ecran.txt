@@ -1,0 +1,27 @@
+# title: Where your money leaks
+# music: sneaky-snitch 22
+# cover: Where your money leaks
+# voice: MAX=andrew
+# look: MAX glasses=1 beard=1
+
+[office-night | close | screen stat $4,000; lost every year]
+MAX (surprised): You lose four thousand dollars a year, and you never see it leave.
+
+[medium | monitor ring 78%; live paycheck to paycheck | zoom]
+MAX (thinking): Nearly four in five workers live paycheck to paycheck. Look at this.
+
+[close | screen bars Coffee=60; Apps=95; Impulse=180]
+MAX (happy): Coffee, sixty. Apps, ninety five. Impulse buys, one eighty. Every month.
+
+[close | monitor stick grind]
+MAX (tired): Each small buy feels like nothing, so your brain never fights back.
+
+[medium | monitor stick fight | jumpout]
+MAX (thinking): Your future self is in a fight with your spending self. Right now, spending wins.
+MAX (surprised, fall): Hey! Hey, stay on the screen!
+
+[close | screen quote Pay yourself first]
+MAX (happy): The fix is one rule. Move ten percent the day you get paid.
+
+[close | screen big Part two]
+MAX (happy): Part two: the one bill you can cut tonight. Follow so you miss nothing.

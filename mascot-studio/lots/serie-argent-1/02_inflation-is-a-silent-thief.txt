@@ -1,0 +1,21 @@
+# title: Inflation is a silent thief
+# style: motion
+# voice: NARRATOR=brian
+
+[big THE SILENT THIEF]
+NARRATOR: There is a thief in your bank account. It never breaks in. It just waits.
+
+[stat $10,000; saved and left alone]
+NARRATOR: You save ten thousand dollars and leave it alone for ten years.
+
+[versus Still $10,000; Buys like $7,400]
+NARRATOR: The number stays the same. But at three percent inflation, it only buys what seventy four hundred buys today.
+
+[grow PRICES]
+NARRATOR: Prices keep climbing every year. Idle cash keeps shrinking.
+
+[list Keep an emergency fund; Learn how money grows; Start small]
+NARRATOR: Keep an emergency fund. Learn how money grows. And start small.
+
+[quote Money that sleeps loses value]
+NARRATOR: Money that sleeps slowly loses its value.

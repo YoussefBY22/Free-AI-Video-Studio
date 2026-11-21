@@ -1,0 +1,21 @@
+# title: Buy now, pay later
+# style: stick
+# voice: NARRATOR=andrew
+
+[walk | close | badge BUY NOW]
+NARRATOR: Buy now, pay later. It sounds like a gift. It is a trap with a smile.
+
+[desk | notif Payment 1 of 4 is due]
+NARRATOR: Four small payments feel like nothing. Until you have six of them at once.
+
+[chains LATER]
+NARRATOR: Later always arrives. And it arrives with all the other bills.
+
+[clock]
+NARRATOR: You are spending money your future self has not earned yet.
+
+[idea]
+NARRATOR: Try one rule. If you cannot pay for it twice, wait thirty days.
+
+[cheer | wide]
+NARRATOR: Most of the time, you will not even want it anymore.

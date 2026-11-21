@@ -1,0 +1,133 @@
+# title: The Clockmaker's Apprentice - Episode 3
+# style: silent2
+# format: tall
+# cover: The Town Clock
+// Serie « The Clockmaker's Apprentice », episode 3 : transmettre. Couleur unique : l'engrenage / l'aiguille en laiton dore. Bible : series/the-clockmakers-apprentice.md
+
+cast TOBIAS: old, cap .25, vest .2, apron .38, shirt .9, beard .85, glasses, trousers .25
+cast NELL: child, dress .8, apron .97, hair .18, cap .55
+cast GRAVES: adult, tophat .1, coat .15, shirt .92, mustache .8, trousers .2
+prop GEA: gear, color #d4a017, size 1.7
+prop CLK: clock, size 2.4
+
+[curtain 1.5]
+music silence
+
+[title 2.6] The Clockmaker's Apprentice | Episode 3 - The Town Clock
+
+[plan shop 5.4]
+music Andante 84
+@0.0 TOBIAS at 0.3 face right pose work
+@0.0 NELL at 0.66 face left pose work
+@0.0 GRAVES at -0.15 face right
+@0.2 iris open on TOBIAS over 1.0
+@1.4 hit trill 0.6
+@1.6 GRAVES run to 0.52 over 1.0
+@2.6 GRAVES pose alarm over 0.3
+@2.8 TOBIAS pose stand
+@2.8 NELL pose stand
+@3.0 GRAVES pose point
+@3.2 hit stab 0.8
+
+[card narration 2.4] The festival began at noon. The great clock had stopped.
+
+[plan roof 5.4]
+mood trouble
+music Misterioso 70
+cam push 1.0 1.9 on 0.52,0.6
+@0.0 TOBIAS at 0.52 face right pose hold
+@0.0 TOBIAS tremble
+@0.0 iris open on 0.52,0.6 over 0.6
+@0.7 iris to 0.17 on 0.52,0.6 over 1.2
+@3.2 hit tremolo 1.6
+@4.6 TOBIAS pose sad over 0.6
+
+[card narration 1.9] His hands had grown old.
+
+[plan roof 8.2]
+mood normal
+music Hurry 120
+@0.0 NELL at 0.5 face right pose reach
+@0.0 GEA held NELL
+@0.0 CLK at 0.82 bench
+@1.2 NELL pose work over 0.2
+@1.5 hit run_up 0.8
+@2.4 NELL pose work
+@2.8 hit tremolo 0.8
+@3.4 GEA move 0.6 -9 over 0.7
+@3.4 hit gliss_down 1.0
+@3.6 NELL pose alarm over 0.2
+@4.4 NELL look left
+@5.2 NELL pose sad over 0.5
+
+[plan square 7.0]
+mood normal
+music silence
+@0.0 TOBIAS at 0.4 face left pose stand
+@0.0 GRAVES at 0.12 face right pose stand
+@0.0 TOBIAS look left
+@3.0 GEA at 0.37 12
+@3.0 GEA fall to floor 0.8
+@3.0 hit gliss_down 0.8
+@3.75 GEA held TOBIAS
+@3.75 hit plink_plonk 0.6
+@4.0 GRAVES doubletake
+@4.9 TOBIAS look right
+@5.3 TOBIAS pose proud over 0.6
+@5.6 hit grace 0.8
+
+[plan roof 7.2]
+mood tender
+music Andante 70
+cam push 1.0 1.6 on NELL
+@0.0 NELL at 0.5 face right34 pose stand
+@0.0 CLK at 0.82 bench
+@0.0 GEA held NELL
+@0.8 NELL expr tender
+@1.6 NELL pose work over 1.2
+@3.4 GEA at 0.77 bench
+@3.6 NELL pose bend over 0.8
+@5.0 hit tick 0.2
+@5.5 hit tick 0.2
+
+[plan square 7.0]
+mood normal
+music Maestoso 80
+clockhold 0 3.0
+@0.0 TOBIAS at 0.4 face right pose stand
+@0.0 GRAVES at 0.12 face right pose stand
+@2.9 hit grace 0.6
+@3.1 hit cluster 1.2
+@3.2 GRAVES pose cheer
+@3.2 TOBIAS pose proud
+@4.6 GRAVES pose wave
+@5.2 hit run_up 0.8
+
+[plan square 8.0]
+mood tender
+music Tenderly 72
+cam push 1.0 1.75 on 0.5,0.55
+@0.0 TOBIAS at 0.3 face right pose stand
+@0.0 NELL at 1.2 face left
+@0.2 NELL walk to 0.62 over 1.6
+@2.2 NELL pose stand
+@2.4 TOBIAS walk to 0.44 over 1.0
+@3.6 TOBIAS pose kneel over 1.0
+@5.2 hit tick 0.2
+@5.8 hit tick 0.2
+@6.0 NELL expr tender
+@6.4 TOBIAS expr tender
+
+[card tender 3.0] One day, your hands | will be someone's clock.
+
+[plan shop 5.6]
+mood tender
+music Tenderly 72
+@0.0 NELL at 0.5 face camera pose stand
+@0.0 TOBIAS at 0.15 face right pose proud
+@0.0 iris to 0.2 on NELL over 1.6
+@2.6 NELL wink
+@2.6 hit grace 1.0
+@3.6 iris close on NELL over 1.2
+
+[end 3.2] The End

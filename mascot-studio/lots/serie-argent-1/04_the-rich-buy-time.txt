@@ -1,0 +1,21 @@
+# title: The rich buy time
+# style: stick
+# voice: NARRATOR=brian
+
+[crowd | close]
+NARRATOR: Most people spend money to buy things. Wealthy people spend it to buy time.
+
+[grind]
+NARRATOR: Things pile up. And you work longer to pay for them.
+
+[clock | counter 0 -> 2,000 hours]
+NARRATOR: A full time job takes about two thousand hours of your year.
+
+[ladder]
+NARRATOR: Every skill you learn, every tool you own, gives a few of those hours back.
+
+[gap]
+NARRATOR: That is the real gap. Not who has more stuff. Who owns more of their day.
+
+[cheer | wide]
+NARRATOR: Next time you spend, ask this. Does it give me time, or take it?

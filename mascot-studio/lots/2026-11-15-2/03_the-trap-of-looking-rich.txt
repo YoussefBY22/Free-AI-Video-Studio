@@ -1,0 +1,21 @@
+# title: The trap of looking rich
+# style: stick
+# voice: NARRATOR=andrew
+
+[crowd | close]
+NARRATOR: Most people are not trying to be rich. They are trying to look rich.
+
+[walk | badge NEW CAR]
+NARRATOR: A new car, paid over six years, to impress people who are not even looking.
+
+[chains DEBT]
+NARRATOR: Every payment is a chain. And chains do not care how good you look.
+
+[gap | counter $0 -> $250,000]
+NARRATOR: Real wealth is the money you did not spend. Nobody can see it.
+
+[idea]
+NARRATOR: So ask one question before you buy. Is this for me, or for them?
+
+[cheer | wide]
+NARRATOR: Quiet money is free money. Let them look. You build.

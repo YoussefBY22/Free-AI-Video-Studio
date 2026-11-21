@@ -1,0 +1,27 @@
+# title: The last coin
+# style: silent
+# voice: NARRATOR=brian
+
+[title The last coin]
+NARRATOR: A picture in six scenes, about one small coin.
+
+[walk | street]
+NARRATOR: Every evening, a clerk walked home with empty pockets.
+
+[think | street]
+NARRATOR: One night, he found a single coin on the pavement.
+
+[card Spend it tonight, or keep it?]
+NARRATOR: Spend it tonight, or keep it?
+
+[meet | park]
+NARRATOR: He met an old friend, who had asked himself the same question years ago.
+
+[tender A coin kept is a seed planted.]
+NARRATOR: A coin kept is a seed planted.
+
+[carry | station]
+NARRATOR: So he kept it. And the next one. And the one after that.
+
+[cheer | hill]
+NARRATOR: Years later, he no longer walked home with empty pockets.

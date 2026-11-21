@@ -1,0 +1,36 @@
+{
+ "started": "2026-11-15T17:52:38.076Z",
+ "videos": {
+  "01_your-salary-is-a-ceiling.txt": {
+   "state": "ok",
+   "id": "your-salary-is-a-ceiling-261115175238",
+   "file": "output\\your-salary-is-a-ceiling-261115175238\\your-salary-is-a-ceiling-261115175238_final.mp4",
+   "duration": 25.7,
+   "render_seconds": 42,
+   "total_seconds": 85,
+   "problems": []
+  },
+  "02_who-owns-your-time.txt": {
+   "state": "ok",
+   "id": "who-owns-your-time-261115175402",
+   "file": "output\\who-owns-your-time-261115175402\\who-owns-your-time-261115175402_final.mp4",
+   "duration": 33,
+   "render_seconds": 54,
+   "total_seconds": 76,
+   "problems": []
+  },
+  "03_the-3-am-lesson.txt": {
+   "state": "a_verifier",
+   "id": "the-3-am-lesson-about-money-261115175518",
+   "file": "output\\the-3-am-lesson-about-money-261115175518\\the-3-am-lesson-about-money-261115175518_final.mp4",
+   "duration": 24.4,
+   "render_seconds": 43,
+   "total_seconds": 84,
+   "problems": [
+    "plan 3 : le sous-titre « And I got » depasse du cadre"
+   ]
+  }
+ },
+ "updated": "2026-11-15T17:56:42.777Z",
+ "finished": "2026-11-15T17:56:42.777Z"
+}

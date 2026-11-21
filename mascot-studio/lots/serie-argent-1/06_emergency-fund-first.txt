@@ -1,0 +1,21 @@
+# title: Emergency fund first
+# style: board
+# voice: NARRATOR=brian
+
+[write Before you invest; Build your safety net]
+NARRATOR: Before you invest a single dollar, build this one thing.
+
+[draw down; Life surprises you]
+NARRATOR: A broken car. A lost job. A medical bill. Life will surprise you.
+
+[versus No cushion: debt; Cushion: calm]
+NARRATOR: Without a cushion, every surprise becomes debt. With one, it is just a bad week.
+
+[steps Save $500 first; Then one month of costs; Then three months]
+NARRATOR: Start with five hundred dollars. Then one month of costs. Then three months.
+
+[formula 3 months; of living costs]
+NARRATOR: Three months of living costs. That is the number that lets you sleep.
+
+[draw heart; Peace of mind]
+NARRATOR: It will not make you rich. It makes you free to take the next step.

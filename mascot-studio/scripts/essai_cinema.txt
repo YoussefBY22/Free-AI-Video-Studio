@@ -1,0 +1,28 @@
+# title: The robot who learned to dance
+# style: cinema
+# voice: BOT=kokoro-am_adam, ZOE=kokoro-af_bella
+# music: carefree 14
+
+[room | push | do bot dance | do zoe idle | sfx whoosh-swish-1]
+BOT: Day one of dance class. Watch this!
+
+[room | orbit | do bot dance | do zoe laugh | sfx foule-ogalaughter-2@0.2]
+ZOE (surprised): Is that dancing, or is your battery dying?
+
+[street | track | do bot walk | do zoe walk | sfx whoosh-swish-9 | sfx pas-sfx100v2-footstep-01@0.5 | sfx pas-sfx100v2-footstep-02@1.0 | sfx pas-sfx100v2-footstep-01@1.5]
+BOT (angry): Fine. Let us take this outside.
+
+[street | close | do bot idle angry | sfx whoosh-swish-5]
+BOT (angry): Laugh now. Wait for my final move.
+
+[street | wide | do bot idle 0 jump 1.1 | do zoe idle | sfx whoosh-swish-3 | sfx jeu-phase-jump1@1.1]
+BOT: Three, two, one!
+
+[street | low | do bot jump 0 death 0.9 | do zoe idle 0 no 1.4 | sfx coup-impact-metal-heavy-001@1.0 | sfx ui-error-003@1.1]
+ZOE (surprised): Oh no. Are you okay?
+
+[desert | wide | do bot sit | do zoe wave | sfx whoosh-swish-7]
+BOT (sad): Fine. I will practice alone, in the desert.
+
+[desert | low | do zoe wave | do bot sit | sfx ding-confirmation-002@0.3]
+ZOE: Part two tomorrow. Follow, or he dances again.

@@ -1,0 +1,7 @@
+LOT demos-2026-11-18
+2 reussie(s), 0 a verifier, 0 en echec, sur 2 script(s).
+
+OK         01_stick_paper.txt
+           output\why-money-disappears-261118161600\why-money-disappears-261118161600_final.mp4  (39 s, rendu en 65 s)
+OK         02_stick_relations.txt
+           output\love-bombing-red-flag-261118161710\love-bombing-red-flag-261118161710_final.mp4  (40.7 s, rendu en 69 s)

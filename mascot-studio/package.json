@@ -1,0 +1,15 @@
+{
+  "name": "mascot-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shorts 3D simplistes (mascotte en blocs) rendus en local a partir d'un script texte",
+  "scripts": {
+    "start": "node server.js",
+    "video": "node cli.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.17.0",
+    "three": "^0.187.0"
+  }
+}

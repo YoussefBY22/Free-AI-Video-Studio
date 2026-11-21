@@ -1,0 +1,103 @@
+# title: Day Zero
+# style: blocks
+# music: investigations 14
+# cover: Day Zero
+# voice: DEX=kokoro-am_adam PRUITT=kokoro-bm_lewis
+# look: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 glasses=1 beard=0
+
+# CIBLE DU MOTEUR (a implementer par l'agent, voir la mission) :
+#  - decor `apartment` : salon-bureau d'un monteur (camera sur trepied avec voyant REC, ring light, ordinateur de montage, porte au fond, grande fenetre sur la ville)
+#  - `window calm|smoke|chaos|doom` : ce qu'on voit par la fenetre (voir la mission) ; la lumiere des murs change avec (rouge et bleu de police)
+#  - `gear` : Dex en tenue d'equipement (sweat rouge, casque de velo, batte) ; sans `gear` il est en tenue `home`
+#  - `door-open PRUITT` : la porte s'ouvre sur Mr. Pruitt zombie en robe de chambre
+#  - sons `apoc-siren`, `apoc-boom`, `apoc-heli`, `apoc-crowd` a fabriquer, + `tel-phone-phone1`, `porte-door-open-1`
+
+[apartment | close | window calm | badge DAY ZERO]
+DEX (tired): Hey guys. Day zero. Nothing ever happens to me.
+
+[apartment | medium | window calm]
+DEX (tired, typing): I edit productivity videos. I have never once been productive.
+
+[apartment | wide | window calm]
+DEX (tired): My last video got four views. Three were me. The fourth was my mom, by accident.
+
+[apartment | close | window calm | sfx apoc-siren@0.6]
+DEX (thinking): Was that a siren? Probably a parade. Brickton loves a parade. Last week, a parade for one very large onion.
+
+[apartment | close | notif Tessa: We need to talk. | sfx tel-phone-phone1]
+DEX (surprised): Tessa? She never texts first.
+
+[apartment | close | notif Tessa: It's over. Chad says hi.]
+DEX (sad): She dumped me. By text. Who is Chad?
+
+[apartment | close | window calm | sfx apoc-siren@1.2]
+DEX (sad): Chad has a boat. I know, because she liked every single photo of the boat.
+
+[apartment | medium | window smoke | sfx apoc-siren@0.3]
+DEX (sad): Okay. Today is officially the worst day of my life.
+
+[apartment | wide | window smoke]
+DEX (thinking, lean): Wait. Why is Main Street on fire?
+
+[apartment | close | window chaos heli@landed | sfx apoc-heli@impact]
+DEX (surprised): That's a helicopter. A helicopter is falling. Why is a helicopter falling?
+
+[apartment | wide | window chaos | sfx apoc-boom@impact]
+DEX (surprised, fall): It just landed on the bank. On the bank!
+
+[apartment | close | window chaos | sfx apoc-crowd@0.1]
+DEX (surprised): Those people aren't running for a bus. They are running from something.
+
+[apartment | close | window chaos]
+DEX (thinking): And that something is running faster than them. With its arms out.
+
+[apartment | close | window doom]
+DEX (thinking): No way. Zombies. It's a zombie apocalypse.
+
+[apartment | close | window doom]
+DEX (surprised): The whole city is a zombie apocalypse.
+
+[apartment | wide | window doom | sfx zombie-groan@0.3]
+DEX (thinking): Some of them are in wedding clothes. That is the worst wedding I have ever been to.
+
+[apartment | close | window doom]
+DEX (neutral): Silence.
+
+[apartment | close | window doom]
+DEX (happy): Oh. Oh, yes.
+
+[apartment | medium | window doom]
+DEX (happy, cheer): I have played four hundred zombie games. I have a spreadsheet!
+
+[apartment | close | window doom]
+DEX (happy): I know every rule. Cardio first. Never split up. Check the back seat. This is my day of glory!
+
+[apartment | medium | gear | sfx whoosh-swish-1]
+DEX (happy, cheer): Step one, helmet. Step two, bat. Step three, film everything.
+
+[apartment | medium | gear]
+DEX (thinking): Dear Mom. If the city falls, I'm fine. Also, I borrowed your casserole dish. Sorry.
+
+[apartment | close | gear]
+DEX (happy): Survival Log, entry one. Hey guys. I'm going to save the city.
+
+[apartment | close | gear]
+DEX (thinking): The plan is simple. Floor four. Stairs. Street. Hero.
+
+[apartment | wide | gear]
+DEX (happy): Zero ways this goes wrong.
+
+[apartment | close | gear | sfx porte-door-open-1]
+DEX (surprised): Okay. Door. I'm going out. I'm opening the door.
+
+[apartment | close | gear | door-open PRUITT]
+PRUITT (neutral): Good afternoon, Mr. Marlowe.
+
+[apartment | close | gear | door-open PRUITT]
+PRUITT (neutral): I hate to bother you. Could you keep it down?
+
+[apartment | close | gear | door-open PRUITT]
+PRUITT (neutral): Also. I'm so hungry.
+
+[apartment | wide | gear | door-open PRUITT]
+DEX (surprised): Hey guys. Quick update. Zero ways this goes wrong was a little optimistic.

@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Clipping</title>
+<link rel="stylesheet" href="/studio.css">
+<style>
+/* ----- page : moins d'espaces ----- */
+header { padding: 8px 14px; gap: 8px; flex-wrap: wrap; }
+nav a { padding: 6px 9px; }
+#projSel { max-width: 230px; }
+.wrap { padding: 10px 14px; gap: 10px; max-width: none; }
+.panel { padding: 10px 12px; }
+h2 { margin: 0 0 6px; }
+.row { margin-top: 6px; }
+.pipe { gap: 8px; }
+.step { padding: 6px 8px; }
+#pipeDet { margin: 0; }
+#pipeDet > summary { font-size: 15px; font-weight: 700; color: var(--text); }
+#pipeDet > summary .mute { font-weight: 400; }
+#pipeDet .pipe { margin-top: 8px; }
+.board { grid-template-columns: 300px minmax(0, 1fr); gap: 12px; }
+.source { top: 56px; }
+.source .row { margin-top: 6px; }
+.usage { margin-top: 6px; }
+.source details { margin-top: 6px; }
+.source details .usage { margin-top: 4px; }
+.pubBox label { display: block; margin: 6px 0 2px; }
+.pubBox input, .pubBox textarea { width: 100%; box-sizing: border-box; }
+.pubBox textarea { min-height: 64px; }
+.coverImg { width: 110px; aspect-ratio: 9/16; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: #05060c; }
+.askList div { display: flex; gap: 8px; align-items: center; margin: 3px 0; }
+
+/* ----- vignettes de clips (compactes) ----- */
+.clips.clipsG { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; align-content: start; }
+.clip { display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 10px; }
+.clip .thumb { position: relative; aspect-ratio: 9/16; border-radius: 7px; overflow: hidden; background: #000; cursor: pointer; border: 1px solid var(--line); }
+.clip .thumb:hover { border-color: var(--accent); }
+.clip .thumb img, .clip .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.clip .thumb .novid { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; padding: 6px; }
+.clip .thumb .dur { position: absolute; left: 4px; bottom: 4px; background: #000b; color: #fff; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 10px; }
+.clip .thumb .score { position: absolute; right: 4px; top: 4px; font-size: 11px; padding: 0 7px; }
+.clip .thumb .go { position: absolute; inset: auto 0 0 0; text-align: center; background: var(--accent); color: #1b1600; font-weight: 800; font-size: 12px; padding: 3px 0; transform: translateY(100%); transition: transform .12s; }
+.clip .thumb:hover .go { transform: none; }
+.clip .ttl { font-size: 12.5px; font-weight: 700; line-height: 1.25; height: 2.5em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; cursor: pointer; }
+.clip .cb { display: flex; gap: 4px; }
+.clip .cb button { flex: 1; padding: 3px 4px; font-size: 12px; border-radius: 6px; white-space: nowrap; }
+.clip .cb.s button { font-weight: 500; }
+.clip .cb.s button.danger { flex: none; width: 28px; }
+
+/* ----- editeur de clip : une seule vue ----- */
+body.noscroll { overflow: hidden; }
+.ed { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; --pvh: max(260px, calc(100vh - 322px)); }
+.ed[hidden] { display: none; }
+.edBar { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.edBar h2 { margin: 0; font-size: 15px; white-space: nowrap; }
+.edBar button { padding: 5px 12px; }
+.rail { display: flex; gap: 4px; overflow-x: auto; max-width: 40vw; padding: 2px; }
+.rail button { flex: none; width: 30px; height: 44px; padding: 0; font-size: 12px; border-radius: 6px; background-size: cover; background-position: center; background-color: #12142a; }
+.rail button span { color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+.rail button.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dirty { color: var(--accent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.edMain { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 8px 12px 0; }
+.edPlayer { display: flex; flex-direction: column; gap: 6px; min-height: 0; width: max(350px, calc(var(--pvh) * 9 / 16)); }
+.edPlayer .pv { height: var(--pvh); width: calc(var(--pvh) * 9 / 16); aspect-ratio: auto; margin: 0 auto; flex: none; cursor: pointer; --s: 1; }
+.pv .pvCap { font-size: calc(17px * var(--s)); }
+.pv.cs-clean .pvCap { font: 700 calc(15px * var(--s)) Arial, sans-serif; text-shadow: 0 0 3px #000, 0 1px 1px #000; top: 72%; }
+.pv.cs-clean .pvCap b { color: #fff; font-weight: 700; }
+.pv.cs-karaoke .pvCap b { color: #ff7d4a; }
+.pv .pvHook span { font-size: calc(12px * var(--s)); padding: calc(2px * var(--s)) calc(6px * var(--s)); }
+.pv .pvFree { font-size: calc(15px * var(--s)); }
+.pvOv { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #000a; color: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; pointer-events: none; padding-left: 4px; }
+.pvOv[hidden] { display: none; }
+.ctl { display: flex; align-items: center; gap: 8px; }
+.ctl button { padding: 4px 10px; flex: none; }
+.ctl input[type=range] { flex: 1; min-width: 0; padding: 0; height: 18px; accent-color: var(--accent); background: none; border: 0; }
+.ctl .tm { font: 12px Consolas, monospace; color: var(--mute); flex: none; }
+.ctl2 label { flex: none; }
+.edSide { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.etabs { flex: none; display: flex; flex-wrap: wrap; gap: 4px; }
+.etabs button { padding: 5px 11px; font-size: 13px; }
+.tabBody { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; }
+.tp { display: none; }
+.tp.on { display: block; }
+.tp h4 { margin: 0 0 4px; font-size: 14px; }
+.tp .hint { margin: 4px 0 6px; }
+.tp .row:first-of-type { margin-top: 4px; }
+.tp label { max-width: 340px; }
+.tp .row label { flex: none; }
+.tp #pubBox label, .tp label.wide { max-width: none; }
+.edTl { flex: none; padding: 6px 12px 8px; }
+.tlTool { display: flex; align-items: center; gap: 8px; height: 26px; margin-bottom: 4px; }
+.tlTool button { padding: 1px 9px; }
+.tlBox { display: flex; border: 1px solid var(--line); border-radius: 8px; background: #0c0d1c; overflow: hidden; }
+.tlLab { flex: none; width: 84px; border-right: 1px solid var(--line); }
+.tlLab div { height: 26px; font-size: 11px; color: var(--text); text-align: right; padding: 5px 8px 0; border-bottom: 1px solid #1d2040; }
+.tlLab div:first-child { height: 18px; padding: 0; }
+.tlScroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.etl { position: relative; cursor: pointer; user-select: none; touch-action: pan-x; }
+.er { position: relative; height: 18px; border-bottom: 1px solid var(--line); }
+.er i { position: absolute; top: 2px; font-style: normal; font-size: 10px; color: var(--mute); border-left: 1px solid var(--line); padding-left: 3px; height: 16px; pointer-events: none; }
+.et { position: relative; height: 26px; border-bottom: 1px solid #1d2040; }
+.eseg { position: absolute; top: 3px; height: 20px; background: #2c4a8f; border-radius: 4px; font-size: 10px; line-height: 20px; padding: 0 5px; overflow: hidden; white-space: nowrap; pointer-events: none; }
+.esen { position: absolute; top: 3px; height: 20px; background: #3d3f66; border-radius: 4px; font-size: 11px; line-height: 20px; padding: 0 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.esen:hover { background: #55589a; }
+.esen.fix { background: #6a5a1a; }
+.esen.now { outline: 1px solid #fff8; }
+.esen.sel { outline: 2px solid var(--accent); }
+.et.off .esen { opacity: .45; }
+.sentIn { position: absolute; top: 1px; height: 24px; z-index: 6; padding: 0 6px; font-size: 12px; border-color: var(--accent); }
+.esn { position: absolute; top: 2px; height: 22px; background: #1f5a3a; border: 1px solid var(--ok); border-radius: 11px; font-size: 11px; line-height: 20px; padding: 0 8px; white-space: nowrap; cursor: grab; touch-action: none; overflow: hidden; }
+.esn.on { background: var(--ok); color: #05210f; }
+.esn.tx { border-color: #ffd83d; background: #4a3f10; }
+.esn.tx.on { background: #ffd83d; color: #1b1600; }
+.epad { position: absolute; top: 18px; bottom: 0; pointer-events: none; background: repeating-linear-gradient(45deg, #14162e, #14162e 4px, #0c0d1c 4px, #0c0d1c 8px); }
+.hdl { position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px; cursor: ew-resize; z-index: 5; touch-action: none; }
+.hdl::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.hdl i { position: absolute; left: 0; right: 0; top: 18px; height: 26px; background: var(--accent); border-radius: 4px; }
+.hdl i::after { content: ""; position: absolute; left: 5px; right: 5px; top: 7px; bottom: 7px; border-left: 2px solid #1b1600; border-right: 2px solid #1b1600; }
+.eph { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; pointer-events: none; z-index: 4; box-shadow: 0 0 3px #000; }
+.words { max-height: none; margin-top: 6px; }
+.wordEdit { margin-top: 6px; }
+
+/* ----- lecteur agrandi : par-dessus toute la fenetre ----- */
+.bigBar { display: none; }
+.edPlayer.big { position: fixed; inset: 0; z-index: 60; width: auto; background: #000; padding: 10px 16px 12px; gap: 8px; --pvh: max(240px, calc(100vh - 170px)); }
+.edPlayer.big .bigBar { display: flex; align-items: center; gap: 10px; }
+.edPlayer.big .bigBar button { font-size: 16px; padding: 10px 20px; }
+.edPlayer.big .ctl { max-width: 760px; width: 100%; margin: 0 auto; }
+.edPlayer.big #pvBig { display: none; }
+.edPlayer:fullscreen { background: #000; }
+@media (max-width: 900px) {
+  .edMain { grid-template-columns: 1fr; overflow: auto; }
+  .ed { --pvh: 52vh; }
+  .edPlayer { margin: 0 auto; }
+  .tabBody { flex: none; max-height: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping" class="on">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+  <span class="grow"></span>
+  <select id="projSel"></select>
+  <button id="btnNew">+ Nouvelle vidéo</button>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="newBox" hidden>
+    <h2>Nouvelle vidéo à clipper</h2>
+    <div class="row">
+      <input id="src" placeholder="Lien YouTube, ou chemin d'un fichier vidéo (C:\...\video.mp4)" style="flex:3">
+      <input id="pname" placeholder="Nom court (facultatif)" style="flex:1">
+      <label class="mini">Clips voulus <input id="pcount" type="number" min="1" max="30" value="7" style="width:64px"></label>
+      <button id="btnPrep" class="main">Préparer</button>
+    </div>
+    <p class="hint">La préparation télécharge la vidéo et la transcrit mot par mot sur ton ordinateur. Elle ne consomme aucun token.</p>
+  </section>
+
+  <section class="panel" id="pipeBox" hidden>
+    <details id="pipeDet" open>
+      <summary>Qui fait quoi <span id="projTitle" class="mute"></span></summary>
+      <div id="pipe" class="pipe"></div>
+      <div id="pipeLog" class="hint"></div>
+    </details>
+  </section>
+
+  <section class="panel" id="chooseBox" hidden>
+    <h2>Étape 3 — Choisir les moments</h2>
+    <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="card">
+        <b>Sur mon PC</b> <span class="tag loc">0 token</span>
+        <p class="hint">Ton PC note chaque passage de 20 à 60 s sur le volume de la voix, le débit, les mots forts (chiffres, « secret », « never », « mistake », questions…) et ne garde que ceux qui commencent et finissent sur une phrase complète. Quelques secondes, aucun token. Il écrit les mêmes choix que Claude (accroche comprise), que tu retouches ensuite.</p>
+        <div class="row"><label class="mini">Clips <input id="pkCount" type="number" min="1" max="30" value="7" style="width:60px"></label>
+        <label class="mini">de <input id="pkMin" type="number" min="10" max="120" value="20" style="width:56px"> à <input id="pkMax" type="number" min="15" max="180" value="60" style="width:56px"> s</label></div>
+        <div class="row"><button id="btnPick" class="main">Trouver les moments sur mon PC</button></div>
+        <div id="pickMsg" class="hint"></div>
+      </div>
+      <div class="card">
+        <b>Demander à Claude</b> <span class="tag tok">tokens, seulement quand il traite la demande</span>
+        <p class="hint">Claude lit le transcript (du texte, pas la vidéo), choisit les meilleurs moments et justifie chaque choix. Ici tu ranges seulement ta demande : elle ne coûte rien tant que Claude ne la traite pas.</p>
+        <div class="row"><label class="mini">Nombre de clips <input id="reqCount" type="number" min="1" max="30" style="width:64px"></label>
+        <input id="reqNote" placeholder="Consigne facultative (ex. clips de 20 s max)" style="flex:1"><button id="btnAsk">Ranger la demande</button></div>
+        <div id="askList" class="askList hint"></div>
+        <p>Puis écris dans Claude Code : <code id="cmd"></code> <button id="btnCopy">Copier</button></p>
+      </div>
+      <div class="card">
+        <b>À la main</b> <span class="tag loc">0 token</span>
+        <p class="hint">Sans Claude : ouvre le transcript ci-dessous, clique sur la première phrase du passage puis sur la dernière, et crée le clip. Tu règles ensuite le détail dans l'éditeur.</p>
+        <button id="btnTranscript">Ouvrir le transcript</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="boardBox" hidden>
+    <div class="board">
+      <div class="panel source">
+        <h2>Vidéo d'origine</h2>
+        <video id="srcVideo" controls preload="metadata"></video>
+        <div id="srcInfo" class="hint"></div>
+        <div class="row"><button id="btnTranscript2">Transcript / clip à la main</button><button id="btnRenderAll">Tout re-rendre</button></div>
+        <div class="row"><button id="btnPick2" title="Remplace les clips actuels (une sauvegarde est gardée)">Chercher d'autres moments</button><span class="tag loc">PC · 0 token</span></div>
+        <div id="renderState" class="hint"></div>
+        <details><summary>Consommation Claude</summary><div id="usageBox" class="usage"></div></details>
+      </div>
+      <div id="clips" class="clips clipsG"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="transBox" hidden>
+    <h2>Transcript <span class="mute">— clique la première puis la dernière phrase du passage</span></h2>
+    <div class="row"><span id="selInfo" class="hint">Aucune sélection.</span><span class="grow"></span><button id="btnMake" class="main" disabled>Créer un clip avec la sélection</button><button id="btnCloseT">Fermer</button></div>
+    <div id="trans" class="trans"></div>
+  </section>
+</main>
+
+<div id="editor" class="ed" hidden>
+  <div class="edBar">
+    <button id="edClose" title="Revenir à la liste des clips">← Clips</button>
+    <h2 id="edTitle">Modifier le clip</h2>
+    <div id="rail" class="rail"></div>
+    <span class="grow"></span>
+    <span id="edDirty" class="dirty" hidden>● pas encore refait</span>
+    <span id="edState" class="hint" style="margin:0"></span>
+    <button id="edSave" class="main" title="Enregistre tes réglages et fabrique le fichier final">Refaire le clip</button>
+    <span class="tag loc" id="edEst">sur ton PC · 0 token</span>
+  </div>
+
+  <div class="edMain">
+    <div class="edPlayer" id="edPlayer">
+      <div class="bigBar"><button id="pvBack" class="main">← Retour</button><button id="pvFull">Écran entier</button><span class="hint" style="margin:0">Échap pour revenir</span></div>
+      <div class="pv" id="pv"><video id="edVideo" playsinline></video><div class="pvHook" id="pvHook"></div><div class="pvCap" id="pvCap"></div><div id="pvTxt"></div><div class="pvOv" id="pvOv">▶</div></div>
+      <div class="ctl"><button id="pvPlay" class="main" title="Lecture / pause (Espace)">▶</button><input id="pvBar" type="range" min="0" max="1000" value="0" title="Position dans le clip"><span id="pvTime" class="tm"></span></div>
+      <div class="ctl ctl2"><button id="pvMute" title="Couper / remettre le son">🔊</button><input id="pvVol" type="range" min="0" max="1" step="0.05" value="1" style="width:90px;flex:none" title="Volume"><label class="mini" title="Regarde le fichier déjà fabriqué au lieu de l'aperçu instantané"><input id="pvRendered" type="checkbox"> Rendu final</label><span class="grow"></span><button id="pvBig" title="Le lecteur remplit toute la fenêtre">⤢ Agrandir</button></div>
+    </div>
+
+    <div class="edSide">
+      <div class="etabs" id="etabs">
+        <button data-tab="cut">Couper</button><button data-tab="subs">Sous-titres</button><button data-tab="hook">Accroche</button><button data-tab="cover">Couverture</button><button data-tab="snd">Sons</button><button data-tab="txt">Textes</button><button data-tab="intro">Intro / outro</button><button data-tab="pub">Publier</button><button data-tab="info">Clip</button>
+      </div>
+      <div class="tabBody">
+        <div class="tp" data-tab="cut">
+          <h4>Couper le début / la fin</h4>
+          <p class="hint">Glisse les <b>poignées jaunes</b> aux deux bouts de la piste « Vidéo » (en bas), ou règle à la milliseconde. Négatif = on coupe, positif = on garde un peu plus. Le lecteur montre le résultat tout de suite.</p>
+          <div class="row">
+            <label>Début (ms) <input id="fTs" type="number" step="10" title="Positif : commence plus tôt. Négatif : coupe le début."></label>
+            <label>Fin (ms) <input id="fTe" type="number" step="10" title="Positif : finit plus tard. Négatif : coupe la fin."></label>
+          </div>
+          <div class="row"><button id="exBefore">+ phrase avant</button><button id="shBefore">− première phrase</button><button id="shAfter">− dernière phrase</button><button id="exAfter">+ phrase après</button></div>
+          <h4 style="margin-top:12px">Couper un passage au milieu</h4>
+          <p class="hint">Clique dans la piste pour placer la lecture au début du passage, « Début de coupe ici », puis à la fin, « Fin de coupe ici ».</p>
+          <div class="row"><button id="cutA">Début de coupe ici</button><button id="cutB" disabled>Fin de coupe ici</button><span id="cutInfo" class="hint"></span><span id="cutList" class="chips"></span></div>
+        </div>
+
+        <div class="tp" data-tab="subs">
+          <h4>Sous-titres</h4>
+          <div class="row">
+            <label class="mini"><input id="fCaps" type="checkbox"> Afficher les sous-titres</label>
+            <label>Style <select id="fCapStyle"><option value="bold">Gras, mot par mot (jaune)</option><option value="clean">Sobre, blanc, deux lignes</option><option value="karaoke">Karaoké, mot courant en couleur</option></select></label>
+          </div>
+          <p class="hint">Dans la piste « Sous-titres » : un clic sur une phrase t'y emmène, un <b>double-clic</b> change son texte. Ici, mot par mot : clique un mot pour le corriger ou le retirer ; clic sur l'heure : retirer toute la phrase.</p>
+          <div class="row wordEdit" id="wEdit" hidden><span id="wLbl"></span><input id="wTxt"><button id="wOk" class="main">Corriger le sous-titre</button><button id="wToggle">Retirer du clip</button><button id="wSeek">Lire à partir d'ici</button></div>
+          <div id="words" class="words"></div>
+        </div>
+
+        <div class="tp" data-tab="hook">
+          <h4>Accroche</h4>
+          <label class="wide">Texte en haut pendant les 3 premières secondes <input id="fHook" placeholder="Vide = aucune accroche"></label>
+          <p class="hint">Elle s'affiche tout de suite dans le lecteur (lis les 3 premières secondes). Vide = aucune accroche.</p>
+        </div>
+
+        <div class="tp" data-tab="cover">
+          <h4>Couverture</h4>
+          <div class="row" id="coverRow"><img id="coverImg" class="coverImg" alt="" hidden>
+            <div style="flex:1;min-width:240px"><label class="mini"><input id="fCover" type="checkbox"> Couverture sur les 5 premières images</label>
+            <label class="wide">Texte de la couverture <input id="fCoverText" placeholder="Vide = l'accroche"></label>
+            <div class="row"><button id="btnCover">Refaire la couverture</button> <span class="tag loc">PC · 0 token · quelques secondes</span></div>
+            <div id="coverMsg" class="hint"></div></div></div>
+          <p class="hint">La couverture est une image, elle n'apparaît dans la vidéo qu'après « Refaire le clip ».</p>
+        </div>
+
+        <div class="tp" data-tab="snd">
+          <h4>Sons</h4>
+          <div class="row">
+            <select id="sndPick"></select><button id="sndAdd">+ Ajouter à la position de lecture</button><button id="sndPlay">Écouter</button>
+            <span id="sndSel" class="hint"></span>
+          </div>
+          <div class="row">
+            <label class="mini">Début (s) <input id="sndAt" type="number" min="0" step="0.1" style="width:72px"></label>
+            <label class="mini">Fin (s) <input id="sndEnd" type="number" min="0" step="0.1" style="width:72px"></label>
+            <label class="mini">Volume <input id="sndVol" type="number" min="0" max="2" step="0.1" value="1" style="width:60px"></label>
+            <button id="sndDel" disabled>Supprimer le son choisi</button>
+          </div>
+          <p class="hint">Le son se place là où est le lecteur ; glisse-le ensuite dans la piste « Sons ». Dépose tes mp3 dans <code>sounds</code>.</p>
+        </div>
+
+        <div class="tp" data-tab="txt">
+          <h4>Textes libres</h4>
+          <div class="row">
+            <input id="txtNew" placeholder="Texte à afficher à la position de lecture" style="flex:1;min-width:200px"><button id="txtAdd">+ Ajouter</button>
+          </div>
+          <div class="row">
+            <label class="mini">Début (s) <input id="txtAt" type="number" min="0" step="0.1" style="width:72px"></label>
+            <label class="mini">Fin (s) <input id="txtEnd" type="number" min="0" step="0.1" style="width:72px"></label>
+            <select id="txtPos"><option value="top">En haut</option><option value="middle">Au milieu</option><option value="bottom">En bas</option></select>
+            <button id="txtDel" disabled>Supprimer le texte choisi</button>
+          </div>
+          <p class="hint">Le texte apparaît dans le lecteur à l'instant choisi ; glisse-le dans la piste « Textes » pour le déplacer.</p>
+        </div>
+
+        <div class="tp" data-tab="intro">
+          <h4>Intro / outro</h4>
+          <div class="row">
+            <label>Intro <select id="fIntro"></select></label>
+            <label>Outro <select id="fOutro"></select></label>
+          </div>
+          <p class="hint">Dépose tes fichiers vidéo dans <code>clip-studio\extras</code>. Ils sont collés au clip quand tu cliques « Refaire le clip » (pas d'aperçu avant).</p>
+        </div>
+
+        <div class="tp" data-tab="pub">
+          <div class="pubBox" id="pubBox">
+            <h4>Publication <span class="tag loc">0 token · générée par règles sur ton PC, modifiable</span></h4>
+            <label>Titres (le premier part dans la file)</label>
+            <input id="pbT1"><input id="pbT2" style="margin-top:4px"><input id="pbT3" style="margin-top:4px">
+            <label>Description</label><textarea id="pbDesc"></textarea>
+            <label>Hashtags</label><input id="pbTags">
+            <div class="row" style="margin-top:8px"><button id="pbSave">Enregistrer</button><button id="pbRegen">Régénérer</button><span class="grow"></span>
+              <select id="pbAcc"></select><input id="pbWhen" type="datetime-local"><button id="pbQueue" class="main">Envoyer dans la file Publier</button></div>
+            <div id="pbMsg" class="hint"></div>
+          </div>
+        </div>
+
+        <div class="tp" data-tab="info">
+          <h4>Le clip</h4>
+          <div class="row">
+            <label>Titre <input id="fTitle"></label>
+            <label>Cadrage <select id="fLayout"><option value="blur">Image entière sur fond flou</option><option value="crop">Recadrage central plein écran</option></select></label>
+          </div>
+          <div id="edWhy" class="why"></div>
+          <div id="edFacts" class="facts"></div>
+          <div class="row"><button id="infoSeek">Voir dans la source</button><button id="infoDir">Dossier</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="edTl">
+    <div class="tlTool"><b style="font-size:12px">Montage</b><span id="edDur" class="mute" style="font-size:12px"></span><span class="grow"></span>
+      <span class="hint" style="margin:0">clic : aller là · glisser les poignées jaunes : couper · double-clic sur une phrase : modifier</span>
+      <button id="zOut" title="Zoom arrière">−</button><button id="zFit" title="Tout voir">Ajuster</button><button id="zIn" title="Zoom avant">+</button></div>
+    <div class="tlBox"><div class="tlLab"><div></div><div>Vidéo</div><div>Sous-titres</div><div>Sons</div><div>Textes</div></div>
+      <div class="tlScroll" id="tlScroll"><div id="tl" class="etl"></div></div></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const say = (m) => { $('edState').textContent = m; $('renderState').textContent = m; };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let pipeKey = "", P = null, assets = { sounds: [], extras: [] }, pollT = null, sel = { a: null, b: null };
+const PAD_IN = 0.10, PAD_OUT = 0.22, GAP_MAX = 0.7, GAP_KEEP = 0.16;
+
+async function get(u) { const r = await fetch(u); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j; }
+async function post(u, body) { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j; }
+
+// ----- meme calcul que render.py : quelles plages de la source sont gardees -----
+function keptWords(c) {
+  const rm = new Set(c.remove || []), drop = new Set(c.drop_words || []);
+  let k = [];
+  for (let i = c.from; i <= c.to; i++) if (!rm.has(i)) for (let w = P.sentences[i].a; w <= P.sentences[i].b; w++) k.push(w);
+  k = k.slice(c.skip || 0, k.length - (c.skip_end || 0));
+  return k.filter((w) => !drop.has(w));
+}
+function plan(c) {
+  const W = P.words, total = P.project.duration, kept = keptWords(c);
+  if (!kept.length) return { kept, ranges: [], dur: 0 };
+  const lead = (k) => Math.min(PAD_IN, Math.max(0.03, (W[k].s - (k > 0 ? W[k - 1].e : 0)) * 0.6));
+  const tail = (k) => Math.min(PAD_OUT, Math.max(0.06, ((k + 1 < W.length ? W[k + 1].s : total) - W[k].e) * 0.6));
+  let ranges = [], start = W[kept[0]].s - lead(kept[0]) - (c.trim_start_ms || 0) / 1000;
+  for (let i = 0; i + 1 < kept.length; i++) {
+    const k = kept[i], n = kept[i + 1], gap = W[n].s - W[k].e;
+    if (n !== k + 1 || gap > GAP_MAX) { const jump = n !== k + 1; ranges.push([start, W[k].e + (jump ? tail(k) : GAP_KEEP)]); start = W[n].s - (jump ? lead(n) : GAP_KEEP); }
+  }
+  const last = kept[kept.length - 1];
+  ranges.push([start, W[last].e + tail(last) + (c.trim_end_ms || 0) / 1000]);
+  ranges = ranges.map(([s, e]) => [Math.max(0, s), Math.min(total, e)]).filter(([s, e]) => e - s > 0.02);
+  const m = [ranges[0].slice()];
+  for (const [s, e] of ranges.slice(1)) { if (s <= m[m.length - 1][1] + 0.02) m[m.length - 1][1] = Math.max(m[m.length - 1][1], e); else m.push([s, e]); }
+  let out = m, keptOut = kept;
+  const cuts = (c.cuts || []).filter((x) => x[1] > x[0]);
+  if (cuts.length) {
+    out = [];
+    for (const [s, e] of m) {
+      let segs = [[s, e]];
+      for (const [cs, ce] of cuts) { const nxt = []; for (const [a, b] of segs) { if (ce <= a || cs >= b) { nxt.push([a, b]); continue; } if (cs - a > 0.03) nxt.push([a, cs]); if (b - ce > 0.03) nxt.push([ce, b]); } segs = nxt; }
+      out.push(...segs);
+    }
+    keptOut = kept.filter((k) => !cuts.some(([cs, ce]) => { const mid = (W[k].s + W[k].e) / 2; return mid >= cs && mid < ce; }));
+  }
+  return { kept: keptOut, ranges: out, dur: out.reduce((n, [s, e]) => n + e - s, 0) };
+}
+function remap(t, ranges) { let o = 0; for (const [s, e] of ranges) { if (t < s) return o; if (t <= e) return o + (t - s); o += e - s; } return o; }
+
+// ----- projets -----
+async function loadProjects(pick) {
+  const list = await get('/api/clip/projects');
+  $('projSel').innerHTML = list.length ? list.map((p) => `<option value="${p.name}">${esc(p.title.slice(0, 50))} — ${p.clips} clip(s)</option>`).join('') : '<option value="">Aucun projet</option>';
+  const want = pick || localStorage.getItem('clip-proj');
+  if (want && list.some((p) => p.name === want)) $('projSel').value = want;
+  if ($('projSel').value) await openProject($('projSel').value); else $('newBox').hidden = false;
+}
+async function openProject(name) {
+  localStorage.setItem('clip-proj', name);
+  P = await get('/api/clip/project?name=' + encodeURIComponent(name));
+  draw();
+  clearTimeout(pollT);
+  if (!P.project || P.rendering?.state === 'running') pollT = setTimeout(() => openProject(name), 1500);
+}
+$('projSel').onchange = () => $('projSel').value && openProject($('projSel').value);
+$('btnNew').onclick = () => {
+  const open = $('newBox').hidden; $('newBox').hidden = !open;
+  if (open) { clearTimeout(pollT); for (const id of ['pipeBox', 'chooseBox', 'boardBox', 'transBox']) $(id).hidden = true; $('srcVideo').pause(); $('projSel').selectedIndex = -1; $('src').focus(); }
+  else if ($('projSel').options.length && $('projSel').options[0].value) { $('projSel').selectedIndex = 0; openProject($('projSel').value); }
+};
+function usageTip(u, n) {
+  if (!u?.tokens) return 'Consommation non mesurée pour ce projet.';
+  const acts = u.activities?.length ? u.activities : [{ label: 'Lire le transcript de la vidéo', tokens: u.tokens.input || 0 }, { label: 'Écrire les choix (moments, titres, raisons)', tokens: u.tokens.output || 0 }];
+  const total = acts.reduce((s, a) => s + (a.tokens || 0), 0);
+  return acts.map((a) => `${a.label} : ${a.tokens} tokens`).join('\n') + `\nTotal : ${total} tokens pour ${n} clip(s), soit environ ${Math.round(total / n)} par clip.\nTéléchargement, transcription et montage : 0 token (faits par ton PC).`;
+}
+$('btnPrep').onclick = async () => {
+  try {
+    const r = await post('/api/clip/prep', { src: $('src').value, name: $('pname').value, count: $('pcount').value });
+    $('newBox').hidden = true; $('src').value = '';
+    await loadProjects(r.name);
+    if (!$('projSel').value || $('projSel').value !== r.name) { $('projSel').insertAdjacentHTML('afterbegin', `<option value="${r.name}">${r.name} — préparation…</option>`); $('projSel').value = r.name; await openProject(r.name); }
+  } catch (e) { say(e.message); }
+};
+
+// ----- affichage -----
+function stepHtml(n, title, who, state, detail, token) {
+  const lbl = { done: 'Fait', running: 'En cours…', waiting: 'En attente', error: 'Erreur', skipped: 'Non nécessaire', todo: 'À faire' }[state] || state;
+  return `<div class="step ${state}"><div class="n">${n}</div><div><b>${title}</b><div class="who">${esc(who)} <span class="tag ${token ? 'tok' : 'loc'}">${token ? 'tokens Claude' : 'local · 0 token'}</span></div><div class="st">${lbl}${detail ? ' · ' + esc(detail) : ''}</div></div></div>`;
+}
+const isLocal = (b) => b === 'toi' || b === 'PC (local)';
+function draw() {
+  const st = P.status?.steps || {}, ready = !!P.project, clips = P.edits.clips || [];
+  $('pipeBox').hidden = false;
+  { const key = P.name + (ready && clips.length ? ':board' : ':setup'); if (pipeKey !== key) { pipeKey = key; $('pipeDet').open = !(ready && clips.length); } }
+  $('projTitle').textContent = ready ? '— ' + P.project.title : '';
+  const d = st.download || { state: ready ? 'done' : 'waiting', by: 'yt-dlp (local)' };
+  const t = st.transcribe || { state: ready ? 'done' : 'waiting', by: 'Whisper small (local)' };
+  const rendered = clips.filter((c) => P.render[c.id]?.file).length;
+  const by = P.edits.by || (clips.length ? 'Claude' : '');
+  const u = P.usage;
+  const selDetail = clips.length ? `${clips.length} clip(s) choisis${u?.tokens ? ` · ~${(u.tokens.input || 0) + (u.tokens.output || 0)} tokens` : ''}` : (ready ? 'à toi de choisir : Claude ou à la main' : '');
+  const rs = P.rendering?.state === 'running' ? 'running' : (clips.length && rendered === clips.length ? 'done' : clips.length ? 'todo' : 'waiting');
+  $('pipe').innerHTML =
+    stepHtml(1, 'Téléchargement', d.by || 'yt-dlp (local)', d.state, d.seconds ? d.seconds + ' s' : '') +
+    stepHtml(2, 'Transcription mot par mot', t.by || 'Whisper (local)', t.state, t.seconds ? t.seconds + ' s' : '') +
+    stepHtml(3, 'Choix des moments', by ? (by === 'toi' ? 'Toi, à la main' : by === 'PC (local)' ? 'Ton PC (règles, sans Claude)' : by + (u?.model ? ' (' + u.model + ')' : '')) : 'Claude, ou toi à la main', clips.length ? 'done' : ready ? 'todo' : 'waiting', selDetail, !isLocal(by)) +
+    stepHtml(4, 'Montage et sous-titres', 'ffmpeg (local)', rs, clips.length ? `${rendered}/${clips.length} clip(s) rendus` : '');
+  $('pipeLog').textContent = P.status?.error ? 'Erreur : ' + P.status.error : (!ready && P.status?.log?.length ? P.status.log[P.status.log.length - 1] : (P.status?.summary || ''));
+
+  $('chooseBox').hidden = !(ready && !clips.length);
+  $('boardBox').hidden = !(ready && clips.length);
+  if (!ready) return;
+  $('pkCount').value = P.request?.count || 7; drawAsk();
+  $('reqCount').value = P.request?.count || 7; $('reqNote').value = P.request?.note || '';
+  $('cmd').textContent = `clip ${P.name}`;
+  if (!clips.length) return;
+
+  const v = $('srcVideo'); const srcUrl = '/api/clip/source?name=' + encodeURIComponent(P.name);
+  if (!v.src.endsWith(srcUrl)) v.src = srcUrl;
+  $('srcInfo').textContent = `${P.project.title} · ${(P.project.duration / 60).toFixed(1)} min · ${P.words.length} mots · ${P.sentences.length} phrases`;
+  $('usageBox').innerHTML = usageHtml();
+  $('renderState').textContent = P.rendering ? (P.rendering.state === 'running' ? 'Rendu en cours… ' + (P.rendering.lines.slice(-1)[0] || '') : P.rendering.state === 'error' ? 'Erreur de rendu : ' + (P.rendering.lines.slice(-1)[0] || '') : '') : '';
+
+
+  const share = u?.tokens ? Math.round(((u.tokens.input || 0) + (u.tokens.output || 0)) / clips.length) : null;
+  const part = (w, lbl) => (w && w.before != null && w.after != null ? ` · ≈ ${((w.after - w.before) / clips.length).toFixed(2)} pt ${lbl}` : '');
+  const pShare = part(u?.five_hour, 'limite 5 h') + part(u?.weekly, 'hebdo');
+  P._share = share; P._pShare = pShare;
+  $('clips').innerHTML = clips.map((c, i) => {
+    const pl = plan(c), r = P.render[c.id] || {};
+    const from = pl.ranges.length ? mmss(pl.ranges[0][0]) : '?', to = pl.ranges.length ? mmss(pl.ranges[pl.ranges.length - 1][1]) : '?';
+    const who = c.by || by || 'Claude', dur = (r.duration || pl.dur).toFixed(0);
+    const tip = [c.why ? 'Pourquoi : ' + c.why : '', `Source ${from} → ${to}${pl.ranges.length > 1 ? ` · ${pl.ranges.length - 1} coupe(s)` : ''}`, r.seconds ? `Rendu en ${r.seconds} s (local)` : '', `Choisi par ${who}`, !isLocal(who) ? (share ? '~' + share + ' tokens Claude' : 'tokens non mesurés') + pShare : '0 token'].filter(Boolean).join('\n');
+    const thumb = r.file ? (r.cover ? `<img src="/clipfiles/${P.name}/${r.cover}?t=${encodeURIComponent(r.at || '')}" alt="" loading="lazy">` : `<video src="/clipfiles/${P.name}/${r.file}?t=${encodeURIComponent(r.at || '')}#t=0.6" preload="metadata" muted></video>`) : `<div class="novid">${r.error ? 'Erreur de rendu' : 'Pas encore rendu'}</div>`;
+    return `<div class="clip" data-i="${i}" title="${esc(tip)}">
+      <div class="thumb">${thumb}<span class="dur">${dur} s</span>${c.score != null ? `<span class="score">${esc(c.score)}/10</span>` : ''}<span class="go">✎ Modifier</span></div>
+      <div class="ttl">${i + 1}. ${esc(c.title || 'Clip')}</div>
+      <div class="cb"><button data-act="edit" class="main">Modifier</button><button data-act="pub" title="Titres, description, hashtags, couverture, file de publication">Publier…</button></div>
+      <div class="cb s"><button data-act="seek" title="Voir ce passage dans la vidéo d'origine">Source</button><button data-act="dir" title="Ouvrir le dossier du clip">Dossier</button><button data-act="del" class="danger" title="Supprimer ce clip">✕</button></div></div>`;
+  }).join('');
+}
+function usageHtml() {
+  const u = P.usage;
+  if (!u) return (P.edits.by === 'toi') ? '<b>Consommation Claude :</b> aucune (clips créés à la main).' : '<b>Consommation Claude :</b> non mesurée pour ce projet.';
+  const tok = u.tokens ? `${(u.tokens.input || 0) + (u.tokens.output || 0)} tokens (${u.tokens.input || 0} lus, ${u.tokens.output || 0} écrits)${u.estimated ? ', estimation' : ''}` : '';
+  const pct = (w) => (w && w.before != null && w.after != null ? `${w.before} % → ${w.after} % (${w.after - w.before >= 0 ? '+' : ''}${w.after - w.before} pt)` : 'non mesuré');
+  return `<b>Consommation Claude pour le choix des moments</b><br>Modèle : ${esc(u.model || '?')}<br>${tok}<br>Limite 5 heures : ${pct(u.five_hour)}<br>Limite hebdomadaire : ${pct(u.weekly)}${u.note ? '<br><span class="mute">' + esc(u.note) + '</span>' : ''}`;
+}
+$('clips').onclick = async (e) => {
+  const card = e.target.closest('.clip'); if (!card) return;
+  const b = e.target.closest('button[data-act]');
+  const act = b ? b.dataset.act : (e.target.closest('.thumb, .ttl') ? 'edit' : null); if (!act) return;
+  const i = +card.dataset.i, c = P.edits.clips[i];
+  if (act === 'edit') openEditor(i);
+  if (act === 'pub') openEditor(i, 'pub');
+  if (act === 'seek') { const pl = plan(c); $('srcVideo').currentTime = pl.ranges[0][0]; $('srcVideo').play(); }
+  if (act === 'dir') post('/api/lib/reveal', P.render[c.id]?.file ? { kind: 'clip', name: P.name, file: P.render[c.id].file } : { kind: 'clip', name: P.name });
+  if (act === 'del') {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '?'; b.title = 'Clique encore pour confirmer'; setTimeout(() => { b.dataset.sure = ''; b.textContent = '✕'; b.title = 'Supprimer ce clip'; }, 3500); return; }
+    P.edits.clips.splice(i, 1); await saveEdits(); draw();
+  }
+};
+async function saveEdits() { const r = await post('/api/clip/edits', { name: P.name, edits: P.edits }); P.edits = r.edits; }
+async function renderClips(only) {
+  await post('/api/clip/render', { name: P.name, only: only || 0 });
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1200));
+    const s = await get('/api/clip/status?name=' + encodeURIComponent(P.name));
+    const line = s.rendering?.lines?.slice(-1)[0] || '';
+    $('renderState').textContent = 'Rendu en cours… ' + line; $('edState').textContent = 'Rendu en cours… ' + line.slice(0, 60);
+    if (s.rendering?.state !== 'running') { await openProject(P.name); return s.rendering; }
+  }
+}
+$('btnRenderAll').onclick = async () => { $('btnRenderAll').disabled = true; try { await renderClips(0); } catch (e) { say(e.message); } $('btnRenderAll').disabled = false; };
+function drawAsk() {
+  const l = P.demandes || [];
+  $('askList').innerHTML = l.length ? '<b>Demandes rangées</b>' + l.map((d, k) => `<div><span>${esc(d.count)} clip(s) · ${esc(d.state)}${d.text ? ' · ' + esc(d.text) : ''}</span><button data-k="${k}">Retirer</button></div>`).join('') : '';
+}
+$('askList').onclick = async (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; P.demandes = (await post('/api/clip/ask', { name: P.name, remove: +b.dataset.k })).list; drawAsk(); };
+$('btnAsk').onclick = async () => {
+  await post('/api/clip/request', { name: P.name, count: $('reqCount').value, note: $('reqNote').value });
+  P.demandes = (await post('/api/clip/ask', { name: P.name, count: $('reqCount').value, text: $('reqNote').value })).list; drawAsk();
+  $('btnAsk').textContent = 'Rangée'; setTimeout(() => ($('btnAsk').textContent = 'Ranger la demande'), 1500);
+};
+async function pickLocal(btn, msgEl, args) {
+  btn.disabled = true; msgEl.textContent = 'Ton PC analyse le son et le texte…';
+  try {
+    const r = await post('/api/clip/pick', { name: P.name, ...args });
+    msgEl.textContent = `${r.edits.clips.length} clip(s) choisis en ${r.seconds} s, 0 token.`;
+    await openProject(P.name);
+    renderClips(0).catch((e) => say(e.message));
+  } catch (e) { msgEl.textContent = 'Erreur : ' + e.message; }
+  btn.disabled = false;
+}
+$('btnPick').onclick = () => pickLocal($('btnPick'), $('pickMsg'), { count: $('pkCount').value, min: $('pkMin').value, max: $('pkMax').value });
+$('btnPick2').onclick = () => {
+  const b = $('btnPick2');
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmer : remplacer les clips ?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = "Chercher d'autres moments sur mon PC"; }, 3500); return; }
+  b.dataset.sure = ''; b.textContent = "Chercher d'autres moments sur mon PC";
+  pickLocal(b, $('renderState'), { count: P.request?.count || 7, min: 20, max: 60 });
+};
+$('btnCopy').onclick = () => navigator.clipboard?.writeText($('cmd').textContent);
+
+// ----- transcript / creation manuelle -----
+function openTranscript() {
+  $('transBox').hidden = false; sel = { a: null, b: null };
+  $('trans').innerHTML = P.sentences.map((s) => `<div class="tr" data-i="${s.id}"><button class="play" title="Écouter dans la source">▶</button><span class="t">${mmss(s.s)}</span><span class="x">${esc(s.text)}</span></div>`).join('');
+  drawSel(); $('transBox').scrollIntoView({ behavior: 'smooth' });
+}
+function drawSel() {
+  const lo = sel.a == null ? -1 : Math.min(sel.a, sel.b ?? sel.a), hi = sel.a == null ? -1 : Math.max(sel.a, sel.b ?? sel.a);
+  for (const el of $('trans').children) el.classList.toggle('sel', +el.dataset.i >= lo && +el.dataset.i <= hi);
+  $('btnMake').disabled = sel.a == null;
+  if (sel.a == null) { $('selInfo').textContent = 'Aucune sélection.'; return; }
+  const d = P.sentences[hi].e - P.sentences[lo].s;
+  $('selInfo').textContent = `Phrases ${lo} à ${hi} · ${mmss(P.sentences[lo].s)} → ${mmss(P.sentences[hi].e)} · environ ${d.toFixed(0)} s`;
+}
+$('trans').onclick = (e) => {
+  const row = e.target.closest('.tr'); if (!row) return; const i = +row.dataset.i;
+  if (e.target.classList.contains('play')) { $('srcVideo').currentTime = P.sentences[i].s; $('srcVideo').play(); return; }
+  if (sel.a == null || sel.b != null) sel = { a: i, b: null }; else sel.b = i;
+  drawSel();
+};
+$('btnMake').onclick = async () => {
+  const lo = Math.min(sel.a, sel.b ?? sel.a), hi = Math.max(sel.a, sel.b ?? sel.a);
+  const title = P.sentences[lo].text.split(' ').slice(0, 5).join(' ');
+  if (!P.edits.clips.length && !P.edits.by) P.edits.by = 'toi';
+  P.edits.clips.push({ title, from: lo, to: hi, by: 'toi', layout: 'blur' });
+  await saveEdits(); $('transBox').hidden = true; draw(); openEditor(P.edits.clips.length - 1);
+};
+$('btnTranscript').onclick = $('btnTranscript2').onclick = openTranscript;
+$('btnCloseT').onclick = () => ($('transBox').hidden = true);
+
+// ----- accroche par defaut : meme regle que pick.py (premiere phrase forte, sans mots de remplissage, 6 mots) -----
+function strongScore(t) {
+  const S = P.strong || { words: [], phrases: [] }, low = t.toLowerCase();
+  const ws = (low.match(/[\w$'’%-]+/g) || []).map((w) => w.replace(/^['’-]+|['’-]+$/g, ''));
+  let n = ws.filter((w) => S.words.includes(w)).length + S.phrases.filter((x) => low.includes(x)).length;
+  if (/\d|\$|%/.test(t)) n++;
+  if (/\?\s*$/.test(t)) n++;
+  return n;
+}
+function defaultHook(c) {
+  const rm = new Set(c.remove || []), ids = []; for (let i = c.from; i <= c.to; i++) if (!rm.has(i)) ids.push(i);
+  if (!ids.length) return '';
+  const pick = ids.find((i) => strongScore(P.sentences[i].text) > 0) ?? ids[0], fill = new Set((P.strong || {}).fillers || []);
+  const toks = P.sentences[pick].text.split(/\s+/).filter(Boolean);
+  while (toks.length > 3 && fill.has(toks[0].replace(/\W/g, '').toLowerCase())) toks.shift();
+  let h = toks.slice(0, 6).join(' ').replace(/[,;:\- ]+$/, '');
+  if (toks.length > 6) h = h.replace(/\.+$/, '');
+  return h;
+}
+
+// ----- publication et couverture (0 token) -----
+let PUB = null;   // clip ouvert dans l'editeur
+async function loadPub(i) {
+  const c = P.edits.clips[i], r = P.render[c.id] || {};
+  PUB = { id: c.id, n: i + 1 }; $('pbMsg').textContent = ''; $('coverMsg').textContent = '';
+  $('coverImg').hidden = !r.cover; if (r.cover) $('coverImg').src = `/clipfiles/${P.name}/${r.cover}?t=${Date.now()}`;
+  try { P.publications = (await post('/api/clip/publication', { name: P.name })).publications; } catch {}
+  const pb = P.publications?.[c.id]; if (PUB?.id !== c.id) return;
+  [1, 2, 3].forEach((k) => ($('pbT' + k).value = pb?.titles?.[k - 1] || ''));
+  $('pbDesc').value = pb?.description || ''; $('pbTags').value = pb?.hashtags || '';
+  if (!$('pbWhen').value) { const d = new Date(Date.now() + 864e5); d.setHours(18, 0, 0, 0); $('pbWhen').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
+  try { const st = await get('/api/pub/state'); $('pbAcc').innerHTML = st.accounts.length ? st.accounts.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('') : '<option value="">Aucun compte (page Chaînes)</option>'; } catch {}
+}
+async function savePub() {
+  const titles = [1, 2, 3].map((k) => $('pbT' + k).value.trim()).filter(Boolean);
+  P.publications = (await post('/api/clip/publication', { name: P.name, id: PUB.id, titles, description: $('pbDesc').value, hashtags: $('pbTags').value })).publications;
+  return titles;
+}
+$('pbSave').onclick = async () => { try { await savePub(); $('pbMsg').textContent = 'Enregistré.'; } catch (e) { $('pbMsg').textContent = e.message; } };
+$('pbRegen').onclick = async () => {
+  try { P.publications = (await post('/api/clip/publication', { name: P.name, id: PUB.id, regen: true })).publications; const pb = P.publications[PUB.id]; [1, 2, 3].forEach((k) => ($('pbT' + k).value = pb?.titles?.[k - 1] || '')); $('pbDesc').value = pb.description; $('pbTags').value = pb.hashtags; $('pbMsg').textContent = 'Régénéré par règles (ton texte précédent est remplacé).'; } catch (e) { $('pbMsg').textContent = e.message; }
+};
+$('pbQueue').onclick = async () => {
+  try {
+    const r = P.render[PUB.id]; if (!r?.file) throw new Error("Ce clip n'est pas encore rendu : clique « Refaire le clip » d’abord.");
+    const titles = await savePub(); if (!titles.length) throw new Error('Le titre est vide.');
+    if (!$('pbAcc').value) throw new Error('Aucun compte : ajoute-en un dans la page Chaînes.');
+    await post('/api/pub/add', { project: `clip~${P.name}~${PUB.id}`, accounts: [$('pbAcc').value], title: titles[0], description: ($('pbDesc').value + '\n\n' + $('pbTags').value).trim(), when: $('pbWhen').value });
+    $('pbMsg').innerHTML = 'Ajouté à la file : <a href="/publier">ouvre la page Publier</a> pour valider (rien ne part sans ta validation).';
+  } catch (e) { $('pbMsg').textContent = e.message; }
+};
+$('btnCover').onclick = async () => {
+  try {
+    readFields(); P.edits.clips[E.i] = E.c; await saveEdits(); $('coverMsg').textContent = 'Couverture en cours…';
+    await post('/api/clip/cover', { name: P.name, only: E.i + 1 });
+    P.render = (await get('/api/clip/project?name=' + encodeURIComponent(P.name))).render;
+    const r = P.render[E.c.id]; if (r?.cover) { $('coverImg').hidden = false; $('coverImg').src = `/clipfiles/${P.name}/${r.cover}?t=${Date.now()}`; }
+    $('coverMsg').textContent = 'Faite. Elle sera sur les 5 premières images au prochain rendu.';
+  } catch (e) { $('coverMsg').textContent = e.message; }
+};
+
+// ----- editeur : lecteur a gauche, reglages en onglets a droite, piste de temps en bas -----
+let E = null;   // { i, c (copie de travail), selSound, selWord, selText, cutStart, zoom, editSent, orig }
+let TAB = 'cut', PX = 16;
+const PADS = 1.5;   // secondes de marge de chaque cote de la piste (pour pouvoir rallonger le clip en glissant)
+const jsonOf = (c) => JSON.stringify(c);
+function setTab(t) {
+  TAB = t;
+  for (const b of $('etabs').children) b.classList.toggle('on', b.dataset.tab === t);
+  for (const p of document.querySelectorAll('.tp')) p.classList.toggle('on', p.dataset.tab === t);
+}
+$('etabs').onclick = (e) => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); };
+
+function openEditor(i, tab) {
+  const c = JSON.parse(JSON.stringify(P.edits.clips[i]));
+  // les anciens reglages "skip" deviennent des mots retires un par un
+  if (c.skip || c.skip_end) {
+    const base = keptWords({ ...c, skip: 0, skip_end: 0, drop_words: [] });
+    c.drop_words = [...new Set([...(c.drop_words || []), ...base.slice(0, c.skip || 0), ...(c.skip_end ? base.slice(-c.skip_end) : [])])];
+    delete c.skip; delete c.skip_end;
+  }
+  c.drop_words ||= []; c.remove ||= []; c.sounds ||= []; c.text ||= {};
+  c.cuts ||= []; c.texts ||= [];
+  E = { i, c, selSound: -1, selWord: null, selText: -1, cutStart: null, zoom: 1, editSent: null, orig: '' };
+  $('editor').hidden = false; document.body.classList.add('noscroll');
+  $('edTitle').textContent = `Clip ${i + 1} sur ${P.edits.clips.length}`;
+  $('fTitle').value = c.title || ''; $('fHook').value = c.hook ?? defaultHook(c); $('fCapStyle').value = c.captionStyle || 'bold'; $('fCover').checked = c.cover !== false; $('fCoverText').value = c.coverText || ''; $('fLayout').value = c.layout || 'blur';
+  loadPub(i);
+  $('fCaps').checked = c.captions !== false; $('fTs').value = c.trim_start_ms || 0; $('fTe').value = c.trim_end_ms || 0;
+  const opts = (list, cur) => '<option value="">Aucune</option>' + list.map((f) => `<option ${f === cur ? 'selected' : ''}>${esc(f)}</option>`).join('');
+  $('fIntro').innerHTML = opts(assets.extras, c.intro); $('fOutro').innerHTML = opts(assets.extras, c.outro);
+  $('sndPick').innerHTML = assets.sounds.map((f) => `<option>${esc(f)}</option>`).join('');
+  $('edWhy').innerHTML = c.why ? `<span>Pourquoi ce moment :</span> ${esc(c.why)}${c.score != null ? ` · note ${esc(c.score)}/10` : ''}` : '';
+  $('edFacts').innerHTML = factsHtml(i);
+  $('edState').textContent = '';
+  const r = P.render[c.id] || {};
+  $('edEst').textContent = `≈ ${r.seconds ? r.seconds : '10'} s · sur ton PC · 0 token`;
+  $('pvRendered').disabled = !r.file; $('pvRendered').parentElement.title = r.file ? 'Regarde le fichier déjà fabriqué au lieu de l\'aperçu instantané' : 'Ce clip n\'a pas encore été rendu';
+  readFields(); E.orig = jsonOf(E.c);
+  PV.t = 0; PV.last = 0;
+  setTab(tab || TAB);
+  drawRail();
+  drawEditor();
+  $('pvRendered').checked = false; setPvMode();
+}
+function factsHtml(i) {
+  const c = P.edits.clips[i], r = P.render[c.id] || {}, pl = plan(c), by = P.edits.by || 'Claude', u = P.usage;
+  const from = pl.ranges.length ? mmss(pl.ranges[0][0]) : '?', to = pl.ranges.length ? mmss(pl.ranges[pl.ranges.length - 1][1]) : '?', who = c.by || by;
+  return `<span title="Passage dans la vidéo d'origine">Source ${from} → ${to}${pl.ranges.length > 1 ? ` · ${pl.ranges.length - 1} coupe(s)` : ''}</span><span>Durée ${(r.duration || pl.dur).toFixed(1)} s</span>` +
+    (r.seconds ? `<span>Rendu en ${r.seconds} s (ffmpeg, local)</span>` : '') + `<span>Choisi par ${esc(who)}</span>` +
+    (!isLocal(who) ? `<span title="${esc(usageTip(u, P.edits.clips.length))}" style="cursor:help;border-style:dashed;color:var(--tok)">${P._share ? '~' + P._share + ' tokens Claude' : 'tokens non mesurés'}${P._pShare || ''} ⓘ</span>` : `<span>0 token (${who === 'toi' ? 'fait à la main' : 'choisi par ton PC'})</span>`);
+}
+function drawRail() {
+  $('rail').innerHTML = P.edits.clips.map((c, j) => {
+    const r = P.render[c.id] || {};
+    const bg = r.cover ? ` style="background-image:url('/clipfiles/${P.name}/${r.cover}?t=${encodeURIComponent(r.at || '')}')"` : '';
+    return `<button data-j="${j}" class="${j === E.i ? 'cur' : ''}"${bg} title="${esc(c.title || 'Clip')}"><span>${j + 1}</span></button>`;
+  }).join('');
+}
+$('rail').onclick = async (e) => {
+  const b = e.target.closest('button[data-j]'); if (!b || !E) return;
+  const j = +b.dataset.j; if (j === E.i) return;
+  readFields();
+  if (jsonOf(E.c) !== E.orig) { P.edits.clips[E.i] = E.c; await saveEdits(); }
+  openEditor(j);
+  $('edState').textContent = 'Réglages du clip précédent gardés (pas encore refaits).';
+};
+function readFields() {
+  const c = E.c;
+  c.title = $('fTitle').value.trim() || 'Clip'; c.hook = $('fHook').value.trim();   // vide = aucune accroche (absent = accroche par défaut)
+  c.layout = $('fLayout').value; c.captions = $('fCaps').checked; c.captionStyle = $('fCapStyle').value; c.cover = $('fCover').checked; c.coverText = $('fCoverText').value.trim(); if (!c.coverText) delete c.coverText;
+  c.trim_start_ms = parseInt($('fTs').value, 10) || 0; c.trim_end_ms = parseInt($('fTe').value, 10) || 0;
+  c.intro = $('fIntro').value; c.outro = $('fOutro').value; if (!c.intro) delete c.intro; if (!c.outro) delete c.outro;
+}
+const X = (t) => (t + PADS) * PX;
+function drawEditor() {
+  const c = E.c, pl = plan(c), W = P.words;
+  pvSetup(pl);
+  $('edDur').textContent = `— ${pl.dur.toFixed(1)} s · ${pl.kept.length} mots · ${Math.max(0, pl.ranges.length - 1)} coupe(s)`;
+  drawTimeline(pl);
+  const snd = c.sounds[E.selSound], txt = c.texts[E.selText], act = document.activeElement;
+  if (act !== $('fTs')) $('fTs').value = c.trim_start_ms || 0;
+  if (act !== $('fTe')) $('fTe').value = c.trim_end_ms || 0;
+  for (const id of ['sndAt', 'sndEnd']) $(id).disabled = !snd;
+  if (snd && act !== $('sndAt')) $('sndAt').value = snd.at.toFixed(2);
+  if (snd && act !== $('sndEnd')) $('sndEnd').value = (snd.at + (snd.dur || assets.durations?.[snd.file] || 0)).toFixed(2);
+  for (const id of ['txtAt', 'txtEnd', 'txtPos', 'txtDel']) $(id).disabled = !txt;
+  if (txt) { if (act !== $('txtAt')) $('txtAt').value = txt.at.toFixed(2); if (act !== $('txtEnd')) $('txtEnd').value = (txt.at + txt.dur).toFixed(2); $('txtPos').value = txt.pos || 'top'; if (act !== $('txtNew')) $('txtNew').value = txt.text; }
+  $('txtAdd').textContent = txt ? 'Appliquer le texte' : '+ Ajouter';
+  $('cutB').disabled = E.cutStart == null;
+  $('cutInfo').textContent = E.cutStart != null ? `Début à ${E.cutStart.toFixed(2)} s : place-toi à la fin, puis « Fin de coupe ici ».` : '';
+  $('cutList').innerHTML = c.cuts.map((x, j) => `<button data-c="${j}" title="Annuler cette coupe">${mmss(x[0])} → ${mmss(x[1])} (${(x[1] - x[0]).toFixed(1)} s) ✕</button>`).join('');
+  $('sndDel').disabled = E.selSound < 0;
+  $('sndSel').textContent = E.selSound >= 0 ? `Son choisi : ${c.sounds[E.selSound].file} à ${c.sounds[E.selSound].at.toFixed(2)} s` : '';
+  if (E.selSound >= 0) $('sndVol').value = c.sounds[E.selSound].volume ?? 1;
+  // texte, mot par mot
+  const drop = new Set(c.drop_words), rm = new Set(c.remove);
+  let t = '';
+  for (let i = c.from; i <= c.to; i++) {
+    const s = P.sentences[i], off = rm.has(i);
+    t += `<div class="sent${off ? ' off' : ''}"><span class="t" data-s="${i}" title="Retirer / remettre toute la phrase">${mmss(s.s)}</span>`;
+    for (let k = s.a; k <= s.b; k++) t += `<span class="w${drop.has(k) || off ? ' off' : ''}${c.text[k] != null ? ' fix' : ''}${E.selWord === k ? ' sel' : ''}" data-k="${k}">${esc(c.text[k] ?? W[k].w) || '∅'}</span>`;
+    t += '</div>';
+  }
+  $('words').innerHTML = t;
+  const k = E.selWord;
+  $('wEdit').hidden = k == null;
+  if (k != null) {
+    $('wLbl').textContent = `Mot « ${W[k].w} » (${mmss(W[k].s)}) — sous-titre :`;
+    if (document.activeElement !== $('wTxt')) $('wTxt').value = c.text[k] ?? W[k].w;
+    $('wToggle').textContent = drop.has(k) ? 'Remettre dans le clip' : 'Retirer du clip';
+  }
+  const dirty = jsonOf(c) !== E.orig; $('edDirty').hidden = !dirty;
+}
+function drawTimeline(pl) {
+  const c = E.c, W = P.words, avail = Math.max(300, $('tlScroll').clientWidth - 2);
+  PX = Math.max(3, avail / (pl.dur + 2 * PADS)) * E.zoom;
+  const w = (pl.dur + 2 * PADS) * PX;
+  const step = [1, 2, 5, 10, 15, 30, 60, 120].find((s) => s * PX >= 46) || 120;
+  let h = `<div class="er" style="width:${w}px">`;
+  for (let s = 0; s <= pl.dur; s += step) h += `<i style="left:${X(s)}px">${s < 60 ? s + 's' : mmss(s)}</i>`;
+  h += '</div>';
+  let o = 0;
+  h += `<div class="et" style="width:${w}px">` + pl.ranges.map(([s, e]) => { const x = o; o += e - s; return `<div class="eseg" style="left:${X(x)}px;width:${Math.max(2, (e - s) * PX - 2)}px" title="Source ${mmss(s)} → ${mmss(e)}">${mmss(s)}</div>`; }).join('') + '</div>';
+  // phrases des sous-titres : blocs cliquables
+  const rmS = new Set(c.remove), keptSet = new Set(pl.kept); E.sents = [];
+  for (let i = c.from; i <= c.to; i++) {
+    if (rmS.has(i)) continue;
+    const s = P.sentences[i], ks = []; for (let k = s.a; k <= s.b; k++) if (keptSet.has(k)) ks.push(k);
+    if (!ks.length) continue;
+    const a = remap(W[ks[0]].s, pl.ranges), b = remap(W[ks[ks.length - 1]].e, pl.ranges);
+    E.sents.push({ i, a, b, ks, txt: ks.map((k) => c.text[k] ?? W[k].w).filter((x) => x.trim()).join(' '), fix: ks.some((k) => c.text[k] != null) });
+  }
+  h += `<div class="et${c.captions === false ? ' off' : ''}" style="width:${w}px">` + E.sents.map((s) => E.editSent === s.i
+    ? `<input class="sentIn" data-i="${s.i}" value="${esc(s.txt)}" style="left:${X(s.a)}px;width:${Math.max(240, (s.b - s.a) * PX)}px">`
+    : `<div class="esen${s.fix ? ' fix' : ''}${E.selSent === s.i ? ' sel' : ''}" data-i="${s.i}" style="left:${X(s.a)}px;width:${Math.max(6, (s.b - s.a) * PX - 2)}px" title="${esc(s.txt)}\nClic : aller à cet instant · double-clic : modifier le texte">${esc(s.txt)}</div>`).join('') + '</div>';
+  h += `<div class="et" style="width:${w}px">` + c.sounds.map((s, j) => `<div class="esn${j === E.selSound ? ' on' : ''}" data-j="${j}" style="left:${X(s.at)}px;width:${Math.max(44, (s.dur || assets.durations?.[s.file] || 0.6) * PX)}px" title="Glisse pour déplacer">♪ ${esc(s.file.replace(/\.\w+$/, ''))}</div>`).join('') + '</div>';
+  h += `<div class="et" style="width:${w}px">` + c.texts.map((x, j) => `<div class="esn tx${j === E.selText ? ' on' : ''}" data-x="${j}" style="left:${X(x.at)}px;width:${Math.max(44, x.dur * PX)}px" title="Glisse pour déplacer">T ${esc(x.text)}</div>`).join('') + '</div>';
+  h += `<div class="epad" style="left:0;width:${PADS * PX}px"></div><div class="epad" style="left:${X(pl.dur)}px;width:${PADS * PX}px"></div>`;
+  h += `<div class="hdl" data-h="s" style="left:${X(0)}px" title="Glisse : couper (vers la droite) ou garder plus (vers la gauche) du début"><i></i></div><div class="hdl" data-h="e" style="left:${X(pl.dur)}px" title="Glisse : couper (vers la gauche) ou garder plus (vers la droite) de la fin"><i></i></div>`;
+  h += '<div id="ph" class="eph"></div>';
+  $('tl').innerHTML = h; $('tl').style.width = w + 'px';
+  const inp = $('tl').querySelector('.sentIn');
+  if (inp) {
+    setTimeout(() => { if (document.contains(inp)) { inp.focus(); inp.select(); } }, 40);
+    inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') endSentEdit(true, inp.value); else if (e.key === 'Escape') endSentEdit(false); };
+    inp.onblur = () => { if (E && E.editSent != null) endSentEdit(true, inp.value); };
+  }
+}
+function endSentEdit(apply, val) {
+  const i = E.editSent; if (i == null) return; E.editSent = null;
+  if (apply) {
+    const sent = E.sents.find((s) => s.i === i);
+    if (sent) {
+      const nw = String(val).trim().split(/\s+/).filter(Boolean);
+      sent.ks.forEach((k, j) => { const v = j < nw.length ? (j === sent.ks.length - 1 ? nw.slice(j).join(' ') : nw[j]) : ''; if (v === P.words[k].w) delete E.c.text[k]; else E.c.text[k] = v; });
+    }
+  }
+  drawEditor();
+}
+function pickWord(k, seek) { E.selWord = k; drawEditor(); if (seek && PV.pl && PV.pl.kept.includes(k)) pvSeek(remap(P.words[k].s, PV.pl.ranges)); }
+$('wOk').onclick = () => { const k = E.selWord, v = $('wTxt').value.trim(); if (k == null) return; if (!v || v === P.words[k].w) delete E.c.text[k]; else E.c.text[k] = v; drawEditor(); };
+$('wTxt').onkeydown = (e) => { if (e.key === 'Enter') $('wOk').onclick(); };
+$('wToggle').onclick = () => { const k = E.selWord, c = E.c; if (k == null) return; c.drop_words = c.drop_words.includes(k) ? c.drop_words.filter((x) => x !== k) : [...c.drop_words, k]; drawEditor(); };
+$('wSeek').onclick = () => { const k = E.selWord; if (k == null || !PV.pl.kept.includes(k)) return; pvSeek(remap(P.words[k].s, PV.pl.ranges)); if (!PV.playing) togglePlay(); };
+
+// ----- apercu instantane : on lit la video d'origine en sautant les passages retires -----
+let PV = { t: 0, last: 0, playing: false, pl: null, chunks: [] };
+function pvSetup(pl) {
+  const c = E.c, W = P.words, chunks = []; let cur = []; const [maxW, maxC] = { bold: [3, 18], clean: [8, 40], karaoke: [6, 30] }[c.captionStyle] || [3, 18];
+  PV.pl = pl;
+  if (c.captions !== false) for (const k of pl.kept) {
+    const raw = c.text[k] ?? W[k].w; if (!raw.trim()) continue;
+    const s = remap(W[k].s, pl.ranges), e = remap(W[k].e, pl.ranges);
+    if (cur.length && (cur.length >= maxW || cur.reduce((n, x) => n + x.w.length + 1, 0) + raw.length > maxC || s - cur[cur.length - 1].e > 0.5)) { chunks.push(cur); cur = []; }
+    cur.push({ w: raw, s, e });
+    if (/[.!?,;:]$/.test(raw)) { chunks.push(cur); cur = []; }
+  }
+  if (cur.length) chunks.push(cur);
+  PV.chunks = chunks; PV.t = Math.min(PV.t, pl.dur);
+  $('pv').classList.toggle('crop', c.layout === 'crop');
+  $('pv').classList.toggle('cs-clean', c.captionStyle === 'clean'); $('pv').classList.toggle('cs-karaoke', c.captionStyle === 'karaoke');
+}
+function srcTime(vt) { let o = 0; for (const [s, e] of PV.pl.ranges) { if (vt <= o + (e - s)) return s + (vt - o); o += e - s; } const l = PV.pl.ranges[PV.pl.ranges.length - 1]; return l ? l[1] : 0; }
+function pvSeek(vt) { PV.t = Math.max(0, Math.min(PV.pl.dur, vt)); PV.last = PV.t; $('edVideo').currentTime = $('pvRendered').checked ? PV.t : srcTime(PV.t); pvDraw(); }
+function pvDraw() {
+  const t = PV.t, rendered = $('pvRendered').checked, hook = $('fHook').value.trim(), dur = PV.pl ? PV.pl.dur : 0;
+  $('pvTime').textContent = `${t.toFixed(1)} / ${dur.toFixed(1)} s`;
+  if (!barDrag) $('pvBar').value = dur ? Math.round(t / dur * 1000) : 0;
+  $('pvHook').innerHTML = !rendered && hook && t < 3 ? `<span>${esc(hook)}</span>` : '';
+  const ch = rendered ? null : PV.chunks.find((c, i) => t >= c[0].s - 0.02 && t < Math.min(c[c.length - 1].e + 0.35, PV.chunks[i + 1] ? PV.chunks[i + 1][0].s : 1e9));
+  $('pvTxt').innerHTML = rendered || !E ? '' : (E.c.texts || []).filter((x) => t >= x.at && t < x.at + x.dur).map((x) => `<div class="pvFree" style="top:${{ top: 17, middle: 50, bottom: 86 }[x.pos || 'top']}%">${esc(x.text)}</div>`).join('');
+  $('pvCap').innerHTML = ch ? ch.map((w, i) => (t >= w.s - 0.02 && (i === ch.length - 1 || t < ch[i + 1].s - 0.02) ? `<b>${esc(w.w)}</b>` : esc(w.w))).join(' ') : '';
+  $('pvPlay').textContent = PV.playing ? '❚❚' : '▶'; $('pvOv').hidden = PV.playing;
+}
+let barDrag = false;
+function setPvMode() {
+  const v = $('edVideo'), r = P.render[E.c.id], rend = $('pvRendered').checked, srcUrl = '/api/clip/source?name=' + encodeURIComponent(P.name);
+  v.pause(); PV.playing = false;
+  $('pv').classList.toggle('rendered', rend); v.controls = false;
+  const go = () => { v.currentTime = rend ? PV.t : srcTime(PV.t); };
+  if (rend) { if (!r?.file) { $('edState').textContent = 'Ce clip n\'a pas encore été rendu.'; return; } v.src = `/clipfiles/${P.name}/${r.file}?t=${Date.now()}`; v.addEventListener('loadedmetadata', go, { once: true }); }
+  else if (!v.src.endsWith(srcUrl)) { v.src = srcUrl; v.addEventListener('loadedmetadata', go, { once: true }); }
+  else if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+}
+$('pvRendered').onchange = setPvMode;
+function togglePlay() {
+  if (!E || !PV.pl) return; const v = $('edVideo');
+  if ($('pvRendered').checked) { if (v.paused) v.play().catch(() => {}); else v.pause(); return; }
+  if (PV.playing) { v.pause(); PV.playing = false; }
+  else { if (PV.t >= PV.pl.dur - 0.05) PV.t = 0; v.currentTime = srcTime(PV.t); PV.last = PV.t; v.play().catch(() => {}); PV.playing = true; }
+  pvDraw();
+}
+$('pvPlay').onclick = togglePlay;
+$('pv').onclick = togglePlay;
+$('pvBar').onpointerdown = () => { barDrag = true; };
+$('pvBar').onpointerup = $('pvBar').onpointercancel = () => { barDrag = false; };
+$('pvBar').oninput = () => { if (PV.pl) pvSeek(+$('pvBar').value / 1000 * PV.pl.dur); };
+function setVol() { const v = $('edVideo'); v.volume = +$('pvVol').value; v.muted = v.volume === 0 || muted; $('pvMute').textContent = v.muted ? '🔇' : '🔊'; try { localStorage.setItem('clip-vol', $('pvVol').value); } catch {} }
+let muted = false;
+$('pvVol').oninput = () => { muted = false; setVol(); };
+$('pvMute').onclick = () => { muted = !muted; setVol(); };
+try { const sv = localStorage.getItem('clip-vol'); if (sv != null) $('pvVol').value = sv; } catch {}
+setVol();
+// agrandir : le lecteur remplit toute la fenetre ; echap ou Retour pour revenir
+function setBig(on) {
+  $('edPlayer').classList.toggle('big', on);
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  scalePv();
+}
+$('pvBig').onclick = () => setBig(true);
+$('pvBack').onclick = () => setBig(false);
+$('pvFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else $('edPlayer').requestFullscreen?.().catch(() => {}); };
+function scalePv() { const w = $('pv').clientWidth; if (w) $('pv').style.setProperty('--s', (w / 270).toFixed(3)); }
+new ResizeObserver(scalePv).observe($('pv'));
+document.addEventListener('keydown', (e) => {
+  if (!E || $('editor').hidden) return;
+  const t = e.target, typing = t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox');
+  if (e.key === 'Escape') { if ($('edPlayer').classList.contains('big') && !document.fullscreenElement) { setBig(false); e.preventDefault(); } return; }
+  if (typing || !PV.pl) return;
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); pvSeek(PV.t - (e.shiftKey ? 5 : 1)); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); pvSeek(PV.t + (e.shiftKey ? 5 : 1)); }
+});
+let nowSent = -2;
+function pvTick() {
+  requestAnimationFrame(pvTick);
+  if (!E || $('editor').hidden || !PV.pl) return;
+  const v = $('edVideo');
+  if ($('pvRendered').checked) { PV.t = v.currentTime || 0; PV.playing = !v.paused; }
+  else if (PV.playing) {
+    const ct = v.currentTime, R = PV.pl.ranges;
+    if (R.some(([s, e]) => ct >= s - 0.05 && ct < e)) PV.t = remap(ct, R);
+    else {
+      const passed = R.filter(([, e]) => e <= ct + 0.05).length;
+      if (passed >= R.length) { v.pause(); PV.playing = false; PV.t = PV.pl.dur; }
+      else v.currentTime = R[passed][0];
+    }
+    if (PV.t > PV.last && PV.t - PV.last < 0.5) for (const s of E.c.sounds) if (s.at > PV.last && s.at <= PV.t) { const a = new Audio('/sounds/' + encodeURIComponent(s.file)); a.volume = Math.min(1, s.volume ?? 1) * (v.muted ? 0 : v.volume); a.play().catch(() => {}); if (s.dur) setTimeout(() => a.pause(), s.dur * 1000); }
+  }
+  PV.last = PV.t; pvDraw();
+  const ph = $('ph'); if (ph) {
+    const x = X(PV.t); ph.style.left = x + 'px';
+    const sc = $('tlScroll'); if (PV.playing && (x > sc.scrollLeft + sc.clientWidth - 30 || x < sc.scrollLeft)) sc.scrollLeft = Math.max(0, x - 40);
+  }
+  const cur = (E.sents || []).find((s) => PV.t >= s.a - 0.01 && PV.t < s.b + 0.05)?.i ?? -1;
+  if (cur !== nowSent) { nowSent = cur; for (const el of $('tl').querySelectorAll('.esen')) el.classList.toggle('now', +el.dataset.i === cur); }
+}
+requestAnimationFrame(pvTick);
+$('words').onclick = (e) => {
+  const c = E.c;
+  if (e.target.dataset.s != null) { const i = +e.target.dataset.s; c.remove = c.remove.includes(i) ? c.remove.filter((x) => x !== i) : [...c.remove, i]; drawEditor(); return; }
+  if (e.target.dataset.k != null) pickWord(+e.target.dataset.k, true);
+};
+$('exBefore').onclick = () => { if (E.c.from > 0) { E.c.from--; drawEditor(); } };
+$('exAfter').onclick = () => { if (E.c.to < P.sentences.length - 1) { E.c.to++; drawEditor(); } };
+$('shBefore').onclick = () => { if (E.c.from < E.c.to) { E.c.from++; drawEditor(); } };
+$('shAfter').onclick = () => { if (E.c.to > E.c.from) { E.c.to--; drawEditor(); } };
+for (const id of ['fCaps', 'fTs', 'fTe', 'fLayout', 'fHook', 'fCapStyle', 'fTitle', 'fCover', 'fCoverText', 'fIntro', 'fOutro']) $(id).onchange = () => { readFields(); drawEditor(); };
+$('fHook').oninput = () => { readFields(); pvDraw(); if (PV.t >= 3) pvSeek(0); drawEditor(); };
+$('zIn').onclick = () => { E.zoom = Math.min(12, E.zoom * 1.6); drawEditor(); };
+$('zOut').onclick = () => { E.zoom = Math.max(1, E.zoom / 1.6); drawEditor(); };
+$('zFit').onclick = () => { E.zoom = 1; drawEditor(); };
+window.addEventListener('resize', () => { if (E && !$('editor').hidden) drawEditor(); });
+
+// piste : tete de lecture, clic pour se placer, glisser les poignees, les sons et les textes
+let drag = null, lastSen = { i: -1, t: 0 };
+const posToT = (cx) => (cx - $('tl').getBoundingClientRect().left) / PX - PADS;
+$('tl').onpointerdown = (e) => {
+  if (!E || e.target.tagName === 'INPUT') return;
+  const h = e.target.closest('.hdl');
+  if (h) { drag = { kind: 'h', side: h.dataset.h, x: e.clientX, orig: (h.dataset.h === 's' ? E.c.trim_start_ms : E.c.trim_end_ms) || 0, val: null, el: h }; $('tl').setPointerCapture(e.pointerId); return; }
+  const tx = e.target.closest('.tx');
+  if (tx) { E.selText = +tx.dataset.x; E.selSound = -1; drag = { kind: 'tx', j: E.selText, x: e.clientX, at: E.c.texts[E.selText].at }; $('tl').setPointerCapture(e.pointerId); drawEditor(); return; }
+  const sn = e.target.closest('.esn');
+  if (sn) { E.selText = -1; E.selSound = +sn.dataset.j; drag = { kind: 'sn', j: E.selSound, x: e.clientX, at: E.c.sounds[E.selSound].at }; $('tl').setPointerCapture(e.pointerId); drawEditor(); return; }
+  const sen = e.target.closest('.esen');
+  if (sen) {
+    const i = +sen.dataset.i, s = E.sents.find((x) => x.i === i), now = Date.now();
+    if (lastSen.i === i && now - lastSen.t < 450) { lastSen = { i: -1, t: 0 }; E.editSent = i; drawEditor(); return; }   // double-clic : modifier le texte
+    lastSen = { i, t: now }; E.selSent = i; pvSeek(s.a + 0.01);
+    for (const el of $('tl').querySelectorAll('.esen')) el.classList.toggle('sel', el === sen);
+    return;
+  }
+  drag = { kind: 'scrub' }; $('tl').setPointerCapture(e.pointerId); pvSeek(posToT(e.clientX));
+};
+$('tl').onpointermove = (e) => {
+  if (!drag) return;
+  if (drag.kind === 'scrub') { pvSeek(posToT(e.clientX)); return; }
+  if (drag.kind === 'h') {
+    const pl = PV.pl, R = pl.ranges; if (!R.length) return;
+    let dx = (e.clientX - drag.x) / PX, val;
+    if (drag.side === 's') { dx = Math.max(-R[0][0], Math.min(pl.dur - 0.3, dx)); val = Math.round((drag.orig - dx * 1000) / 10) * 10; }
+    else { dx = Math.max(-(pl.dur - 0.3), Math.min(P.project.duration - R[R.length - 1][1], dx)); val = Math.round((drag.orig + dx * 1000) / 10) * 10; }
+    drag.val = val; drag.el.style.left = X(drag.side === 's' ? dx : pl.dur + dx) + 'px';
+    $(drag.side === 's' ? 'fTs' : 'fTe').value = val;
+    $('edDur').textContent = `— ${drag.side === 's' ? 'Début' : 'Fin'} : ${val > 0 ? '+' : ''}${val} ms (${val < 0 ? 'coupé' : val > 0 ? 'gardé en plus' : 'inchangé'})`;
+    return;
+  }
+  const isTx = drag.kind === 'tx', s = (isTx ? E.c.texts : E.c.sounds)[drag.j]; s.at = Math.max(0, +(drag.at + (e.clientX - drag.x) / PX).toFixed(2));
+  const el = $('tl').querySelector(isTx ? `.tx[data-x="${drag.j}"]` : `.esn[data-j="${drag.j}"]:not(.tx)`); if (el) el.style.left = X(s.at) + 'px';
+};
+$('tl').onpointerup = $('tl').onpointercancel = () => {
+  if (!drag) return; const d = drag; drag = null;
+  if (d.kind === 'h') {
+    if (d.val != null) { if (d.side === 's') E.c.trim_start_ms = d.val; else E.c.trim_end_ms = d.val; }
+    drawEditor();
+    if (d.val != null) pvSeek(d.side === 's' ? 0 : Math.max(0, PV.pl.dur - 1.2));
+    return;
+  }
+  if (d.kind !== 'scrub') drawEditor();
+};
+$('sndAdd').onclick = () => { if (!$('sndPick').value) return say('Aucun son dans le dossier sounds.'); E.c.sounds.push({ file: $('sndPick').value, at: +PV.t.toFixed(2), volume: 1 }); E.selSound = E.c.sounds.length - 1; drawEditor(); };
+$('sndPlay').onclick = () => $('sndPick').value && new Audio('/sounds/' + encodeURIComponent($('sndPick').value)).play();
+$('sndDel').onclick = () => { if (E.selSound >= 0) { E.c.sounds.splice(E.selSound, 1); E.selSound = -1; drawEditor(); } };
+$('sndVol').onchange = () => { if (E.selSound >= 0) E.c.sounds[E.selSound].volume = Math.max(0, Math.min(2, parseFloat($('sndVol').value) || 1)); };
+const num = (id) => Math.max(0, parseFloat($(id).value) || 0);
+$('sndAt').onchange = () => { const s = E.c.sounds[E.selSound]; if (!s) return; s.at = +num('sndAt').toFixed(2); drawEditor(); };
+$('sndEnd').onchange = () => { const s = E.c.sounds[E.selSound]; if (!s) return; const d = num('sndEnd') - s.at; if (d > 0.05) s.dur = +d.toFixed(2); else delete s.dur; drawEditor(); };
+function vtToSrc(a, b) { const out = []; let o = 0; for (const [s, e] of PV.pl.ranges) { const lo = Math.max(a, o), hi = Math.min(b, o + (e - s)); if (hi - lo > 0.03) out.push([+(s + lo - o).toFixed(3), +(s + hi - o).toFixed(3)]); o += e - s; } return out; }
+$('cutA').onclick = () => { E.cutStart = PV.t; drawEditor(); };
+$('cutB').onclick = () => { if (PV.t - E.cutStart < 0.05) { $('cutInfo').textContent = 'La fin de la coupe doit être après son début.'; return; } E.c.cuts.push(...vtToSrc(E.cutStart, PV.t)); const at = E.cutStart; E.cutStart = null; drawEditor(); pvSeek(at); };
+$('cutList').onclick = (e) => { const b = e.target.closest('button[data-c]'); if (!b) return; E.c.cuts.splice(+b.dataset.c, 1); drawEditor(); };
+$('txtAdd').onclick = () => {
+  const v = $('txtNew').value.trim(); if (!v) return;
+  if (E.selText >= 0) E.c.texts[E.selText].text = v;
+  else { E.c.texts.push({ text: v, at: +PV.t.toFixed(2), dur: 3, pos: $('txtPos').value || 'top' }); E.selText = E.c.texts.length - 1; }
+  drawEditor();
+};
+$('txtAt').onchange = () => { const x = E.c.texts[E.selText]; if (!x) return; x.at = +num('txtAt').toFixed(2); drawEditor(); };
+$('txtEnd').onchange = () => { const x = E.c.texts[E.selText]; if (!x) return; x.dur = Math.max(0.2, +(num('txtEnd') - x.at).toFixed(2)); drawEditor(); };
+$('txtPos').onchange = () => { const x = E.c.texts[E.selText]; if (x) { x.pos = $('txtPos').value; drawEditor(); } };
+$('txtDel').onclick = () => { if (E.selText >= 0) { E.c.texts.splice(E.selText, 1); E.selText = -1; $('txtNew').value = ''; drawEditor(); } };
+$('infoSeek').onclick = () => { const pl = plan(E.c); if (!pl.ranges.length) return; closeEditor(true); $('srcVideo').currentTime = pl.ranges[0][0]; $('srcVideo').play(); };
+$('infoDir').onclick = () => { const c = E.c; post('/api/lib/reveal', P.render[c.id]?.file ? { kind: 'clip', name: P.name, file: P.render[c.id].file } : { kind: 'clip', name: P.name }); };
+function closeEditor(force) {
+  $('edVideo').pause(); PV.playing = false; setBig(false);
+  $('editor').hidden = true; E = null; document.body.classList.remove('noscroll');
+}
+$('edClose').onclick = () => {
+  const b = $('edClose'), dirty = E && jsonOf(E.c) !== E.orig;
+  if (dirty && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Fermer sans enregistrer ?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = '← Clips'; }, 3500); return; }
+  b.dataset.sure = ''; b.textContent = '← Clips'; closeEditor();
+};
+$('edSave').onclick = async () => {
+  readFields();
+  if (!plan(E.c).kept.length) return say('Le clip est vide : remets au moins un mot.');
+  const i = E.i, tab = TAB; $('edSave').disabled = true; $('edState').textContent = 'Enregistrement…';
+  try {
+    P.edits.clips[i] = E.c; await saveEdits();
+    const r = await renderClips(i + 1);
+    openEditor(i, tab);
+    $('edState').textContent = r?.state === 'done' ? `Rendu terminé en ${r.seconds} s.` : 'Erreur : ' + (r?.lines?.slice(-1)[0] || '');
+  } catch (e) { $('edState').textContent = 'Erreur : ' + e.message; }
+  $('edSave').disabled = false;
+};
+
+get('/api/clip/assets').then((a) => (assets = a)).finally(() => loadProjects());
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

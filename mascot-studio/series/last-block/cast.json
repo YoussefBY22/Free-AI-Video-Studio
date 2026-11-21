@@ -1,0 +1,93 @@
+{
+  "series": "LAST BLOCK",
+  "note": "Source unique des visages, tenues et voix. Ne jamais changer 'face' d'un personnage : seule la tenue ('outfits') change. Les noms sont ceux utilises dans les scripts (en majuscules).",
+  "characters": {
+    "DEX": {
+      "full": "Dex Marlowe",
+      "age": 27,
+      "voice": "kokoro-am_adam",
+      "face": { "skin": "#e8b48a", "hair": "#3a2a22", "glasses": 1, "beard": 0, "notes": "cheveux bruns en pointes, sourcils epais, petites lunettes rondes noires TOUJOURS (il ne les perd qu'a l'ep. 6)" },
+      "speech": "parle trop, jargon de jeux video, 'hey guys' meme en pleine fuite, plan toujours trop complique",
+      "outfits": {
+        "home": { "hoodie": "#4a6fd1", "desc": "sweat bleu, jean, chaussons (Ep.1 debut)" },
+        "gear1": { "hoodie": "#d8433a", "desc": "sweat rouge, casque de velo, batte (Ep.1 fin, Ep.2)" },
+        "scav": { "hoodie": "#3f9d5a", "desc": "veste de supermarche verte (Ep.3)" },
+        "haven": { "hoodie": "#e0b13c", "desc": "gilet jaune de refuge (Ep.5)" },
+        "respawn": { "hoodie": "#22c1b8", "desc": "tenue 'neuve' turquoise, bandeau (Ep.7-8)" }
+      }
+    },
+    "WREN": {
+      "full": "Wren Hollis",
+      "age": 26,
+      "voice": "kokoro-af_nicole",
+      "face": { "skin": "#c88b61", "hair": "#14110f", "glasses": 0, "beard": 0, "notes": "cheveux noirs en deux macarons, grands yeux, grains de beaute sur la joue, TOUJOURS un bonnet (elle l'enleve une seule fois)" },
+      "speech": "chuchote toujours, phrases courtes, tres serieuse, donne des explications absurdes quand on lui demande pourquoi elle chuchote",
+      "whisper_excuses": [
+        "I'm saving my voice for a rock concert in three years.",
+        "The zombies sent me a resume. They only call back if I whisper.",
+        "Silence is money. I'm very rich.",
+        "I'm in power saving mode.",
+        "Real reason (Ep.8): her full voice shatters glass. She has not shouted since she broke every window of her school at twelve."
+      ],
+      "outfits": {
+        "base": { "hoodie": "#7a52c9", "desc": "sweat violet, bonnet gris, sac a dos (toute la saison)" }
+      }
+    },
+    "TESSA": {
+      "full": "Tessa Vale",
+      "age": 27,
+      "voice": "kokoro-af_bella",
+      "face": { "skin": "#f0c4a0", "hair": "#8a3d2b", "glasses": 0, "beard": 0, "notes": "cheveux roux mi-longs" },
+      "speech": "polie, tranchante, dit les choses a la fin du message",
+      "outfits": { "base": { "hoodie": "#ef6a8b", "desc": "veste rose (Ep.1 SMS, Ep.3, Ep.5)" } }
+    },
+    "DOC": {
+      "full": "Dr. Imani 'Doc' Oyelaran",
+      "age": 28,
+      "voice": "kokoro-bm_fable",
+      "face": { "skin": "#8a5a3c", "hair": "#0d0b0a", "glasses": 1, "beard": 1, "notes": "barbe courte, lunettes rectangulaires, blouse blanche" },
+      "speech": "calme, precis, ironique, parle a Dex comme a un vieux copain",
+      "outfits": { "base": { "hoodie": "#e8ecf2", "desc": "blouse blanche (toute la saison)" } }
+    },
+    "MOOSE": {
+      "full": "Big Moose",
+      "age": 45,
+      "voice": "kokoro-am_santa",
+      "face": { "skin": "#d9a27a", "hair": "#6b4a2f", "glasses": 0, "beard": 1, "notes": "grande barbe brune, tres large" },
+      "speech": "peu de mots, fort, jamais presse",
+      "outfits": { "base": { "hoodie": "#6b7a3a", "desc": "veste de chasse kaki" } }
+    },
+    "PIP": {
+      "full": "Pip",
+      "age": 8,
+      "voice": "kokoro-af_heart",
+      "face": { "skin": "#e7b894", "hair": "#2b1d17", "glasses": 0, "beard": 0, "notes": "deux nattes, nounours Barnaby toujours dans les bras" },
+      "speech": "directe, courageuse, dit la verite des enfants",
+      "outfits": { "base": { "hoodie": "#f2c94c", "desc": "ciré jaune" } }
+    },
+    "MASK": {
+      "full": "Le Masque",
+      "age": 40,
+      "voice": "kokoro-bm_george",
+      "face": { "skin": "#bfa086", "hair": "#222222", "glasses": 0, "beard": 0, "notes": "masque blanc sans expression, porte-voix" },
+      "speech": "calme, autoritaire, voix deformee",
+      "outfits": { "base": { "hoodie": "#2f2f3a", "desc": "manteau gris fonce" } }
+    },
+    "PRUITT": {
+      "full": "Mr. Pruitt",
+      "age": 63,
+      "voice": "kokoro-bm_lewis",
+      "face": { "skin": "#9cb08a", "hair": "#bcbcbc", "glasses": 1, "beard": 0, "notes": "voisin devenu zombie : peau verdatre, robe de chambre, reste poli" },
+      "speech": "poli, formel, se plaint du bruit meme zombifie",
+      "outfits": { "base": { "hoodie": "#7e5a8a", "desc": "robe de chambre violette" } }
+    },
+    "CHAD": {
+      "full": "Chad Brooks",
+      "age": 28,
+      "voice": "kokoro-am_michael",
+      "face": { "skin": "#e0a97c", "hair": "#d8b45a", "glasses": 0, "beard": 0, "notes": "cheveux blonds, tres muscle" },
+      "speech": "pose des muscles, phrases courtes, perdu",
+      "outfits": { "base": { "hoodie": "#2d9cdb", "desc": "debardeur bleu" } }
+    }
+  }
+}

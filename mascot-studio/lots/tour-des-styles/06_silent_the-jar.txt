@@ -1,0 +1,21 @@
+# title: The clerk and the jar
+# style: silent
+# voice: NARRATOR=brian
+
+[title The clerk and the jar]
+NARRATOR: A tiny fable about a clerk, a jar, and one simple habit.
+
+[walk | street]
+NARRATOR: Every payday, the clerk was broke by the weekend. Where did it go?
+
+[card One tenth first.]
+NARRATOR: An old neighbor told him one rule. Take one tenth of your wage, before anything else.
+
+[sit | room]
+NARRATOR: That night he put a tenth of his wage in a jar. Ten coins out of every hundred.
+
+[cheer | room]
+NARRATOR: A year later the jar was heavy, and he had never missed those coins.
+
+[tender Save this for your next payday.]
+NARRATOR: Save this for your next payday, and fill your own jar.

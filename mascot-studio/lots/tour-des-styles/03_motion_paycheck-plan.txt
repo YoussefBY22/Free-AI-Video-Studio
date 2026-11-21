@@ -1,0 +1,21 @@
+# title: Your paycheck has no plan
+# style: motion
+# voice: NARRATOR=andrew
+
+[big YOUR PAYCHECK HAS NO PLAN]
+NARRATOR: Your paycheck has no plan. So it makes its own.
+
+[stat $3,000; a month, as an example]
+NARRATOR: Say you take home three thousand dollars a month.
+
+[bars Needs=1500; Wants=900; Saved=600]
+NARRATOR: Give it jobs. Fifteen hundred for needs, nine hundred for wants, six hundred saved.
+
+[ring 20%; goes to savings first]
+NARRATOR: That is the fifty thirty twenty rule. The twenty goes to savings first.
+
+[versus No plan; A plan]
+NARRATOR: Without a plan, money disappears. With one, it has a destination.
+
+[list Track every dollar; Split it three ways; Review on Sunday]
+NARRATOR: Track it, split it, review it. Try it for one month and see what changes.

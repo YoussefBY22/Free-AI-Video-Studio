@@ -1,0 +1,30 @@
+# title: The money quest
+# style: pixel
+# voice: NARRATOR=andrew
+
+[title The money quest]
+NARRATOR: Your money life is a game. Here is how to play it.
+
+[town]
+NARRATOR: You start in a small town, with one hundred coins and no map.
+
+[quest Save your first 500 coins]
+NARRATOR: Your first quest is simple. Save five hundred coins.
+
+[battle DEBT; PAY IT OFF]
+NARRATOR: The first monster is debt. Every payment takes away some of its power.
+
+[shop Sword=$900; Potion=$40; Nothing=$0]
+NARRATOR: The shop will tempt you with shiny things. Buy only what helps you win.
+
+[levelup Skill +10; Income +5; Patience +3]
+NARRATOR: Every new skill is a level up. Your income rises with it.
+
+[chest +1,000 GOLD]
+NARRATOR: Keep going, and one day the chest opens.
+
+[map Start; Skills; Savings; Freedom]
+NARRATOR: The path is long, but it is on the map. Skills, savings, then freedom.
+
+[win Quest complete]
+NARRATOR: Play it one day at a time. That is how the game is won.

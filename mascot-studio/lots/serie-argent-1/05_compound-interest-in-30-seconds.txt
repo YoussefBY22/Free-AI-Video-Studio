@@ -1,0 +1,21 @@
+# title: Compound interest in 30 seconds
+# style: board
+# voice: NARRATOR=andrew
+
+[write Compound interest; Money that earns money]
+NARRATOR: Compound interest is simple. Your money earns money. Then that money earns money too.
+
+[formula $200; saved every month]
+NARRATOR: Say you put away two hundred dollars every month.
+
+[chart 10 years=36; 20 years=118; 30 years=298]
+NARRATOR: At eight percent a year, that is about thirty six thousand after ten years. And close to three hundred thousand after thirty.
+
+[versus You put in $72,000; Growth adds $226,000]
+NARRATOR: You only put in seventy two thousand. Time did the rest.
+
+[draw clock; Time matters more than amount]
+NARRATOR: The secret is not the amount. It is how early you start.
+
+[draw check; Start small, start now]
+NARRATOR: Start small. But start now.

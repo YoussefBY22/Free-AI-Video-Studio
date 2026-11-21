@@ -1,0 +1,22 @@
+# title: Five little leaks
+# style: toon color
+# voice: NARRATOR=brian
+
+[card Five little leaks]
+NARRATOR: Leo thought his money was safe. It was leaking.
+
+[talk | room]
+LEO (thinking): Five subscriptions, twelve dollars each. That is nothing.
+
+[two | office]
+MAX (surprised): Sixty dollars a month. Seven hundred twenty a year.
+LEO (surprised): For things I forgot I even had?
+
+[money | room]
+LEO (happy): Cancel three. Keep the two I use.
+
+[shock | street]
+MAX (happy): That is four hundred thirty two dollars back in your pocket.
+
+[card Which one will you cancel first?]
+NARRATOR: Which subscription will you cancel first? Tell me in the comments.

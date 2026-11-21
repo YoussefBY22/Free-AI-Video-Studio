@@ -1,0 +1,21 @@
+# title: The latte is not the problem
+# style: board
+# voice: NARRATOR=andrew
+
+[write The latte myth; Small cuts will not make you rich]
+NARRATOR: They told you to stop buying coffee. That is not why you are broke.
+
+[chart Coffee=120; Car=600; Rent=1500]
+NARRATOR: Coffee costs you one hundred twenty a month. Your car costs six hundred. Your rent, fifteen hundred.
+
+[versus Cut small things; Fix big things]
+NARRATOR: Cutting small things feels good. Fixing the big three changes your life.
+
+[steps Housing; Transport; Income]
+NARRATOR: Housing. Transport. And income. These three decide almost everything.
+
+[formula +$500; one better decision per month]
+NARRATOR: One better decision on rent or salary beats four years of skipped lattes.
+
+[draw target; Aim at the big three]
+NARRATOR: So keep the coffee. Aim at the big three.

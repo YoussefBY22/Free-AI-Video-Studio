@@ -1,0 +1,21 @@
+# title: Your salary is a ceiling
+# style: motion
+# voice: NARRATOR=andrew
+
+[big YOUR SALARY IS A CEILING]
+NARRATOR: Your salary is not your income. It is your ceiling.
+
+[stat $4,000; the same number every month]
+NARRATOR: Four thousand dollars a month. Work harder, and it stays four thousand.
+
+[versus Paid for hours; Paid for results]
+NARRATOR: An employee is paid for hours. An owner is paid for results.
+
+[ring 2%; average yearly raise]
+NARRATOR: The average raise is two percent a year. Prices grow faster than that.
+
+[flow Learn a skill; Sell it once; Sell it again]
+NARRATOR: So learn one skill people pay for. Sell it once. Then sell it again.
+
+[grow NO CEILING]
+NARRATOR: A skill has no ceiling. Start building yours today.

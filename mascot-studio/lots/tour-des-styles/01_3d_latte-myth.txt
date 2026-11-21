@@ -1,0 +1,21 @@
+# title: The latte myth
+# voice: MAX=andrew BOT=ana
+# look: MAX glasses=1
+
+[office-day | close | badge COFFEE $150]
+MAX (tired): Five dollars of coffee a day. That is a hundred fifty a month. Is that why I am broke?
+
+[buddy]
+BOT (thinking): Not really. Look at the big three first.
+
+[wide | checklist Rent $1,500; Car $600; Food $500]
+BOT (happy): Say rent is fifteen hundred, the car six hundred, food five hundred.
+
+[medium | counter $150 -> $2,750]
+MAX (surprised): So the coffee is under six percent of my spending?
+
+[close]
+BOT (happy, nod): Fix the big three. Keep the coffee.
+
+[buddy | sfx pop]
+BOT (happy, wave): Part two: the one bill you can cut tonight. Follow so you do not miss it.

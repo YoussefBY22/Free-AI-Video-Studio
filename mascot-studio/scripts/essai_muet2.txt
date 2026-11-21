@@ -1,0 +1,88 @@
+# title: The Watchmaker
+# style: silent2
+# format: tall
+// Histoire neutre de test : un vieil horloger, une petite apprentie, une montre ronde qui roule, une chaine de causes et d'effets.
+
+cast OLD: old, cap .25, vest .2, apron .93, shirt .9, beard .85, glasses
+cast MIA: child, dress .85, hair .2, beret .2, bow .6
+prop WATCH: watch, color #d4a017, size 1.15
+prop SPRING: spring
+prop COIN: coin
+
+[curtain 1.5]
+music silence
+
+[title 2.0] The Watchmaker | a photoplay in one reel
+
+[plan shop 4.6]
+music Andante 84
+@0.0 OLD at 0.3 face right34
+@0.0 OLD pose work
+@0.0 WATCH held OLD
+@0.2 iris open on OLD over 1.2
+@1.8 OLD pose lift over 0.6
+@3.0 OLD wink
+@3.5 OLD look audience
+@3.9 hit trill 0.7
+
+[card narration 1.5] It was the finest watch in town.
+
+[plan shop 5.4]
+mood trouble
+music Misterioso 80
+@0.0 OLD at 0.28 face right pose carry
+@0.0 WATCH held OLD
+@0.3 OLD pose stand over 0.5
+@0.5 WATCH at 0.58 bench
+@0.9 WATCH wobble 0.7
+@0.9 hit trill 0.8
+@1.6 WATCH roll to 1.25 over 1.0
+@1.7 hit gliss_down 1.0
+@2.2 OLD doubletake
+@2.2 hit sforzando
+@2.6 SPRING at 0.7 bench
+@3.0 SPRING move 0.78 14 over 0.7
+@3.0 hit gliss_up 0.8
+@3.8 hit tremolo 1.0
+@4.0 OLD look left
+@4.4 SPRING move 0.3 floor over 0.6
+@4.9 OLD pose stop
+
+[card shout 1.4] STOP THAT | WATCH!
+
+[plan street 3.6]
+mood chase
+music Hurry 144
+cam track OLD
+@0.0 OLD at 0.2 face right
+@0.0 OLD run to 2.8 over 3.5
+@0.0 WATCH at 0.52 floor
+@0.0 WATCH roll to 3.1 over 3.5
+
+[plan shop 4.6]
+mood normal
+music Tenderly 72
+cam push 1.0 1.3 on MIA
+@0.0 OLD at 0.3 face right pose sad
+@0.0 MIA at 1.1 face left pose stand
+@0.0 WATCH at 0.74 floor
+@0.8 MIA pose bend over 0.7
+@1.6 WATCH held MIA
+@1.6 MIA pose stand over 0.7
+@2.4 MIA walk to 0.55 over 0.9
+@3.3 MIA pose give over 0.4
+@3.6 WATCH give OLD over 0.6
+
+[card tender 1.6] A small hand can mend a big heart.
+
+[plan shop 3.2]
+mood tender
+@0.0 OLD at 0.35 face right34 pose proud
+@0.0 MIA at 0.62 face camera pose stand
+@0.0 WATCH held MIA
+@0.0 iris to 0.18 on MIA over 0.01
+@1.0 MIA wink
+@1.0 hit grace
+@2.3 iris close on MIA over 0.7
+
+[end 3.0] The End

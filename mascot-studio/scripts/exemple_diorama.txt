@@ -1,0 +1,35 @@
+# title: The 500 dollar friend
+# style: diorama
+# voice: NARRATOR=andrew, SAM=brian, ALEX=aria
+
+[title Money breaks friendships]
+NARRATOR: Money does not break friendships. Silence about money does.
+
+[bank]
+NARRATOR: Last year, Sam took out a loan at the bank, for a friend.
+
+[cafe]
+SAM: I will lend you the money.
+ALEX: Thanks. I will pay you back next month.
+
+[office]
+NARRATOR: Next month came. Then the next. Nobody said a word.
+
+[rain]
+NARRATOR: Sam felt a small, cold weight every day.
+
+[vault $500]
+NARRATOR: Five hundred dollars. Small for a bank. Huge for a friendship.
+
+[home]
+SAM: I need to ask you about the money.
+ALEX: I was waiting for you to say it.
+
+[street]
+NARRATOR: One honest sentence fixed a year of silence.
+
+[shop]
+NARRATOR: My rule now: lend only what you can afford to lose.
+
+[end To be continued]
+NARRATOR: Next, the three questions to ask before lending a cent.

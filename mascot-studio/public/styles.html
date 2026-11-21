@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Styles</title>
+<link rel="stylesheet" href="/studio.css">
+<style>
+  .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .scard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .scard.star { border-color: var(--accent); }
+  .scard img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; display: block; }
+  .scard .in { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .scard .ttl { font-weight: 700; font-size: 15px; }
+  .scard .line { color: var(--mute); font-size: 12.5px; flex: 1; }
+  .scard .tag { margin-left: 0; }
+  .tag.img { background: #3a2a12; color: #ffb454; }
+  .tag.d3 { background: #1c2a4a; color: #8fb6ff; }
+  .ask { background: #0c0d1c; border: 1px solid var(--accent); border-radius: 8px; padding: 8px 10px; font: 12.5px/1.5 Consolas, monospace; user-select: all; }
+  #count { color: var(--mute); }
+  .chips { flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles" class="on">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+</header>
+<main class="wrap">
+  <section class="panel" id="intro">
+    <h2>Tous les styles <span id="count"></span></h2>
+    <p class="hint">Chaque carte est un style visuel. Trois cas : <span class="tag loc">dans le studio · 0 token</span> tu écris un script et ton PC fabrique la vidéo ; <span class="tag tok">à la demande · tokens Claude</span> Claude écrit le film sur mesure à partir de la fiche du style ; <span class="tag img">images à générer</span> il faut en plus un outil d'images.</p>
+    <div class="row"><input id="q" placeholder="Chercher : cartoon, history, map, manga…" style="flex:1;min-width:200px">
+      <select id="need"><option value="">Tout</option><option value="studio">Déjà dans le studio (0 token)</option><option value="code2d">Dessin 2D en code</option><option value="code3d">3D en code</option><option value="images">Demande des images générées</option></select></div>
+    <div class="chips row" id="cats"></div>
+  </section>
+  <div class="sgrid" id="grid"></div>
+  <p class="hint">Styles, fiches et images : Lemo-Opuscar par Lemomo (LemoLab), images sous licence CC BY 4.0. Copie locale dans le dossier <code>lemo-opuscar</code>. Les films que tu fais avec sont à toi, usage commercial compris.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CAT = { 'Cartoons': 'Cartoons', 'Edit & Documentary': 'Documentaire et montage', 'Painting & Illustration': 'Peinture et illustration', 'Traditional Crafts': 'Arts traditionnels', 'Print & Printmaking': 'Gravure et impression', 'Film & Tape': 'Cinéma et pellicule', 'Sketch & Board': 'Croquis et tableaux', 'Graphic & Type': 'Graphisme et typo', 'Line Diagrams': 'Schémas au trait', '3D & Miniature': '3D et miniatures', 'Data & Maps': 'Données et cartes', 'Screens & Interfaces': 'Écrans et interfaces', 'Instruments & Evidence': 'Instruments et enquêtes', 'Light & Lines': 'Lumière et lignes', 'Games': 'Jeux vidéo' };
+// ce que Youssef a demande en priorite : cartoon, documentaire, histoire, art, manga
+const STAR_CATS = ['Cartoons', 'Edit & Documentary', 'Painting & Illustration', 'Traditional Crafts', 'Print & Printmaking', 'Film & Tape'];
+const STAR_SLUGS = ['manga-panels', 'comic-history', 'cel-anime-80s', 'dark-documentary', 'silent-film', 'newsreel'];
+const ENGINE = { pixel: 'Jeu pixel', silent: 'Film muet', silent2: 'Film muet 2', story: 'Histoire illustrée', toon: 'Cartoon', board: 'Tableau blanc', stick: 'Stickman', motion: 'Motion design' };
+let ALL = [], cat = 'star', open = '';
+const isStar = (s) => STAR_CATS.includes(s.cat) || STAR_SLUGS.includes(s.slug);
+function draw() {
+  const q = $('q').value.trim().toLowerCase(), need = $('need').value;
+  const list = ALL.filter((s) => (cat === 'all' || (cat === 'star' ? isStar(s) : s.cat === cat))
+    && (!need || (need === 'studio' ? s.engine : s.need === need))
+    && (!q || [s.name, s.slug, s.cat, CAT[s.cat], s.line, ...(s.uses || [])].join(' ').toLowerCase().includes(q)));
+  $('count').textContent = `— ${list.length} affiché(s) sur ${ALL.length}`;
+  $('grid').innerHTML = list.map((s) => {
+    const ask = `Fais-moi une vidéo dans le style « ${s.slug} » du dossier lemo-opuscar, sur le sujet : `;
+    return `<div class="scard${isStar(s) ? ' star' : ''}" data-s="${s.slug}">
+      ${s.poster ? `<img loading="lazy" src="/styleposters/${s.slug}.jpg" alt="">` : ''}
+      <div class="in"><div class="ttl">${esc(s.name)}</div>
+        <div>${s.engine ? `<span class="tag loc">dans le studio · 0 token (${ENGINE[s.engine]})</span>` : '<span class="tag tok">à la demande · tokens Claude</span>'}
+          ${s.need === 'images' ? '<span class="tag img">images à générer</span>' : s.need === 'code3d' ? '<span class="tag d3">3D en code</span>' : ''}</div>
+        <div class="mute" style="font-size:12px">${esc(CAT[s.cat] || s.cat)}${s.uses?.length ? ' · ' + esc(s.uses.slice(0, 3).join(', ')) : ''}</div>
+        <div class="line">Exemple : « ${esc(s.film)} ». ${esc(s.line)}</div>
+        ${open === s.slug ? `<div class="hint" style="margin:0">Colle ceci dans Claude Code, puis ajoute ton sujet :</div><div class="ask">${esc(ask)}</div>` : ''}
+        <div class="row" style="margin-top:2px">${s.engine ? `<a href="/mascotte"><button class="main">Créer dans le studio</button></a>` : `<button data-a="ask">${open === s.slug ? 'Fermer' : 'Demander à Claude'}</button>`}
+          <a href="https://lemomo-ai.github.io/lemo-opuscar/" target="_blank" rel="noopener"><button>Film d'exemple (site)</button></a></div>
+      </div></div>`;
+  }).join('') || '<span class="hint">Aucun style ne correspond.</span>';
+}
+function drawCats() {
+  const n = (f) => ALL.filter(f).length;
+  const names = [...new Set(ALL.map((s) => s.cat))].sort((a, b) => (STAR_CATS.includes(b) - STAR_CATS.includes(a)) || (CAT[a] || a).localeCompare(CAT[b] || b));
+  $('cats').innerHTML = `<button data-c="star" class="${cat === 'star' ? 'on' : ''}">★ Tes priorités (${n(isStar)})</button><button data-c="all" class="${cat === 'all' ? 'on' : ''}">Tous (${ALL.length})</button>`
+    + names.map((c) => `<button data-c="${esc(c)}" class="${cat === c ? 'on' : ''}">${esc(CAT[c] || c)} (${n((s) => s.cat === c)})</button>`).join('');
+}
+$('cats').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; drawCats(); draw(); };
+$('q').oninput = draw; $('need').onchange = draw;
+$('grid').onclick = (e) => { const b = e.target.closest('button[data-a="ask"]'); if (!b) return; const s = b.closest('.scard').dataset.s; open = open === s ? '' : s; draw(); };
+fetch('/styles.json').then((r) => r.json()).then((j) => { ALL = j; drawCats(); draw(); });
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

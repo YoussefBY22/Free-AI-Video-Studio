@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Chaînes</title>
+<link rel="stylesheet" href="/studio.css">
+<style>
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 800px) { .totals { grid-template-columns: 1fr 1fr; } }
+  .big { background: #12142a; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .big b { display: block; font-size: 24px; line-height: 1.2; }
+  .big span { font-size: 12px; color: var(--mute); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .acc h2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .plat { font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 20px; background: #262a4c; text-transform: uppercase; letter-spacing: .03em; }
+  .plat.youtube { background: #4a1a1a; color: #ff9a9a; } .plat.tiktok { background: #123a3a; color: #7ff3e8; } .plat.instagram { background: #3d1d44; color: #f2a6ff; } .plat.facebook { background: #1b2c55; color: #9bb9ff; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+  .nums div { background: #0c0d1c; border-radius: 8px; padding: 6px 9px; }
+  .nums b { display: block; font-size: 17px; } .nums span { font-size: 11px; color: var(--mute); }
+  .bar { margin: 8px 0; }
+  .bar .l { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; gap: 8px; }
+  .bar .t { height: 10px; background: #0c0d1c; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+  .bar .t i { display: block; height: 100%; background: var(--accent); }
+  .bar.full .t i { background: var(--ok); }
+  .bar .s { font-size: 11px; color: var(--mute); margin-top: 2px; }
+  .count { font-size: 12px; color: var(--accent); font-weight: 700; }
+  svg.spark { width: 100%; height: 56px; display: block; background: #0c0d1c; border-radius: 8px; }
+  details summary { cursor: pointer; color: var(--mute); font-size: 13px; margin-top: 8px; }
+  table.v { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 6px; }
+  table.v th, table.v td { text-align: left; border-top: 1px solid var(--line); padding: 4px 6px; }
+  table.v td.n, table.v th.n { text-align: right; white-space: nowrap; }
+  table.v td.ti { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .man { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+  .man input { width: 100%; padding: 5px 7px; }
+  .tips { margin: 0; padding-left: 18px; } .tips li { margin: 3px 0; }
+  .err { color: var(--err); }
+  .brief { font-size: 14px; line-height: 1.55; }
+  #form { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; }
+  @media (max-width: 1000px) { #form { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines" class="on">Chaînes</a><a href="/publier">Publier</a></nav>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="filters">
+      <label class="mini">Catégorie <select id="fCat"></select></label>
+      <label class="mini">Plateforme <select id="fPlat"></select></label>
+      <span class="grow"></span>
+      <span id="jobInfo" class="hint" style="margin:0"></span>
+      <button id="btnRefresh" class="main">Actualiser</button>
+      <button id="btnAdd">+ Ajouter un compte</button>
+      <span class="tag loc">sur ton PC · 0 token</span>
+    </div>
+    <p class="hint">Les chiffres viennent des pages publiques (yt-dlp), un compte à la fois, et sont relevés une fois par jour tant que le serveur tourne. Si un réseau demande une connexion, saisis les chiffres à la main dans la carte du compte.</p>
+  </section>
+
+  <section class="totals" id="totals"></section>
+
+  <section class="panel two">
+    <div>
+      <h2>Point du jour</h2>
+      <p class="brief" id="brief">…</p>
+      <div class="row">
+        <button id="btnPlay" class="main">▶ Écouter le point du jour</button>
+        <label class="mini">Langue <select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label>
+        <span id="playMsg" class="hint" style="margin:0"></span>
+      </div>
+      <audio id="audio" hidden></audio>
+    </div>
+    <div>
+      <h2>Conseils</h2>
+      <ul class="tips" id="tips"></ul>
+    </div>
+  </section>
+
+  <section class="panel" id="formBox" hidden>
+    <h2 id="formTitle">Ajouter un compte</h2>
+    <div id="form">
+      <label>Nom <input id="fName" placeholder="Ma chaîne"></label>
+      <label>Plateforme <select id="fpl"></select></label>
+      <label>Adresse publique <input id="fUrl" placeholder="https://www.youtube.com/@nom"></label>
+      <label>Catégorie <input id="fCateg" placeholder="Psychologie de l'argent" list="cats"></label>
+      <label>Date de création <input id="fDate" type="date"></label>
+    </div>
+    <datalist id="cats"></datalist>
+    <div class="row"><button id="btnSave" class="main">Enregistrer</button><button id="btnCancel">Annuler</button><span id="formMsg" class="hint" style="margin:0"></span></div>
+  </section>
+
+  <div class="grid" id="cards"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PN = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
+const fmt = (n) => (n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' k' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + ' k' : String(n));
+const full = (n) => (n == null ? '—' : n.toLocaleString('fr-FR'));
+const dfr = (d) => (d ? d.split('-').reverse().join('/') : '—');
+let S = null, editing = null, pendingDelete = null, openDetails = new Set();
+
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j;
+}
+const get = async (u) => { const r = await fetch(u); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j; };
+
+function bar(label, val, max, sub) {
+  const pct = val == null ? 0 : Math.min(100, val / max * 100);
+  return `<div class="bar ${pct >= 100 ? 'full' : ''}"><div class="l"><span>${label}</span><span>${val == null ? '—' : full(val)} / ${full(max)} (${pct < 1 && pct > 0 ? '<1' : Math.floor(pct)} %)</span></div><div class="t"><i style="width:${pct}%"></i></div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+}
+function spark(series) {
+  if (series.length < 2) return '<p class="hint" style="margin:6px 0">Courbe dès le deuxième relevé (un par jour).</p>';
+  const W = 400, H = 56, xs = series.map((s) => new Date(s[0]).getTime()), ys = series.map((s) => s[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pts = series.map((s, i) => `${(6 + (xs[i] - x0) / (x1 - x0 || 1) * (W - 12)).toFixed(1)},${(H - 6 - (s[1] - y0) / (y1 - y0 || 1) * (H - 12)).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ffd83d" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="hint" style="margin:2px 0;display:flex;justify-content:space-between"><span>${dfr(series[0][0])} · ${fmt(ys[0])}</span><span>${dfr(series[series.length - 1][0])} · ${fmt(ys[ys.length - 1])}</span></div>`;
+}
+function countdown() {
+  const d = Math.ceil((new Date('2027-02-01T00:00:00') - new Date()) / 864e5);
+  return d > 0 ? `${d} jours avant le 1er février 2027` : 'Le 1er février 2027 est passé';
+}
+function monet(c) {
+  const m = c.m, t = S.thresholds[c.platform];
+  if (!t) return '';
+  let h = '';
+  if (c.platform === 'youtube') {
+    h += bar('Abonnés', m.subs, t.subs);
+    h += bar(`Vues Shorts, ${t.viewsDays} derniers jours`, m.viewsPeriod, t.views, `après le 1er février 2027 pour les nouvelles chaînes : ${full(t.viewsNew)} <span class="count">· ${countdown()}</span>`);
+    h += bar('Heures de visionnage (saisie à la main)', c.manual?.hours ?? null, t.hours, 'non visibles publiquement');
+  } else if (c.platform === 'tiktok') {
+    h += bar('Abonnés', m.subs, t.subs);
+    h += bar(`Vues, ${t.viewsDays} derniers jours`, m.viewsPeriod, t.views);
+  }
+  return h;
+}
+function card(c) {
+  const m = c.m, mm = c.manual || {};
+  const st = c.status;
+  const stat = st ? (st.ok ? `<span class="mute">relevé ${dfr(st.at.slice(0, 10))} · ${esc(st.msg)}</span>` : `<span class="err">Relevé impossible : ${esc(st.msg)} — saisis les chiffres à la main.</span>`) : '<span class="mute">pas encore relevé</span>';
+  const rows = m.videos.map((v) => `<tr><td class="ti" title="${esc(v.title)}">${esc(v.title)}</td><td>${dfr(v.date)}</td><td class="n">${full(v.views)}</td><td class="n">${full(v.likes)}</td></tr>`).join('');
+  return `<div class="panel acc" data-id="${c.id}">
+    <h2>${esc(c.name)} <span class="plat ${c.platform}">${PN[c.platform]}</span>${c.category ? `<span class="tag" style="background:#262a4c;color:var(--mute)">${esc(c.category)}</span>` : ''}<span class="grow"></span>
+      <button data-a="edit">Modifier</button><button data-a="del" class="danger">${pendingDelete === c.id ? 'Confirmer ?' : 'Retirer'}</button></h2>
+    <div class="hint" style="margin:0">${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--mute)">${esc(c.url)}</a>` : 'Pas d\'adresse'} · créé le ${dfr(c.created)} · ${stat}</div>
+    <div class="nums"><div><b>${fmt(m.subs)}</b><span>abonnés</span></div><div><b>${fmt(m.views)}</b><span>vues totales</span></div><div><b>${fmt(m.v7)}</b><span>vues 7 derniers jours</span></div><div><b>${fmt(m.likes)}</b><span>j'aime</span></div></div>
+    ${m.best ? `<div class="hint" style="margin:0 0 4px">Meilleure vidéo : « ${esc(m.best.title.slice(0, 60))} » · ${full(m.best.views)} vues</div>` : ''}
+    ${spark(m.series)}
+    ${monet(c)}
+    <details data-d="${c.id}" ${openDetails.has(c.id) ? 'open' : ''}><summary>Vidéos (${m.count})</summary>${m.count ? `<table class="v"><tr><th>Titre</th><th>Date</th><th class="n">Vues</th><th class="n">J'aime</th></tr>${rows}</table>` : '<p class="hint">Aucune vidéo relevée.</p>'}</details>
+    <details data-d="m${c.id}" ${openDetails.has('m' + c.id) ? 'open' : ''}><summary>Saisir les chiffres à la main</summary>
+      <div class="man">${[['subs', 'Abonnés', mm.subs], ['views', 'Vues totales', mm.views], ['likes', "J'aime", mm.likes], ['vper', `Vues ${(S.thresholds[c.platform]?.viewsDays) || 30} j`, mm.vper], ['hours', 'Heures vues', mm.hours]].map(([k, l, v]) => `<label>${l}<input data-k="${k}" type="number" min="0" value="${v ?? ''}"></label>`).join('')}</div>
+      <div class="row"><button data-a="manual">Enregistrer</button><button data-a="one">Actualiser ce compte</button><span class="hint manMsg" style="margin:0"></span></div>
+    </details>
+  </div>`;
+}
+function render() {
+  const cat = $('fCat').value, plat = $('fPlat').value;
+  const list = S.channels.filter((c) => (!cat || c.category === cat) && (!plat || c.platform === plat));
+  const sum = (k) => list.reduce((s, c) => s + (c.m[k] || 0), 0);
+  $('totals').innerHTML = [['Abonnés', sum('subs')], ['Vues totales', sum('views')], ['Vues 7 derniers jours', sum('v7')], ["J'aime", sum('likes')]].map(([l, v]) => `<div class="big"><b>${full(v)}</b><span>${l}</span></div>`).join('');
+  $('cards').innerHTML = list.length ? list.map(card).join('') : '<div class="panel"><p class="hint">Aucun compte ici. Clique sur « + Ajouter un compte ».</p></div>';
+  $('tips').innerHTML = S.advice.length ? S.advice.map((t) => `<li>${esc(t)}</li>`).join('') : '<li class="mute">Rien à signaler (ou pas encore de chiffres).</li>';
+  $('jobInfo').textContent = S.job.running ? `Relevé en cours : ${S.job.current || ''}${S.job.waiting ? ` (+${S.job.waiting} en attente)` : ''}` : '';
+}
+function fillFilters() {
+  const cats = [...new Set(S.channels.map((c) => c.category).filter(Boolean))].sort();
+  const keepC = $('fCat').value, keepP = $('fPlat').value;
+  $('fCat').innerHTML = '<option value="">Toutes</option>' + cats.map((c) => `<option>${esc(c)}</option>`).join('');
+  $('fPlat').innerHTML = '<option value="">Toutes</option>' + S.platforms.map((p) => `<option value="${p}">${PN[p]}</option>`).join('');
+  $('fCat').value = cats.includes(keepC) ? keepC : ''; $('fPlat').value = keepP;
+  $('cats').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
+  $('fpl').innerHTML = S.platforms.map((p) => `<option value="${p}">${PN[p]}</option>`).join('');
+}
+async function refresh(keepForm) {
+  S = await get('/api/chan/state');
+  fillFilters(); render();
+  try { $('brief').textContent = (await get('/api/chan/briefing?lang=' + $('lang').value + (filterOnly() ? '&only=' + encodeURIComponent(filterOnly()) : ''))).text; } catch {}
+}
+const filterOnly = () => $('fCat').value || $('fPlat').value || '';
+
+function showForm(c) {
+  editing = c ? c.id : null;
+  $('formBox').hidden = false; $('formTitle').textContent = c ? 'Modifier le compte' : 'Ajouter un compte';
+  $('fName').value = c?.name || ''; $('fpl').value = c?.platform || 'youtube'; $('fUrl').value = c?.url || '';
+  $('fCateg').value = c?.category || ''; $('fDate').value = c?.created || S.today; $('formMsg').textContent = '';
+  $('formBox').scrollIntoView({ behavior: 'smooth' }); $('fName').focus();
+}
+$('btnAdd').onclick = () => showForm(null);
+$('btnCancel').onclick = () => { $('formBox').hidden = true; };
+$('btnSave').onclick = async () => {
+  try {
+    await api('/api/chan/save', { id: editing, name: $('fName').value, platform: $('fpl').value, url: $('fUrl').value, category: $('fCateg').value, created: $('fDate').value });
+    $('formBox').hidden = true; await refresh();
+  } catch (e) { $('formMsg').textContent = e.message; $('formMsg').className = 'hint err'; }
+};
+$('btnRefresh').onclick = async () => { await api('/api/chan/refresh'); poll(); };
+$('fCat').onchange = $('fPlat').onchange = () => { render(); refresh(); };
+$('lang').onchange = () => refresh();
+$('btnPlay').onclick = async () => {
+  const b = $('btnPlay'); b.disabled = true; $('playMsg').textContent = 'La voix se prépare…'; $('playMsg').className = 'hint';
+  try {
+    const r = await api('/api/chan/speak', { lang: $('lang').value, only: filterOnly() || undefined });
+    $('brief').textContent = r.text; const a = $('audio'); a.src = r.url; await a.play(); $('playMsg').textContent = 'Lecture en cours.';
+  } catch (e) { $('playMsg').textContent = e.message; $('playMsg').className = 'hint err'; }
+  b.disabled = false;
+};
+$('audio').onended = () => { $('playMsg').textContent = ''; };
+
+$('cards').addEventListener('toggle', (e) => { const d = e.target.dataset?.d; if (d) e.target.open ? openDetails.add(d) : openDetails.delete(d); }, true);
+$('cards').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]'); if (!btn) return;
+  const id = btn.closest('.acc').dataset.id, c = S.channels.find((x) => x.id === id), a = btn.dataset.a;
+  try {
+    if (a === 'edit') showForm(c);
+    else if (a === 'del') { if (pendingDelete === id) { pendingDelete = null; await api('/api/chan/delete', { id }); await refresh(); } else { pendingDelete = id; render(); setTimeout(() => { if (pendingDelete === id) { pendingDelete = null; render(); } }, 4000); } }
+    else if (a === 'one') { await api('/api/chan/refresh', { id }); poll(); }
+    else if (a === 'manual') {
+      const o = { id }; btn.closest('details').querySelectorAll('input[data-k]').forEach((i) => { o[i.dataset.k] = i.value; });
+      await api('/api/chan/manual', o); await refresh();
+    }
+  } catch (err) { const m = btn.closest('.acc').querySelector('.manMsg'); if (m) { m.textContent = err.message; m.className = 'hint err manMsg'; } }
+});
+let timer = null;
+function poll() {
+  clearTimeout(timer);
+  const tick = async () => { await refresh(); if (S.job.running || S.job.waiting) timer = setTimeout(tick, 4000); };
+  timer = setTimeout(tick, 800);
+}
+refresh().then(() => { if (S.job.running) poll(); }).catch((e) => { $('brief').textContent = e.message; });
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

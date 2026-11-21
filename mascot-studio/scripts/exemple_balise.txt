@@ -1,0 +1,21 @@
+# title: Build me a million dollar app
+# voice: MAX=andrew BOT=ana
+# look: MAX glasses=1 beard=1
+
+[office-night | close | badge 3:12 AM]
+MAX (tired): Ugh. Another night, and still zero sales.
+
+[medium]
+MAX (thinking, typing): Claude, build me an app that makes a million dollars a month.
+
+[buddy | sfx pop]
+BOT (happy, wave): Sure! But first, who is it for?
+
+[close]
+MAX (surprised): Wait... I actually need customers?
+
+[wide | checklist Find a problem; Build the fix; Ask for money]
+BOT (happy): Three steps. That is the whole secret.
+
+[medium | counter $0 -> $1,000]
+MAX (happy, cheer): My first thousand dollars!

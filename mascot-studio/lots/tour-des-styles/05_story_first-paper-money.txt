@@ -1,0 +1,21 @@
+# title: The first paper money
+# style: story
+# voice: NARRATOR=brian
+
+[title The first paper money; Why a slip of paper was worth something]
+NARRATOR: A thousand years ago, a piece of paper became money. Here is how.
+
+[scene village; Heavy iron coins]
+NARRATOR: In Sichuan, in China, trade ran on heavy iron coins. Merchants could barely carry them.
+
+[scene city; Deposit receipts]
+NARRATOR: So they left the coins with deposit shops, and carried receipts instead.
+
+[date 1023; The state takes over]
+NARRATOR: Around the year ten twenty three, the Song government began printing these notes itself.
+
+[scene crown; A promise backed by the state]
+NARRATOR: The paper had no value. The promise behind it did. When people trusted it, it worked.
+
+[quote Money is a shared promise.; The lesson]
+NARRATOR: Money is a shared promise. Why do you trust the money in your pocket? Tell me in the comments.

@@ -1,0 +1,9 @@
+LOT 2026-11-15-2
+3 reussie(s), 0 a verifier, 0 en echec, sur 3 script(s).
+
+OK         01_the-latte-is-not-the-problem.txt
+           output\the-latte-is-not-the-problem-261115214230\the-latte-is-not-the-problem-261115214230_final.mp4  (29.5 s, rendu en 45 s)
+OK         02_why-a-raise-never-feels-like-enough.txt
+           output\why-a-raise-never-feels-like-enough-261115214337\why-a-raise-never-feels-like-enough-261115214337_final.mp4  (30.5 s, rendu en 46 s)
+OK         03_the-trap-of-looking-rich.txt
+           output\the-trap-of-looking-rich-261115215918\the-trap-of-looking-rich-261115215918_final.mp4  (26.1 s, rendu en 41 s)

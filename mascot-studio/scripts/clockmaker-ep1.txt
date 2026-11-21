@@ -1,0 +1,139 @@
+# title: The Clockmaker's Apprentice - Episode 1
+# style: silent2
+# format: tall
+# cover: The Spring That Wouldn't Wait
+// Serie « The Clockmaker's Apprentice », episode 1 : la patience. Couleur unique : le ressort en laiton dore. Bible : series/the-clockmakers-apprentice.md
+// Musique : le theme de Nell (Andante) au debut ; la suite en Tenderly ; coups de piano sur chaque gag.
+
+cast TOBIAS: old, cap .25, vest .2, apron .38, shirt .9, beard .85, glasses, trousers .25
+cast NELL: child, dress .8, apron .97, hair .18, cap .55
+cast GRAVES: adult, tophat .1, coat .15, shirt .92, mustache .8, trousers .2
+prop CLK: clock, size 1.0
+prop SPR: spring, color #d4a017, size 1.35
+prop GEA: gear, size 1.15
+prop GEB: gear, size 0.9
+prop LENS: tool, size 1.0
+
+[curtain 1.5]
+music silence
+
+[title 2.6] The Clockmaker's Apprentice | Episode 1 - The Spring That Wouldn't Wait
+
+[plan shop 5.4]
+music Andante 84
+cam push 1.0 1.25 on NELL
+@0.0 TOBIAS at 0.2 face right pose work
+@0.0 NELL at 0.62 face left34 pose lift
+@0.0 CLK held NELL
+@0.2 iris open on NELL over 1.3
+@2.2 NELL pose proud over 0.5
+@3.3 NELL look audience
+@3.8 NELL wink
+@3.8 hit grace
+
+[card narration 1.7] Nell wanted it done by noon.
+
+[plan shop 5.2]
+mood normal
+music Andante 84
+@0.0 TOBIAS at 0.3 face right pose stand
+@0.0 NELL at 0.7 face left pose stand
+@0.0 CLK at 0.58 bench
+@0.5 TOBIAS pose bend over 0.9
+@1.7 hit tick 0.2
+@2.0 hit tick 0.2
+@2.4 TOBIAS pose bend
+@2.6 NELL doubletake
+@3.2 NELL pose work over 0.4
+@3.6 NELL look audience
+@4.2 hit stab 0.5
+
+[plan shop 11.8]
+mood trouble
+music Misterioso 80
+@0.0 TOBIAS at 0.26 face right pose stand
+@0.0 NELL at 0.62 face left pose work
+@0.0 SPR held NELL
+@0.0 GEA at 0.72 bench
+@0.0 GEB at 0.82 bench
+@1.2 NELL pose work
+@1.6 hit tremolo 0.9
+@2.0 SPR move 0.8 8 over 0.55 arc 2
+@2.0 hit boing 0.8
+@2.5 GEA wobble 0.8
+@2.5 hit trill 0.8
+@3.2 GEA roll to 1.4 over 1.0
+@3.4 GEB roll to 1.4 over 1.0
+@3.2 hit gliss_down 1.1
+@3.9 NELL look right
+@4.4 TOBIAS look right
+@4.6 music silence
+@7.0 GEA at 1.35 floor
+@7.0 GEB at 1.45 floor
+@7.1 GEA roll to 0.37 over 1.5
+@7.5 GEB roll to 0.42 over 1.3
+@7.1 hit run_up 1.2
+@8.6 hit plink_plonk 0.8
+@8.7 NELL pose alarm over 0.2
+@9.0 TOBIAS expr deadpan
+@9.6 NELL look audience
+@10.3 hit sforzando
+
+[plan shop 5.4]
+mood normal
+music silence
+cam push 1.0 1.15 on NELL
+@0.0 TOBIAS at 0.3 face right pose stand
+@0.0 NELL at 0.62 face left pose sad
+@0.0 LENS held TOBIAS
+@1.6 TOBIAS walk to 0.5 over 1.6
+@3.4 LENS give NELL over 0.8
+@3.4 TOBIAS pose give over 0.5
+@4.4 NELL pose stand over 0.5
+@4.4 NELL expr hope
+
+[card narration 1.5] He did not scold.
+
+[plan shop 7.0]
+mood tender
+music Tenderly 72
+cam push 1.0 1.6 on NELL
+@0.0 TOBIAS at 0.38 face right34 pose bend
+@0.0 NELL at 0.62 face left34 pose work
+@0.0 SPR at 0.62 bench
+@0.0 LENS held NELL R
+@0.4 NELL expr tender
+@3.5 TOBIAS expr tender
+@4.8 SPR at 0.6 bench
+
+[plan shop 5.6]
+mood normal
+music Andante 84
+@0.0 TOBIAS at 0.28 face right pose proud
+@0.0 NELL at 0.62 face left pose bend
+@0.0 CLK at 0.62 bench
+@1.0 hit tick 0.2
+@1.4 hit tick 0.2
+@2.2 hit grace 0.8
+@3.0 NELL pose stand over 0.6
+@3.3 NELL look audience
+@3.4 NELL wink
+@4.6 TOBIAS expr tender
+
+[card tender 2.4] Slow hands. | Fast clocks.
+
+[plan shop 5.0]
+mood night
+music Misterioso 70
+@0.0 TOBIAS at 0.3 face right pose stand
+@0.0 NELL at 0.62 face left pose stand
+@0.6 hit thump 0.3
+@1.2 hit thump 0.3
+@1.6 TOBIAS look right
+@1.8 NELL look right
+@2.2 GRAVES at 1.2 face left
+@2.3 GRAVES walk to 0.86 over 1.5
+@2.4 hit stab 0.8
+@3.0 iris close on GRAVES over 1.7
+
+[end 3.4] To be continued | Episode 2 - The Golden Watch

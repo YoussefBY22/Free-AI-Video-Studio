@@ -1,0 +1,21 @@
+# title: When does your money double
+# style: board
+# voice: NARRATOR=andrew
+
+[write Rule of 72; When does money double?]
+NARRATOR: One small number tells you when your money doubles.
+
+[formula 72 ÷ rate = years; Years to double]
+NARRATOR: Divide seventy two by the yearly return. The answer is the years it takes to double.
+
+[chart At 6%=12; At 8%=9; At 12%=6]
+NARRATOR: At six percent, twelve years. At eight, nine. At twelve, only six.
+
+[draw coin; Say you invest 1,000]
+NARRATOR: Say a thousand dollars grows eight percent a year. It becomes two thousand in nine years, and four thousand in eighteen.
+
+[steps Pick a rate; Divide 72 by it; Read the years]
+NARRATOR: Pick a rate, divide, read the answer. Returns are never guaranteed, but the math is a great guide.
+
+[draw clock; Start early]
+NARRATOR: Part three: why starting at twenty five beats starting at thirty five. Follow to see the numbers.

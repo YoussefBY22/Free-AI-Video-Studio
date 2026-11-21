@@ -1,0 +1,21 @@
+# title: Why a raise never feels like enough
+# style: board
+# voice: NARRATOR=brian
+
+[write Lifestyle creep; The quiet money trap]
+NARRATOR: You got a raise. Six months later, you feel just as broke. Here is why.
+
+[draw arrow; Income goes up]
+NARRATOR: Your income goes up. That part is real.
+
+[draw house; Spending follows]
+NARRATOR: Then a nicer flat, a newer phone, better restaurants. Spending follows, quietly.
+
+[formula Income - Spending = 0; Same gap as before]
+NARRATOR: Income minus spending is still zero. The gap never moved.
+
+[steps Get the raise; Save half first; Enjoy the rest]
+NARRATOR: Next raise, do this. Save half of it first. Then enjoy the rest with no guilt.
+
+[draw check; The gap finally grows]
+NARRATOR: That is how the gap finally grows.

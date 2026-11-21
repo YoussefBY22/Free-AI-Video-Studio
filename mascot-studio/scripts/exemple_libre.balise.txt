@@ -1,0 +1,25 @@
+# title: It is 3:12 AM and I am still awake
+
+[office-night | close | badge 3:12 AM]
+MAX: It is 3:12 AM and I am still awake.
+
+[close]
+MAX (tired): Ugh, I am so tired of being broke.
+
+[wide]
+MAX: Everyone says you need a great idea to make money.
+
+[side]
+MAX: That is not true.
+
+[medium]
+MAX (surprised): What if you just solved one boring problem for one person?
+
+[close]
+MAX (typing): I started typing my first offer that night.
+
+[wide | counter $0 -> $1,000]
+MAX (surprised): Wait, someone actually replied! Two weeks later I made $1,000 from a single client.
+
+[side]
+MAX (thinking, lean): The secret is simple: sell first, then build.

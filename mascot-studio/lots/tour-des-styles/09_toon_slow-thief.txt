@@ -1,0 +1,21 @@
+# title: The slow thief
+# style: toon
+# voice: NARRATOR=brian
+
+[card The slow thief]
+NARRATOR: There is a thief who never breaks in. He just waits.
+
+[walk | street]
+BEAR (happy): A loaf of bread costs me one dollar today.
+
+[think | room]
+BEAR (thinking): With three percent inflation, prices double in about twenty four years.
+
+[shock | street]
+BEAR (surprised): So my savings must grow faster than that, or I get poorer.
+
+[talk | office]
+BEAR (happy): Cash in a drawer loses power. Money that earns something fights back.
+
+[card Part two: where to keep your emergency fund]
+NARRATOR: Part two: where to keep your emergency fund. Follow so you do not miss it.

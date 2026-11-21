@@ -1,0 +1,27 @@
+# title: Who gets paid for your work
+# style: stick
+# voice: NARRATOR=brian
+
+[grind | close]
+NARRATOR: You work your whole life. One coin at a time.
+
+[boss]
+NARRATOR: Meanwhile, someone else never lifts a finger.
+
+[gap | wide]
+NARRATOR: Every coin you earn puts a hundred in his pocket.
+
+[clock]
+NARRATOR: And the one thing you never get back is your time.
+
+[chains RENT]
+NARRATOR: Rent, bills, debt. You are not lazy. You are stuck.
+
+[idea]
+NARRATOR: So what if you stopped selling hours, and started building something you own?
+
+[ladder | counter $0 -> $1,000]
+NARRATOR: One skill. One client. One step at a time.
+
+[cheer]
+NARRATOR: That is how you get out.

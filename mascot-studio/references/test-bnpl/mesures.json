@@ -1,0 +1,55 @@
+{
+ "source": "references\\test-bnpl\\source.mp4",
+ "resolution": "1080,1920,",
+ "duree_s": 25.1,
+ "nb_plans": 6,
+ "seuil_scene": 0.12,
+ "duree_moyenne_plan_s": 4.18,
+ "plans_par_seconde": 0.24,
+ "son": {
+  "niveau_moyen_dB": -18.7,
+  "pic_dB": -1.5,
+  "silence_pct": 31
+ },
+ "texte_a_l_ecran": null,
+ "transcription": "76 mots, 6 phrases, langue en",
+ "plans": [
+  {
+   "n": 1,
+   "debut": 0,
+   "fin": 4.73,
+   "duree": 4.73
+  },
+  {
+   "n": 2,
+   "debut": 4.73,
+   "fin": 9.03,
+   "duree": 4.3
+  },
+  {
+   "n": 3,
+   "debut": 9.03,
+   "fin": 13.13,
+   "duree": 4.1
+  },
+  {
+   "n": 4,
+   "debut": 13.13,
+   "fin": 16.57,
+   "duree": 3.43
+  },
+  {
+   "n": 5,
+   "debut": 16.57,
+   "fin": 21.2,
+   "duree": 4.63
+  },
+  {
+   "n": 6,
+   "debut": 21.2,
+   "fin": 25.1,
+   "duree": 3.9
+  }
+ ],
+ "duree_outil_s": 18
+}

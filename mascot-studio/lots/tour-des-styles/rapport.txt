@@ -1,0 +1,21 @@
+LOT tour-des-styles
+9 reussie(s), 0 a verifier, 0 en echec, sur 9 script(s).
+
+OK         01_3d_latte-myth.txt
+           output\the-latte-myth-261116161815\the-latte-myth-261116161815_final.mp4  (41 s, rendu en 53 s)
+OK         02_stick_pay-yourself-first.txt
+           output\who-gets-paid-first-261116161937\who-gets-paid-first-261116161937_final.mp4  (30.1 s, rendu en 30 s)
+OK         03_motion_paycheck-plan.txt
+           output\your-paycheck-has-no-plan-261116162035\your-paycheck-has-no-plan-261116162035_final.mp4  (28 s, rendu en 26 s)
+OK         04_board_rule-of-72.txt
+           output\when-does-your-money-double-261116162429\when-does-your-money-double-261116162429_final.mp4  (35.4 s, rendu en 34 s)
+OK         05_story_first-paper-money.txt
+           output\the-first-paper-money-261116162515\the-first-paper-money-261116162515_final.mp4  (36.6 s, rendu en 37 s)
+OK         06_silent_the-jar.txt
+           output\the-clerk-and-the-jar-261116162622\the-clerk-and-the-jar-261116162622_final.mp4  (31.1 s, rendu en 31 s)
+OK         08_toon-color_subscriptions.txt
+           output\five-little-leaks-261116162930\five-little-leaks-261116162930_final.mp4  (27.9 s, rendu en 26 s)
+OK         09_toon_slow-thief.txt
+           output\the-slow-thief-261116163143\the-slow-thief-261116163143_final.mp4  (26.3 s, rendu en 25 s)
+OK         07_pixel_debt-dragon.txt
+           output\the-debt-dragon-261116163404\the-debt-dragon-261116163404_final.mp4  (28.5 s, rendu en 15 s)

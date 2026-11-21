@@ -1,0 +1,41 @@
+# title: Where your money leaks
+# music: morning 12
+# cover: Where your money leaks
+# voice: MAX=andrew
+# look: MAX glasses=1 beard=1
+
+[office-night | close | screen stat $4,000; lost every year]
+MAX (surprised): You lose four thousand dollars a year, and you never see it leave.
+
+[medium | monitor ring 78%; live paycheck to paycheck | zoom]
+MAX (thinking): Nearly four in five workers live paycheck to paycheck. Look at this.
+
+[close | screen bars Coffee=60; Apps=95; Impulse=180]
+MAX (happy): Coffee, sixty. Apps, ninety five. Impulse buys, one eighty. Every month.
+
+[close | monitor stick grind]
+MAX (tired): Each small buy feels like nothing, so your brain never fights back.
+
+[medium | monitor stick fight | jumpout | crack | pixelate]
+MAX (thinking): Your future self is fighting your spending self. And spending is winning.
+MAX (surprised, fall, loud): Ouuuch!
+MAX (sad, fall): My face. My beautiful face.
+MAX (surprised, shrug): What the hell was even that?!
+
+[close | screen big Three fixes]
+MAX (happy): Okay. Deep breath. Your three biggest leaks have three fixes, and each takes five minutes.
+
+[close | screen stat 10%; the day you get paid]
+MAX (happy): One. Pay yourself first. Set an automatic transfer of ten percent, the day your salary lands. You can't spend what you never see.
+
+[close | screen flow See it; Wait 24h; Decide]
+MAX (thinking): Two. Wait twenty four hours before any buy over thirty dollars. Most urges die overnight.
+
+[close | screen stat $95; back every month]
+MAX (happy): Three. Open your bank app tonight and cancel every app you did not use this month. That alone gives back ninety five dollars.
+
+[close | screen list Automate it; Delay it; Cancel it]
+MAX (happy): Automate it, delay it, cancel it. Do all three this week, and you keep most of that four thousand.
+
+[close | screen big Part two]
+MAX (happy): Subscribe, because part two is the one bill you can cut tonight, plus the exact sentence to say on the phone.

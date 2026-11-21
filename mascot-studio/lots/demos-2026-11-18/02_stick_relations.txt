@@ -1,0 +1,26 @@
+# title: Love bombing red flag
+# style: stick dark
+# voice: NARRATOR=brian SAM=andrew ALEX=aria
+
+[headline Love bombing; The red flag that feels like love]
+NARRATOR (scared): It feels like the best start of your life. Sometimes that is the warning.
+
+[talk SAM; ALEX | medium]
+SAM (happy): You are the one. I have never felt this way.
+ALEX (surprised): We met nine days ago.
+
+[phone ALEX; 40 messages today; Why did you not reply? | wide]
+NARRATOR: Gifts, constant texts, huge promises. It all arrives faster than trust can grow.
+
+[argue SAM; ALEX | medium]
+NARRATOR (scared): Now watch what happens when you ask for space.
+SAM (angry): After everything I did for you?
+
+[puppet ALEX | wide]
+NARRATOR (sad): Warmth turns cold. Love becomes something you have to earn.
+
+[redflag SAM; Speed and pressure | medium]
+NARRATOR: One fast romance proves nothing. A pattern of speed, pressure and guilt is a red flag.
+
+[stand | close]
+NARRATOR (thinking): Part two: what to say when someone love bombs you. Follow so you do not miss it.

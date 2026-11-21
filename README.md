@@ -110,4 +110,4 @@ Les vidéos produites, les caches, les voix et images personnelles, l'environnem
 
 ## Licence
 
-Code sous licence MIT (voir [LICENSE](LICENSE)). Les éléments listés dans les crédits gardent leur licence d'origine.
+© 2026 Youssef Ben Youssef. Tous droits réservés (voir [LICENSE](LICENSE)). Code publié pour consultation et évaluation. Les éléments listés dans les crédits gardent leur licence d'origine.

@@ -2,7 +2,7 @@
 // Tout est une fonction pure de (t, state) : aucun Math.random, aucune horloge.
 // ATTENTION camera : prevoir camera.far >= 500 (le ciel et la ville lointaine s'y adaptent ; le ciel force far a 700 s'il est plus petit).
 import { THREE, Merger, stdMat, signTexture, clamp, lerp, sstep, V, ev } from './world_util.js';
-import { buildApartment, FLOOR, bang } from './world_apt.js';
+import { buildApartment, FLOOR, bang, bangLevel } from './world_apt.js';
 import { buildCity, ST, windowGrid } from './world_city.js';
 import { buildFx, impactTime, BANK_HIT } from './world_fx.js';
 
@@ -63,10 +63,13 @@ export function buildWorld(scene, opts = {}) {
 
   const anchors = Object.assign({}, apt.anchors, {
     'street-high': V(0.8, 6, -12), street: V(0.8, 1.8, -13), bank: BANK_HIT.clone(), skyline: V(-20, 75, -110),
+    'hall-end': V(6.5, FLOOR + 1.7, 6.4), 'hall-far': V(6.5, FLOOR + 1.7, -3.1), 'neighbor-door': V(8.15, FLOOR + 1.5, 4.8), 'far-door': V(8.15, FLOOR + 1.5, -2.2),
     'street-left': V(-45, 2, -13), 'street-right': V(45, 2, -13), entrance: V(0, 2, -6), 'collapse': V(-39.5, 10, -29),
   });
   const marks = Object.assign({}, apt.marks, {
-    street: { pos: V(0.8, 0, -9), facing: 0 }, sidewalk: { pos: V(-6, 0.16, -5.2), facing: Math.PI / 2 }, entrance: { pos: V(0, 0.4, -5.3), facing: Math.PI },
+    street: { pos: V(0.8, 0, -9), facing: 0 },
+    // couloir : bout du couloir (dos au mur du fond), devant la porte du voisin (4C, pres du bout), cote escalier
+    'hall-end': { pos: V(5.7, FLOOR, 6.1), facing: Math.PI }, 'neighbor': { pos: V(7.45, FLOOR, 4.6), facing: Math.PI }, 'hall-far': { pos: V(6.5, FLOOR, -2.6), facing: 0 }, 'hall-mid': { pos: V(6.5, FLOOR, 3.4), facing: Math.PI }, sidewalk: { pos: V(-6, 0.16, -5.2), facing: Math.PI / 2 }, entrance: { pos: V(0, 0.4, -5.3), facing: Math.PI },
   });
 
   // ---- arriere-plan vivant (couche 3) : nuages qui derivent, oiseaux qui traversent ----
@@ -141,15 +144,21 @@ export function buildWorld(scene, opts = {}) {
     const ec = ev(state, 'collapse', t); if (ec) { const a = t - ec.t0; if (a >= 0 && a < 3.8) s = Math.max(s, 0.5 * sstep(0, 0.3, a) * (1 - sstep(2.5, 3.8, a))); }
     const ek = ev(state, 'doorbreak', t), eb = ev(state, 'doorbang', t);
     if (ek) { const a = t - ek.t0; if (a < 0.8) s = Math.max(s, 0.75 * Math.pow(1 - a / 0.8, 1.5)); }
-    else if (eb) s = Math.max(s, 0.25 * bang(t, eb.t0).env);
+    else if (eb) { const lv = bangLevel(state, eb); s = Math.max(s, (lv >= 2 ? 0.4 : 0.25) * bang(t, eb.t0, lv).env); }
     const eg = ev(state, 'glass', t); if (eg) { const a = t - eg.t0; if (a < 0.25) s = Math.max(s, 0.12 * (1 - a / 0.25)); }
     return clamp(s);
   }
 
   // volumes ou la camera doit rester quand elle filme quelqu'un a l'interieur (le director s'y tient)
   // (jusqu'a 25 cm des murs : on recule au maximum dans la piece, plutot que de traverser les murs)
-  const rooms = [{ name: 'apartment', min: new THREE.Vector3(-4.25, 12.3, -3.25), max: new THREE.Vector3(4.25, 15.5, 3.25) }];
+  // couloir du 4e (ep. 2) : la camera y reste aussi, sans traverser ses murs
+  const rooms = [{ name: 'apartment', min: new THREE.Vector3(-4.25, 12.3, -3.25), max: new THREE.Vector3(4.25, 15.5, 3.25) },
+    { name: 'hall', min: new THREE.Vector3(5.1, 12.3, -3.25), max: new THREE.Vector3(8.0, 15.5, 6.7) }];
+  // obstacles de la rue (09/12 : Dex traversait le poteau de l'auvent de Maple Court) : poteaux de l'auvent, lampadaires du trottoir
+  const STREET_OBS = [[-1.6, -5.5, "poteau de l'auvent"], [1.6, -5.5, "poteau de l'auvent"]];
+  for (let x = -56; x <= 49; x += 14) STREET_OBS.push([x, -6.7, 'lampadaire'], [x + 7, -19.3, 'lampadaire']);
+  for (let k = 0; k < STREET_OBS.length; k++) { const [x, z, name] = STREET_OBS[k]; STREET_OBS[k] = { name, x0: x - 0.25, z0: z - 0.25, x1: x + 0.25, z1: z + 0.25, y0: 0, y1: 4.6 }; }
   // objets que la camera ne doit pas avoir devant l'objectif / dans lesquels elle ne doit pas entrer
   const blockers = [apt.group, cityMesh, city.group];
-  return { anchors, marks, wild: apt.wild, rooms, blockers, obstacles: apt.obstacles, cars: ctx.carRects, update, shake, interiorLight, root };
+  return { anchors, marks, wild: apt.wild, rooms, blockers, obstacles: [...apt.obstacles, ...STREET_OBS], cars: ctx.carRects, update, shake, interiorLight, root };
 }

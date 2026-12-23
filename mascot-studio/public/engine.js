@@ -122,12 +122,12 @@ export function makeHuman(color, look = {}) {
   const r = rng(7);
   head.add(at(box(1.06, 0.26, 0.96, hair, 0.1), 0, 0.42, 0));
   head.add(at(box(1.06, 0.6, 0.2, hair, 0.08), 0, 0.18, -0.4));
-  for (let i = 0; i < 4; i++) {
+  if (!look.beanie) for (let i = 0; i < 4; i++) {   // meches en pointes (cachees sous un bonnet)
     const b = at(box(0.3, 0.2, 0.34, hair, 0.06), -0.39 + i * 0.26, 0.56 + r() * 0.05, 0.22 + r() * 0.1);
     b.rotation.set(-0.35 + r() * 0.3, (r() - 0.5) * 0.5, (r() - 0.5) * 0.5);
     head.add(b);
   }
-  for (let i = 0; i < 3; i++) {
+  if (!look.beanie) for (let i = 0; i < 3; i++) {
     const b = at(box(0.32, 0.18, 0.36, hair, 0.06), -0.3 + i * 0.3, 0.58, -0.15);
     b.rotation.set(0.2, (r() - 0.5) * 0.4, (r() - 0.5) * 0.4);
     head.add(b);
@@ -161,6 +161,13 @@ export function makeHuman(color, look = {}) {
   // options de look : casque, casquette, sac, cicatrice, bandana, robe de chambre
   const hex = (v, d) => (typeof v === 'string' && v[0] === '#' ? v : d);
   if (look.cap) { const cc = hex(look.cap, '#d8433a'); head.add(at(box(1.08, 0.24, 0.98, cc, 0.08), 0, 0.55, 0)); const br = at(box(0.9, 0.05, 0.5, cc, 0.02), 0, 0.46, 0.62); br.rotation.x = 0.12; head.add(br); }
+  // bonnet en laine (bord retourne + pompon), macarons de cheveux sur les cotes, cils, grains de beaute (Wren, LAST BLOCK)
+  if (look.beanie) { const bc = hex(look.beanie, '#8a8f99'), dk = new THREE.Color(bc).multiplyScalar(0.82);
+    head.add(at(box(1.12, 0.4, 1.02, bc, 0.16), 0, 0.6, -0.01)); head.add(at(box(1.15, 0.16, 1.05, dk, 0.07), 0, 0.42, 0));
+    head.add(at(box(0.26, 0.24, 0.26, dk, 0.12), 0, 0.86, -0.02)); }
+  if (look.buns) for (const side of [-1, 1]) { head.add(at(box(0.36, 0.38, 0.36, hair, 0.16), side * 0.6, 0.3, -0.18)); head.add(at(box(0.14, 0.12, 0.2, hair, 0.05), side * 0.5, 0.22, -0.12)); }
+  if (look.lashes) for (const side of [-1, 1]) { const l = at(box(0.09, 0.04, 0.03, '#15101a', 0.015), side * 0.32, 0.19, 0.468); l.rotation.z = side * 0.45; head.add(l); }
+  if (look.moles) for (const [x, y] of [[0.3, -0.15], [0.36, -0.22]]) head.add(at(box(0.035, 0.035, 0.02, '#4a2a22', 0.015), x, y, 0.452));
   if (look.scar) { const sc = at(box(0.05, 0.3, 0.02, '#b53a3a', 0.015), 0.36, -0.02, 0.452); sc.rotation.z = 0.55; head.add(sc); head.add(at(box(0.16, 0.03, 0.02, '#b53a3a', 0.01), 0.35, -0.02, 0.453)); }
   if (look.bandana) body.add(at(box(0.98, 0.2, 0.74, hex(look.bandana, '#c0392b'), 0.06), 0, 1.3, 0));
   if (look.backpack) { body.add(at(box(0.72, 0.8, 0.3, hex(look.backpack, '#3f6f4f'), 0.09), 0, 0.85, -0.45)); body.add(at(box(0.08, 0.7, 0.04, '#2a3d30', 0.02), -0.28, 0.9, 0.31)); body.add(at(box(0.08, 0.7, 0.04, '#2a3d30', 0.02), 0.28, 0.9, 0.31)); }

@@ -55,3 +55,12 @@ mascot-studio/vocaux/
 !README.md
 .claude/
 CLAUDE.md
+
+# modeles de timbre du jeu d'acteur (fabriques sur le PC)
+mascot-studio/voices/modeles/
+
+# Chaines personnelles de l'auteur (reglages, scripts, veille) : non publiees
+Channels/
+mascot-studio/channels/
+mascot-studio/public/channels/
+mascot-studio/scripts/monde/

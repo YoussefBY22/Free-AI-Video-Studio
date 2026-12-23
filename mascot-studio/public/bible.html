@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Chaîne</title>
+<link rel="stylesheet" href="/studio.css"><script src="/ui.js"></script><script>if(localStorage.getItem("studio-theme")==="light")document.documentElement.classList.add("light")</script>
+<script src="/conso.js"></script>
+<style>
+  .head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .head img, .head .ph { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--ctl); flex: none; }
+  .head h2 { margin: 0; font-size: 20px; font-weight: 500; }
+  .head .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--mute); margin-top: 4px; }
+  .head .meta a { color: var(--mute); }
+  .orig { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+  .orig b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .orig .warn { color: var(--err); font-size: 12px; }
+  .orig button { padding: 4px 9px; font-size: 12px; }
+  .plat { font-size: 11px; padding: 1px 8px; border-radius: 6px; background: var(--ctl); color: var(--mute); white-space: nowrap; }
+  .back { color: var(--mute); text-decoration: none; font-size: 13px; }
+  .back:hover { color: var(--text); }
+  .subtabs button span { color: var(--mute); font-size: 12px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  /* bible */
+  .bib { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .bib { grid-template-columns: 1fr; } .bib .toc { display: none; } }
+  .toc { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+  .toc a { color: var(--mute); text-decoration: none; padding: 6px 10px; border-radius: 6px; line-height: 1.35; overflow-wrap: anywhere; }
+  .toc a:hover { color: var(--text); background: var(--card); }
+  .doc { display: block; line-height: 1.7; font-size: 15px; max-width: 760px; margin: 0 auto; padding: 8px 8px 24px; }
+  .doc h1 { font-size: 22px; font-weight: 500; margin: 0 0 12px; }
+  .doc h2 { font-size: 17px; font-weight: 500; margin: 28px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); scroll-margin-top: 72px; }
+  .doc h3 { font-size: 14px; color: var(--text); margin: 18px 0 6px; }
+  .doc p { margin: 6px 0; } .doc ul { margin: 6px 0; padding-left: 20px; } .doc li { margin: 3px 0; }
+  .doc code { color: var(--accent); background: var(--field); border: 0; padding: 1px 5px; }
+  .doc table { border-collapse: collapse; margin: 8px 0; font-size: 13px; } .doc td, .doc th { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  .doc blockquote { margin: 6px 0; padding: 4px 12px; border-left: 2px solid var(--line); color: var(--mute); }
+  #bibText { width: 100%; min-height: 560px; height: 70vh; font: 13.5px/1.6 Consolas, monospace; }
+  /* idees */
+  .ti { min-width: 260px; max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: normal !important; }
+  .ti small { display: block; color: var(--mute); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table.tbl td.ti { white-space: normal; height: auto; padding-top: 8px; padding-bottom: 8px; }
+  .stsel { padding: 4px 8px; font-size: 12.5px; }
+  .st-idee { color: var(--text); } .st-script { color: #8fb6ff; } .st-fabriquee { color: var(--accent); } .st-publiee { color: var(--ok); } .st-abandonnee { color: #6b6b72; }
+  .stats { display: flex; gap: 6px; flex-wrap: wrap; }
+  .stats button { padding: 4px 10px; font-size: 12.5px; }
+  .stats button b { font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 4px; color: var(--mute); }
+  /* videos */
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; }
+  .vc { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  .vc video, .vc .novid { width: 110px; aspect-ratio: 9 / 16; border-radius: 8px; background: #000; }
+  .vc .t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vc .links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .vc .links button, .vc .links a { font-size: 12px; padding: 2px 8px; }
+  .vc.flash { border-color: var(--accent); }
+  /* veille */
+  .vtop { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+  .kv div { background: var(--field); border-radius: 8px; padding: 8px 10px; }
+  .kv b { display: block; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .kv span { font-size: 12px; color: var(--mute); }
+  .err { color: var(--err); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav></nav>
+</header>
+<main class="wrap">
+  <a class="ph-back" href="/chaines" id="back">Chaînes</a>
+  <section class="head" id="head"></section>
+  <div class="subtabs" id="tabs"></div>
+  <section id="pane"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ID = location.pathname.split('/').pop();
+$('back').insertAdjacentHTML('afterbegin', UI.icon('left', 14));
+const PN = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook' };
+const SL = { idee: 'Idée', script: 'Script', fabriquee: 'Fabriquée', publiee: 'Publiée', abandonnee: 'Abandonnée' };
+const fmt = (n) => (n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0', '') + ' k' : String(n));
+const dfr = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—');
+const store = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let S = null, LIB = [], tab = (location.hash.slice(1) || store.get('bible-tab', 'bible')), editing = false, ipage = 0, timer = null;
+
+async function api(u, body) {
+  const r = await fetch(u, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: ID, ...body }) } : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j;
+}
+
+// ----- markdown simple (titres, listes, gras, code, tableaux) -----
+function inline(t) { return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>'); }
+function md(text) {
+  const out = [], toc = []; let list = false, tbl = null;
+  const close = () => { if (list) { out.push('</ul>'); list = false; } if (tbl) { out.push('<table>' + tbl.join('') + '</table>'); tbl = null; } };
+  for (const raw of String(text || '').split('\n')) {
+    const l = raw.trimEnd(), h = l.match(/^(#{1,3})\s+(.*)/);
+    if (h) { close(); const n = h[1].length, aid = 'h' + toc.length; if (n === 2) toc.push([aid, h[2]]); out.push(`<h${n} id="${aid}">${inline(h[2])}</h${n}>`); continue; }
+    if (/^>\s?/.test(l)) { close(); out.push('<blockquote>' + inline(l.replace(/^>\s?/, '')) + '</blockquote>'); continue; }
+    if (/^\s*[-*]\s+/.test(l)) { if (tbl) close(); if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inline(l.replace(/^\s*[-*]\s+/, '')) + '</li>'); continue; }
+    if (/^\|.*\|$/.test(l)) { if (list) close(); if (/^\|[\s:|-]+\|$/.test(l)) continue; tbl = tbl || []; tbl.push('<tr>' + l.slice(1, -1).split('|').map((c) => `<td>${inline(c.trim())}</td>`).join('') + '</tr>'); continue; }
+    close();
+    if (l.trim()) out.push('<p>' + inline(l) + '</p>');
+  }
+  close();
+  return { html: out.join(''), toc };
+}
+
+// ----- en-tete et onglets -----
+// score d'originalité (tools/repetition.py écrit originalite.json dans le dossier de la chaîne)
+function origHtml() {
+  if (!S.folder) return '';
+  const o = S.originalite, sc = o?.score_moyen, seuil = o?.seuil ?? 60;
+  const low = (o?.videos || []).filter((v) => v.score < seuil).map((v) => `${v.titre} : ${v.score}/100`);
+  const tip = o ? [`Moyenne des vidéos (la 1re n'a rien à quoi ressembler). Sous ${seuil} : script à refaire.`, o.tendance && 'Tendance : ' + o.tendance, o.maj && 'Calculé le ' + o.maj, ...low].filter(Boolean).join(String.fromCharCode(10)) : 'Calcul fait sur ton PC, 0 token';
+  const val = sc != null ? `<b style="color:var(${sc >= seuil ? '--ok' : '--err'})">${sc}</b><span>/100</span>` : `<span class="mute">${o ? 'pas assez de vidéos' : 'score pas encore calculé'}</span>`;
+  return `<span class="grow"></span><div class="orig" title="${esc(tip)}"><span class="mute">Originalité</span> ${val}${low.length ? `<span class="warn">${low.length} à revoir</span>` : ''}
+    ${S.repTool ? `<button data-o="calc" title="Recalculer sur ton PC (quelques secondes, 0 token)">${o ? 'Recalculer' : 'Calculer'}</button>` : ''}</div>`;
+}
+$('head').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-o]'); if (!b) return;
+  b.disabled = true; b.textContent = 'Calcul…';
+  try { S = await api('/api/bible/originalite', {}); head(); } catch (err) { b.disabled = false; b.textContent = 'Réessayer'; b.title = err.message; }
+});
+function head() {
+  const c = S.channel, pic = (S.assets || []).find((f) => /profil/i.test(f)) || (S.assets || []).find((f) => !/banner|banni/i.test(f));
+  $('head').innerHTML = `${pic ? `<img src="/api/bible/asset?id=${ID}&f=${encodeURIComponent(pic)}" alt="">` : '<div class="ph"></div>'}
+    <div><h2>${esc(c.name)}</h2><div class="meta"><span class="plat">${PN[c.platform] || c.platform}</span>${c.category ? `<span class="plat">${esc(c.category)}</span>` : ''}
+    ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Ouvrir ↗</a>` : ''}${S.folder ? `<span title="Dossier de la chaîne">${esc(S.folder)}</span>` : ''}</div></div>${origHtml()}`;
+  document.title = 'Studio — ' + c.name;
+  const n = (a) => (a ? `<span>${a.length}</span>` : '');
+  $('tabs').innerHTML = [['bible', 'Bible', ''], ['idees', 'Idées', n(S.idees)], ['videos', 'Vidéos', n(S.videos)], ['veille', 'Veille', '']].map(([k, l, c2]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}${c2}</button>`).join('');
+}
+$('tabs').onclick = (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; tab = b.dataset.t; store.set('bible-tab', tab); history.replaceState(null, '', '#' + tab); editing = false; ipage = 0; draw(); };
+const missing = (file, label) => `<div class="panel empty">Pas encore de ${label} pour cette chaîne.<div class="row" style="justify-content:center"><button class="main" data-create="${file}">Créer depuis le modèle</button></div></div>`;
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-create]'); if (!b) return;
+  b.disabled = true; try { S = await api('/api/bible/create', { file: b.dataset.create }); draw(); } catch (err) { b.disabled = false; b.insertAdjacentHTML('afterend', `<span class="err"> ${esc(err.message)}</span>`); }
+});
+
+function draw() { head(); ({ bible, idees, videos, veille })[tab]?.() || bible(); }
+
+// ----- Bible -----
+function bible() {
+  if (!S.folder || S.bible == null) return ($('pane').innerHTML = missing(S.folder ? 'bible' : 'all', 'bible')), true;
+  if (editing) {
+    $('pane').innerHTML = `<div class="panel"><div class="toolbar" style="margin-bottom:10px"><b style="font-weight:500">Modifier la bible</b><span class="grow"></span><span id="bMsg" class="count"></span><button id="bCancel">Annuler</button><button id="bSave" class="main">Enregistrer</button></div><textarea id="bibText" spellcheck="false">${esc(S.bible)}</textarea></div>`;
+    $('bCancel').onclick = () => { editing = false; draw(); };
+    $('bSave').onclick = async () => { try { await api('/api/bible/save', { bible: $('bibText').value }); S.bible = $('bibText').value.replace(/\r\n/g, '\n'); editing = false; draw(); } catch (err) { $('bMsg').textContent = err.message; $('bMsg').className = 'count err'; } };
+    $('bibText').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); $('bSave').click(); } });
+    return true;
+  }
+  const { html, toc } = md(S.bible);
+  $('pane').innerHTML = `<div class="bib"><nav class="toc">${toc.map(([a, t]) => `<a href="#${a}" data-go="${a}">${esc(t)}</a>`).join('')}</nav>
+    <div class="panel"><div class="toolbar" style="margin-bottom:4px"><span class="grow"></span><button id="bEdit" title="Modifier (Ctrl+S pour enregistrer)">Modifier</button></div><div class="doc">${html}</div></div></div>`;
+  $('bEdit').onclick = () => { editing = true; draw(); };
+  $('pane').querySelector('.toc').onclick = (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth' }); };
+  return true;
+}
+
+// ----- Idees -----
+const IPER = 50;
+function idees() {
+  if (S.idees == null) return ($('pane').innerHTML = missing('idees', "banque d'idées")), true;
+  const keep = { q: $('iq')?.value ?? '', st: $('iSt')?.value ?? store.get('bible-iSt', ''), pi: $('iPi')?.value ?? '', se: $('iSe')?.value ?? '', fo: $('iFo')?.value ?? '' };
+  const uniq = (k) => [...new Set(S.idees.map((i) => i[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'fr'));
+  const cnt = (k, v) => S.idees.filter((i) => i[k] === v).length;
+  const opt = (v, l, n) => `<option value="${esc(v)}">${esc(l)}${n != null ? ` (${n})` : ''}</option>`;
+  $('pane').innerHTML = `<div class="toolbar" style="margin-bottom:12px">
+      <input id="iq" class="search" type="search" placeholder="Rechercher une idée" value="${esc(keep.q)}">
+      <select id="iSt">${opt('', 'Tous les statuts', S.idees.length)}${S.statuts.map((s) => opt(s, SL[s] || s, cnt('statut', s))).join('')}</select>
+      <select id="iPi">${opt('', 'Tous les piliers')}${uniq('pilier').map((p) => opt(p, p, cnt('pilier', p))).join('')}</select>
+      <select id="iSe">${opt('', 'Toutes les séries')}${uniq('serie').map((p) => opt(p, p, cnt('serie', p))).join('')}${opt('-', 'Hors série')}</select>
+      <select id="iFo">${opt('', 'Tous les formats')}${opt('short', 'Short', cnt('format', 'short'))}${opt('moyen', 'Moyen', cnt('format', 'moyen'))}</select>
+      <span class="count" id="iCount"></span></div><div id="iList"></div><div class="pager" id="iPager"></div>`;
+  $('iSt').value = keep.st; $('iPi').value = keep.pi; $('iSe').value = keep.se; $('iFo').value = keep.fo;
+  for (const id of ['iSt', 'iPi', 'iSe', 'iFo']) $(id).onchange = () => { ipage = 0; if (id === 'iSt') store.set('bible-iSt', $(id).value); ideesList(); };
+  $('iq').oninput = () => { ipage = 0; ideesList(); };
+  ideesList();
+  return true;
+}
+function ideesList() {
+  const q = $('iq').value.trim().toLowerCase(), st = $('iSt').value, pi = $('iPi').value, se = $('iSe').value, fo = $('iFo').value;
+  const list = S.idees.filter((i) => (!st || i.statut === st) && (!pi || i.pilier === pi) && (!se || (se === '-' ? !i.serie : i.serie === se)) && (!fo || i.format === fo)
+    && (!q || [i.id, i.titre, i.accroche, i.fin, i.pilier, i.serie].join(' ').toLowerCase().includes(q)));
+  const pages = Math.max(1, Math.ceil(list.length / IPER)); ipage = Math.min(ipage, pages - 1);
+  $('iCount').textContent = list.length === S.idees.length ? `${list.length} idées` : `${list.length} / ${S.idees.length}`;
+  $('iList').innerHTML = !list.length ? `<div class="panel empty">${S.idees.length ? 'Aucune idée ne correspond.' : 'La banque est vide : la veille et Claude la rempliront.'}</div>`
+    : `<div class="panel tblWrap" style="padding:0"><table class="tbl"><thead><tr><th>N°</th><th>Idée</th><th>Pilier</th><th>Série</th><th>Format</th><th>Statut</th></tr></thead><tbody>${list.slice(ipage * IPER, ipage * IPER + IPER).map((i) => `<tr>
+      <td class="mute">${esc(i.id)}</td>
+      <td class="ti" title="${esc([i.accroche && 'Accroche : ' + i.accroche, i.fin && 'Fin : ' + i.fin, i.source && 'Source : ' + i.source].filter(Boolean).join('\n'))}">${esc(i.titre)}${i.accroche ? `<small>${esc(i.accroche)}</small>` : ''}</td>
+      <td>${esc(i.pilier || '—')}</td><td>${i.serie ? esc(i.serie) + (i.partie ? ` · ${i.partie}` : '') : '<span class="mute">—</span>'}</td><td>${esc(i.format || '—')}</td>
+      <td><select class="stsel st-${esc(i.statut)}" data-idee="${esc(i.id)}">${S.statuts.map((s) => `<option value="${s}" ${s === i.statut ? 'selected' : ''}>${SL[s] || s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
+  $('iPager').innerHTML = pages > 1 ? `<button data-p="${ipage - 1}" ${ipage ? '' : 'disabled'}>‹</button><span>Page ${ipage + 1} / ${pages}</span><button data-p="${ipage + 1}" ${ipage < pages - 1 ? '' : 'disabled'}>›</button>` : '';
+  $('iPager').onclick = (e) => { const b = e.target.closest('button[data-p]'); if (!b) return; ipage = +b.dataset.p; ideesList(); window.scrollTo({ top: 0 }); };
+  $('iList').onchange = async (e) => {
+    const s = e.target.closest('select[data-idee]'); if (!s) return;
+    const it = S.idees.find((x) => x.id === s.dataset.idee), old = it.statut;
+    s.disabled = true;
+    try { await api('/api/bible/idee', { idee: it.id, statut: s.value }); it.statut = s.value; s.className = 'stsel st-' + s.value; }
+    catch (err) { s.value = old; s.title = err.message; }
+    s.disabled = false;
+  };
+}
+
+// ----- Videos -----
+function videos() {
+  if (S.videos == null) return ($('pane').innerHTML = missing('videos', 'registre des vidéos')), true;
+  if (!S.videos.length) return ($('pane').innerHTML = '<div class="panel empty">Aucune vidéo enregistrée : chaque vidéo finie est ajoutée ici à la fabrication.</div>'), true;
+  const byId = Object.fromEntries(S.videos.map((v) => [v.id, v]));
+  const outId = (v) => String(v.output || '').replace(/\\/g, '/').replace(/\/$/, '').split('/').pop();
+  const list = [...S.videos].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  // consommation : champ conso de videos.json, sinon usage.json du dossier de la video
+  const proj = (v) => LIB.find((x) => x.id === outId(v)), use = (v) => v.conso || proj(v)?.usage || null;
+  const sm = Conso.sum(list.map(use).filter(Boolean)), avg = (n) => (sm.videos ? n / sm.videos : 0), r1 = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',');
+  const tot = `<div class="panel kv" style="margin:0 0 12px" title="Seules les vidéos mesurées comptent (${sm.videos} sur ${list.length})"><div><b>${Conso.k(sm.tokens)}</b><span>tokens Claude au total</span></div><div><b>${Conso.k(Math.round(avg(sm.tokens)))}</b><span>tokens par vidéo</span></div><div><b>+${r1(sm.five)} %</b><span>limite 5 h au total · ${r1(avg(sm.five))} par vidéo</span></div><div><b>+${r1(sm.week)} %</b><span>semaine au total · ${r1(avg(sm.week))} par vidéo</span></div><div><b>${sm.videos} / ${list.length}</b><span>vidéos mesurées</span></div></div>`;
+  $('pane').innerHTML = tot + `<div class="vgrid">${list.map((v) => {
+    const p = proj(v), file = p?.videos?.[0];
+    const scr = v.script ? '/scripts/' + String(v.script).replace(/\\/g, '/').split('/').pop() : '';
+    return `<div class="panel vc" id="v-${esc(v.id)}">${file ? `<video src="${file.url}" controls preload="none" poster=""></video>` : '<div class="novid">Pas de fichier</div>'}
+      <div style="min-width:0"><div class="t" title="${esc(v.titre)}">${esc(v.titre)}</div>
+        <div class="facts"><span>${dfr(v.date)}</span>${v.serie ? `<span>${esc(v.serie)}${v.partie ? ' · ' + v.partie : ''}</span>` : ''}<span>${esc(SL[v.statut] || v.statut || '—')}</span>${v.stats?.vues != null ? `<span>${fmt(v.stats.vues)} vues</span>` : ''}</div>
+        <div style="margin-top:4px">${Conso.html(use(v), p?.script_by)}</div>
+        <div class="links">${p ? `<a href="/mascotte?v=${encodeURIComponent(p.id)}"><button>Voir</button></a>` : ''}${scr ? `<a href="${esc(scr)}" target="_blank"><button>Script</button></a>` : ''}${v.youtube_url ? `<a href="${esc(v.youtube_url)}" target="_blank" rel="noopener"><button>YouTube ↗</button></a>` : ''}</div>
+        ${(v.liens || []).length ? `<div class="links">${v.liens.map((l) => `<button data-jump="${esc(l)}" title="Vidéo liée">↔ ${esc(byId[l]?.titre || l)}</button>`).join('')}</div>` : ''}
+      </div></div>`;
+  }).join('')}</div>`;
+  $('pane').onclick = (e) => { const b = e.target.closest('[data-jump]'); if (!b) return; const el = document.getElementById('v-' + b.dataset.jump); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); };
+  return true;
+}
+
+// ----- Veille -----
+function veille() {
+  const j = S.veilleJob, v = S.veille, d = v?.data;
+  const run = j?.state === 'running';
+  const msg = !S.folder ? 'Crée d\'abord la bible de la chaîne.' : !S.veilleTool ? "L'outil de veille (tools/veille.py) n'existe pas encore." : !S.veilleCfg ? 'Pas de réglages de veille (veille.json) dans le dossier.' : '';
+  $('pane').innerHTML = `<div class="panel"><div class="vtop">
+      <div><b style="font-weight:500">${v ? 'Veille du ' + dfr(v.date) : 'Aucune veille encore'}</b>${S.veilleCfg ? `<div class="count">${(S.veilleCfg.requetes || []).length} recherches · ${(S.veilleCfg.concurrents || []).length} concurrents suivis</div>` : ''}</div>
+      <span class="grow"></span>
+      <span class="count ${j?.state === 'error' ? 'err' : ''}" id="vMsg">${run ? `En cours sur ton PC… ${j.seconds} s` : j?.state === 'done' ? `Terminée en ${j.seconds} s` : j?.state === 'error' ? esc(j.error || 'Erreur') : esc(msg)}</span>
+      <span class="tag loc">Sur ton PC · 0 token</span>
+      <button id="vRun" class="main" ${run || msg ? 'disabled' : ''} title="Lance tools/veille.py sur ce dossier : quelques minutes, réseau nécessaire">${run ? 'Veille en cours…' : 'Relancer la veille'}</button></div>
+    ${d ? `<div class="kv"><div><b>${d.videos_trouvees ?? '—'}</b><span>vidéos trouvées</span></div><div><b>${(d.top_chaines || []).length}</b><span>chaînes repérées</span></div><div><b>${d.duree_passe_s ?? '—'} s</b><span>durée de la passe</span></div>${d.limite_429 ? '<div><b class="err">429</b><span>limite atteinte</span></div>' : ''}</div>` : ''}
+    ${v?.md ? `<div class="doc">${md(v.md.replace(/^# .*\n/, '')).html}</div>` : ''}</div>`;
+  $('vRun').onclick = async () => { try { await api('/api/bible/veille', {}); await reload(); } catch (err) { $('vMsg').textContent = err.message; $('vMsg').className = 'count err'; } };
+  clearTimeout(timer);
+  if (run) timer = setTimeout(reload, 3000);
+  return true;
+}
+
+async function reload() { S = await api('/api/bible/state?id=' + encodeURIComponent(ID)); if (!editing) draw(); }
+Promise.all([reload(), fetch('/api/lib/mascot').then((r) => r.json()).then((l) => { LIB = l; }).catch(() => {})]).then(() => { if (tab === 'videos') draw(); })
+  .catch((e) => { $('pane').innerHTML = `<div class="panel empty err">${esc(e.message)}</div>`; });
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# title: Test voix cine
+# style: cine
+# voices: DEX=kokoro-am_eric+jeu
+# cast: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 glasses=1 pants=#2b3350
+
+[apartment | city doom | cam close front DEX | move push 0.2 | music tension 0.4]
+@0 DEX emo surprised
+DEX (surprised): What is that? That is {appuyé: not} a parade. {étiré: Zombies!}
+
+[cam medium 3q-left DEX | music dread 0.4]
+@0 DEX pose phone
+DEX (sad): Who is Chad?

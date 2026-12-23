@@ -33,6 +33,8 @@ export function mascotProjects() {
       created: meta.created || st.mtimeMs, lines: meta.lines ?? sb?.lines?.length ?? 0, shots: meta.shots ?? sb?.shots?.length ?? 0,
       script_by: meta.script_by || 'inconnu', voice: meta.voice || null, build_seconds: meta.build_seconds || null,
       renders: meta.renders || [], edits: meta.edits || [], videos, usage: readJson(path.join(dir, 'usage.json')), editable: !!meta.title,
+      // classement choisi par Youssef (serie, chaine de destination) : fichier a part, jamais ecrase par une fabrication
+      series: readJson(path.join(dir, 'tags.json'), {}).series || '', channel: readJson(path.join(dir, 'tags.json'), {}).channel || '',
     };
   }).sort((a, b) => b.created - a.created);
 }
@@ -71,7 +73,13 @@ export function dashboard() {
   const noVideo = mascots.filter((p) => !p.videos.length).length;
   if (noVideo) tips.push({ level: 'info', text: `${noVideo} projet(s) mascotte n'ont jamais ete rendus en video.` });
   if (!tips.length) tips.push({ level: 'ok', text: 'Rien a signaler.' });
-  const usage = [...clip.usage, ...mascots.filter((p) => p.usage).map((p) => ({ kind: 'Mascotte', name: p.title, ...p.usage }))];
+  // la conso reste dans l'historique même quand la vidéo part à la corbeille (dossiers _corbeille/<vidéo> ou _corbeille/<groupe>/<vidéo>)
+  const gone = [];
+  const scanTrash = (dir, depth) => { let list = []; try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const d of list) { if (!d.isDirectory()) continue; const sub = path.join(dir, d.name), u = readJson(path.join(sub, 'usage.json'));
+      if (u) { const m = readJson(path.join(sub, 'meta.json')) || {}; gone.push({ kind: 'Mascotte', deleted: true, id: d.name, name: m.title || d.name, ...u }); } else if (depth < 2) scanTrash(sub, depth + 1); } };
+  scanTrash(TRASH, 1);
+  const usage = [...clip.usage, ...mascots.filter((p) => p.usage).map((p) => ({ kind: 'Mascotte', id: p.id, name: p.title, ...p.usage })), ...gone];
   return {
     mascot: { projects: mascots.length, videos: mascots.reduce((n, p) => n + p.videos.length, 0), blocks: mascots.filter((p) => p.style !== 'stick' && p.style !== 'motion').length, stick: mascots.filter((p) => p.style === 'stick').length, motion: mascots.filter((p) => p.style === 'motion').length,
       byClaude: mascots.filter((p) => p.script_by === 'Claude').length },
@@ -150,6 +158,22 @@ function toTrash(src, group) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   fs.renameSync(src, dst);
 }
+// suppression DEFINITIVE d'un dossier de video (libere vraiment la place) : ferme d'abord les fichiers que le serveur
+// envoie encore aux lecteurs des pages (sinon Windows refuse : EPERM), puis efface avec plusieurs essais.
+async function eraseDir(dir, extra = []) {
+  if (!dir.startsWith(BASE + path.sep) || !fs.existsSync(dir)) throw new Error('Introuvable');
+  const pre = dir + path.sep;
+  for (const e of [...(globalThis.__openStreams || [])]) if (e.file.startsWith(pre)) { try { e.st.destroy(); } catch {} globalThis.__openStreams.delete(e); }
+  const freed = dirSize(dir) + extra.reduce((a, f) => a + (fs.existsSync(f) ? fs.statSync(f).size : 0), 0);
+  let last;
+  for (let k = 0; k < 8; k++) {
+    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 }); last = null; break; }
+    catch (e) { last = e; await new Promise((r) => setTimeout(r, 400)); }
+  }
+  for (const f of extra) { try { fs.rmSync(f, { force: true }); } catch {} }
+  if (last || fs.existsSync(dir)) throw new Error(`Windows refuse d'effacer ce dossier : un fichier est encore ouvert ailleurs (lecteur vidéo, explorateur, fabrication en cours). Ferme-le puis réessaie. (${last?.code || 'occupé'})`);
+  return freed;
+}
 
 export async function handleLibrary(req, res, url, p, { send, readBody, serveFile }) {
   if (req.method === 'GET') {
@@ -183,11 +207,24 @@ export async function handleLibrary(req, res, url, p, { send, readBody, serveFil
     if (p === '/api/lib/join') return send(res, 200, { job: startJoin(Array.isArray(body.keys) ? body.keys : [], body.name) }), true;
     if (p === '/api/lib/reveal-key') { reveal(keyPath(body.key)); return send(res, 200, { ok: true }), true; }
     if (p === '/api/lib/power') return send(res, 200, setPowerMode(String(body.mode))), true;
+    if (p === '/api/lib/tag') {
+      // rattacher une video a une serie et/ou a une chaine (tags.json dans son dossier)
+      if (!ID.test(body.id || '') || !fs.existsSync(path.join(OUT, body.id))) throw new Error('Projet invalide');
+      const tags = { series: String(body.series || '').trim().slice(0, 80), channel: String(body.channel || '').trim().slice(0, 80) };
+      fs.writeFileSync(path.join(OUT, body.id, 'tags.json'), JSON.stringify(tags, null, 2));
+      return send(res, 200, { ok: true, ...tags }), true;
+    }
     if (p === '/api/lib/reveal') { reveal(pathOf().replace(/[\\/]$/, '')); return send(res, 200, { ok: true }), true; }
     if (p === '/api/lib/delete') {
       if (body.kind !== 'mascot' && body.kind !== 'clip') throw new Error('Type inconnu');
-      toTrash(pathOf().replace(/[\\/]$/, ''), body.kind === 'mascot' ? 'mascotte' : 'clipping');
-      return send(res, 200, { ok: true }), true;
+      if (body.kind === 'mascot' && !body.id) throw new Error('Projet invalide');
+      if (body.kind === 'clip' && body.file) throw new Error('Projet invalide');
+      const dir = pathOf().replace(/[\\/]$/, '');
+      // tout ce qui concerne la video : son dossier complet + son brouillon et sa planche d'essai (cache/essai)
+      const id = path.basename(dir), ess = path.join(ROOT, 'cache', 'essai');
+      const extra = fs.existsSync(ess) ? fs.readdirSync(ess).filter((f) => f.startsWith(id + '.') || f.startsWith(id + '_')).map((f) => path.join(ess, f)) : [];
+      const freed = await eraseDir(dir, extra);
+      return send(res, 200, { ok: true, freed }), true;
     }
   }
   return false;

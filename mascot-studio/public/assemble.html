@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio — Assemblage</title>
-<link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/studio.css"><script src="/ui.js"></script><script>if(localStorage.getItem("studio-theme")==="light")document.documentElement.classList.add("light")</script>
 </head>
 <body>
 <header>
@@ -12,21 +12,18 @@
   <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage" class="on">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
 </header>
 <main class="wrap">
-  <section class="panel">
-    <h2>Coller des vidéos bout à bout <span class="tag loc">local · 0 token</span></h2>
-    <p class="hint">Ajoute les vidéos dans l'ordre voulu, puis clique « Assembler ». Tout est remis au format vertical 1080 × 1920. Pour utiliser un fichier à toi (intro, outro, autre vidéo), dépose-le dans <code>clip-studio\extras</code> puis recharge la page.</p>
-  </section>
   <div class="two">
     <section class="panel">
-      <h2>Vidéos disponibles</h2>
+      <h2>1. Choisir <button type="button" class="aide" data-aide="Toutes tes vidéos rendues. Pour utiliser un fichier à toi (intro, outro, autre vidéo), dépose-le dans clip-studio\extras puis recharge la page."></button></h2>
+      <div class="toolbar" style="margin-bottom:12px"><input type="search" id="aq" class="search" placeholder="Chercher une vidéo"><select id="ag" title="Type"></select><span class="count" id="acount"></span></div>
       <video id="pv" controls style="width:100%;max-height:300px;background:#000;border-radius:8px" hidden></video>
-      <div id="avail"></div>
+      <div id="avail" style="max-height:620px;overflow:auto"></div>
     </section>
     <section class="panel">
-      <h2>Ta séquence <span id="count" class="mute"></span></h2>
+      <h2>2. Ordonner et assembler <span id="count" class="mute"></span> <button type="button" class="aide" data-aide="Tout est remis au format vertical 1080 × 1920 et collé dans l'ordre, sur ton PC (0 token). Le fichier va dans le dossier assemblages."></button></h2>
       <div id="seq" class="seq"></div>
       <div class="row">
-        <input id="name" placeholder="Nom de la vidéo assemblée" style="flex:1">
+        <input id="name" placeholder="Nom de la vidéo assemblée" style="flex:1 1 100%">
         <button id="go" class="main">Assembler</button>
         <button id="dir">Ouvrir le dossier</button>
       </div>
@@ -43,12 +40,21 @@ let ALL = [], SEQ = [];
 async function load() {
   ALL = await (await fetch('/api/lib/videos')).json();
   const groups = [...new Set(ALL.map((v) => v.group))];
-  $('avail').innerHTML = ALL.length ? groups.map((g) => `<div class="grp">${esc(g)}</div>` + ALL.filter((v) => v.group === g).map((v) => `<div class="pick"><span title="${esc(v.label)}">${esc(v.label)}</span><button data-see="${esc(v.key)}">Voir</button><button data-add="${esc(v.key)}" class="main">+ Ajouter</button></div>`).join('')).join('') : '<span class="hint">Aucune vidéo rendue pour l\'instant.</span>';
+  $('ag').innerHTML = '<option value="">Tout</option>' + groups.map((g) => `<option>${esc(g)}</option>`).join('');
+  drawAvail();
   draw();
 }
+function drawAvail() {
+  const q = $('aq').value.trim().toLowerCase(), g = $('ag').value;
+  const list = ALL.filter((v) => (!g || v.group === g) && (!q || v.label.toLowerCase().includes(q)));
+  $('acount').textContent = `${list.length} / ${ALL.length}`;
+  const groups = [...new Set(list.map((v) => v.group))];
+  $('avail').innerHTML = list.length ? groups.map((gr) => `<div class="grp">${esc(gr)}</div>` + list.filter((v) => v.group === gr).map((v) => `<div class="pick"><span title="${esc(v.label)}">${esc(v.label)}</span><button class="ibtn" data-see="${esc(v.key)}" title="Voir" aria-label="Voir">${UI.icon('play', 15)}</button><button class="sm" data-add="${esc(v.key)}">${UI.icon('plus', 14)}Ajouter</button></div>`).join('')).join('') : `<div class="empty">${ALL.length ? 'Aucune vidéo ne correspond.' : 'Aucune vidéo rendue pour l\'instant.'}</div>`;
+}
+$('aq').oninput = drawAvail; $('ag').onchange = drawAvail;
 function draw() {
-  $('count').textContent = SEQ.length ? `— ${SEQ.length} vidéo(s)` : '';
-  $('seq').innerHTML = SEQ.length ? SEQ.map((k, i) => { const v = ALL.find((x) => x.key === k); return `<div class="seqItem"><b>${i + 1}</b><span>${esc(v?.label || k)}</span><button data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button data-down="${i}" ${i < SEQ.length - 1 ? '' : 'disabled'}>↓</button><button data-rm="${i}" class="danger">✕</button></div>`; }).join('') : '<span class="hint">Vide. Ajoute au moins deux vidéos depuis la liste de gauche.</span>';
+  $('count').textContent = SEQ.length ? `${SEQ.length}` : '';
+  $('seq').innerHTML = SEQ.length ? SEQ.map((k, i) => { const v = ALL.find((x) => x.key === k); return `<div class="seqItem"><b>${i + 1}</b><span>${esc(v?.label || k)}</span><button class="ibtn" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Monter" title="Monter">${UI.icon('left', 16).replace('<svg', '<svg style="transform:rotate(90deg)"')}</button><button class="ibtn" data-down="${i}" ${i < SEQ.length - 1 ? '' : 'disabled'} aria-label="Descendre" title="Descendre">${UI.icon('down', 16)}</button><button class="ibtn danger" data-rm="${i}" aria-label="Retirer" title="Retirer">${UI.icon('x', 16)}</button></div>`; }).join('') : '<div class="empty">Ajoute au moins deux vidéos depuis « 1. Choisir ».</div>';
   $('go').disabled = SEQ.length < 2;
 }
 $('avail').onclick = (e) => {

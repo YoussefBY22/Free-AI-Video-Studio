@@ -1,0 +1,2 @@
+Code repris de lemo-opuscar (styles/tilt-shift/demo et core/lib.js), licence MIT, (c) 2026 Lemomo (LemoLab), https://github.com/lemomo-ai/lemo-opuscar
+Adapté pour le décor « town » du moteur cine (09/12/2026).

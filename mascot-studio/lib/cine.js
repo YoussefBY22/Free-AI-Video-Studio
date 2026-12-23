@@ -4,6 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { parseLigne, jouer, recoller, sansBalises, pourEmotion, voixPour, visage, direSimple } from './jeu.js';
+import { findVoice, unknownVoiceMessage } from './voices.js';
 
 export const isCine = (script) => /^\s*#\s*style\s*:\s*(cine|cin[ée]ma\s*3d|film\s*3d)\b/im.test(script);
 
@@ -14,7 +16,7 @@ export const CINE_MOVES = ['push', 'pull', 'orbit', 'arc', 'crane-up', 'crane-do
 export const CINE_VERBS = ['at', 'face', 'turn', 'walk', 'run', 'shuffle', 'look', 'pose', 'emo', 'gear', 'fall', 'getup', 'sit', 'stand', 'hide', 'show'];
 export const CINE_EVENTS = ['heli', 'collapse', 'siren', 'doorbang', 'doorbreak', 'glass'];
 export const CINE_MOODS = ['calm', 'melancholy', 'tension', 'dread', 'action', 'wonder', 'silence'];
-export const CINE_HITS = ['impact', 'boom', 'riser', 'stinger', 'whoosh', 'heartbeat', 'braam', 'reverse'];
+export const CINE_HITS = ['impact', 'boom', 'riser', 'stinger', 'whoosh', 'heartbeat', 'braam', 'reverse', 'knock', 'woodcrash'];
 
 // mots francais (description libre) -> vocabulaire camera
 const FR = {
@@ -91,7 +93,19 @@ export function parseCine(script) {
       const N = name.toUpperCase();
       film.cast[N] = { look, color: color || '#4a6fd1', hidden: !!look.hidden };
       if (!film.lead) film.lead = N;
-    } else if (k === 'voice') film.voice = v;
+    } else if (k === 'sign' || k === 'enseigne') { film.sign = v.split('/').map((x) => x.trim().toUpperCase()).slice(0, 2); }   // enseigne lumineuse du decor town
+    else if (k === 'look' || k === 'rendu') film.look = v.trim().toLowerCase();   // miniature : rendu tilt-shift lumineux et sature (09/12/2026)
+    else if (k === 'voice') film.voice = v;
+    else if (k === 'voices' || k === 'voix') {
+      // « DEX=kokoro-am_eric+jeu » : la voix du personnage, jouee par Chatterbox (lib/jeu.js) ; sans +jeu : la voix telle quelle (direSimple)
+      film.voices_cast ||= {};
+      for (const pair of v.split(/[\s,]+/)) {
+        const [n, vv] = pair.split('='); if (!n || !vv) continue;
+        const key = vv.replace(/\+(jeu|expressif|acteur)$/i, '');
+        if (!findVoice(key)) throw new Error(unknownVoiceMessage(key));
+        film.voices_cast[n.toUpperCase()] = { voice: key, jeu: key !== vv };
+      }
+    }
   }
   const closePlan = () => { if (cur) film.plans.push(cur); cur = null; };
   for (const r of raw) {
@@ -105,7 +119,11 @@ export function parseCine(script) {
       cur = { set: prev?.set || 'apartment', city: prev?.city || 'calm', time: prev?.time || 'day', dur: 0, acts: [], lines: [], hits: [], sfx: [], events: [], overlays: [], music: null, ln };
       for (const tok of m[1].split('|').map((x) => x.trim()).filter(Boolean)) {
         const [w0, ...ws] = tok.split(/\s+/), k = w0.toLowerCase(), rest = ws.join(' ');
-        if (['apartment', 'street', 'hall', 'roof', 'set'].includes(k)) cur.set = k === 'set' ? ws[0] : k;
+        if (['apartment', 'street', 'hall', 'roof', 'set', 'town'].includes(k)) cur.set = k === 'set' ? ws[0] : k;
+        else if (k === 'clock' || k === 'heure') { const mm = /^(\d{1,2})[:h](\d{2})$/.exec(ws[0] || ''); if (mm) cur.clock = (+mm[1] - 6) * 3600 + +mm[2] * 60; else warn(`heure « ${ws[0]} » : ecris 7:40`); }   // decor town : heure du plan
+        else if (k === 'speed' || k === 'vitesse') cur.speed = num(ws[0], 1);   // decor town : time-lapse (1 = temps reel)
+        else if (k === 'view' || k === 'vue') { cur.view = (ws[0] || 'oblique').toLowerCase(); const pl = (ws[1] || '').toLowerCase(); if (/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(pl)) cur.place = pl.split(',').map(Number); else if (pl) cur.placeName = pl; }
+        else if (k === 'sun' || k === 'soleil') cur.az = num(ws[0], 140);   // azimut du soleil triche par plan
         else if (k === 'city') cur.city = ws[0];
         else if (k === 'time') cur.time = ws[0];
         else if (k === 'cam' || k === 'camera') cur.cam = { ...(cur.cam || { moves: [] }), ...parseCam(ws, film.cast, warn), moves: [...(cur.cam?.moves || []), ...parseCam(ws, film.cast, warn).moves] };
@@ -122,7 +140,7 @@ export function parseCine(script) {
         else if (k === 'rays') cur.rays = num(ws[0], 0.6);          // rayons de soleil (0 = aucun)
         else if (k === 'cutaway') cur.cutaway = true;               // murs du decor retirables (plan « maison de poupee »)
         else if (k === 'notif' || k === 'badge') cur.overlays.push({ type: k, text: rest });
-        else warn(`mot de plan inconnu « ${w0} » (essaie : apartment, street, hall, city, time, cam, move, dur, music, title, rec, fade-in, fade-out, black, shake, notif, badge).`);
+        else warn(`mot de plan inconnu « ${w0} » (essaie : apartment, street, hall, town, clock, speed, view, sun, city, time, cam, move, dur, music, title, rec, fade-in, fade-out, black, shake, notif, badge).`);
       }
       continue;
     }
@@ -132,9 +150,13 @@ export function parseCine(script) {
     const body = m ? m[2] : line;
     let d;
     if ((d = /^([A-Za-z_]\w*)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/.exec(body)) && film.cast[d[1].toUpperCase()]) {   // replique
-      const tags = (d[2] || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+      const tags = (d[2] || '').split(/[,+]/).map((x) => x.trim().toLowerCase()).filter(Boolean);
       const EMOS = ['neutral', 'happy', 'tired', 'surprised', 'angry', 'thinking', 'sad'];
-      cur.lines.push({ speaker: d[1].toUpperCase(), text: d[3].trim(), at, emotion: tags.find((x) => EMOS.includes(x)) || 'neutral', gesture: tags.find((x) => !EMOS.includes(x)) || null });
+      // voix : toutes les emotions dites (surprised, scared) -> une expression composee ; visage : la plus proche que le moteur sait montrer
+      const voix = voixPour(tags), emoTags = tags.filter((x) => voixPour([x]));
+      let face = tags.find((x) => EMOS.includes(x)) || (voix && visage(voix)) || 'neutral';
+      if (face === 'scared') face = 'surprised'; else if (face === 'smug') face = 'happy'; else if (!EMOS.includes(face)) face = 'neutral';
+      cur.lines.push({ speaker: d[1].toUpperCase(), text: sansBalises(d[3].trim()), src: d[3].trim(), at, emotion: face, voix: voix || null, gesture: tags.find((x) => !EMOS.includes(x) && (!emoTags.includes(x) || x === 'scared')) || null });
       continue;
     }
     const w = body.split(/\s+/);
@@ -144,8 +166,14 @@ export function parseCine(script) {
       if (!CINE_VERBS.includes(verb)) { warn(`action inconnue « ${w[1]} » pour ${W0} (choix : ${CINE_VERBS.join(', ')}).`); continue; }
       let args = w.slice(2).filter((x) => x !== 'to' && x !== 'a' && x !== 'vers');
       const act = { who: W0, verb, at: at ?? 0, args };
-      const vi = args.indexOf('via'); if (vi >= 0) { act.via = args.slice(vi + 1).join(' ').split(/[,\s]+/).filter(Boolean); act.args = args.slice(0, vi); }
+      // « NOM walk with AUTRE to X » : marche cote a cote (09/12). AUTRE suit le meme trajet, epaule contre epaule.
+      { const wi = args.indexOf('with'); if (wi >= 0 && film.cast[(args[wi + 1] || '').toUpperCase()]) { act.with = args[wi + 1].toUpperCase(); args = args.filter((x, j) => j !== wi && j !== wi + 1); act.args = args; } }
+      // via : marques ou points « x,z ». Les nombres sont regroupes par deux (avant le 09/12, « via 3.9,0.3 » etait perdu : chaque nombre lu seul)
+      const vi = args.indexOf('via'); if (vi >= 0) { const tk = args.slice(vi + 1).join(' ').split(/[,\s]+/).filter(Boolean), out = [];
+        for (let j = 0; j < tk.length; j++) { if (!isNaN(+tk[j]) && j + 1 < tk.length && !isNaN(+tk[j + 1])) { out.push(`${tk[j]},${tk[j + 1]}`); j++; } else out.push(tk[j]); }
+        act.via = out; act.args = args.slice(0, vi); }
       const sp = args.indexOf('speed'); if (sp >= 0) { act.speed = num(args[sp + 1], 1); act.args = act.args.filter((x, j) => j !== sp && j !== sp + 1); }
+      { const st = act.args.indexOf('stop'); if (st >= 0) { act.stop = num(act.args[st + 1], 1.5); act.args = act.args.filter((x, j) => j !== st && j !== st + 1); } }   // s'arreter a N m d'un personnage
       act.args = act.args.map((x) => (film.cast[x.toUpperCase()] ? x.toUpperCase() : x));
       cur.acts.push(act);
     } else if (w0 === 'event') {
@@ -174,13 +202,16 @@ export function timeCine(film, voiced = {}) {
       const s = l.at != null ? start + l.at : cursor;
       const dur = voiced[`${i}:${p.lines.indexOf(l)}`] || lineDur(l.text);
       const words = l.text.split(/\s+/).filter(Boolean), per = (dur - 0.1) / Math.max(1, words.length);
-      const L = { speaker: l.speaker, text: l.text, start: +s.toFixed(3), end: +(s + dur).toFixed(3), emotion: l.emotion, gesture: l.gesture, shot: i, words: words.map((x, j) => ({ w: x, s: +(s + j * per).toFixed(3), e: +(s + (j + 1) * per).toFixed(3) })) };
+      const L = { speaker: l.speaker, text: l.text, start: +s.toFixed(3), end: +(s + dur).toFixed(3), emotion: l.emotion, ...(l.voix ? { voix: l.voix } : {}), gesture: l.gesture, shot: i, words: words.map((x, j) => ({ w: x, s: +(s + j * per).toFixed(3), e: +(s + (j + 1) * per).toFixed(3) })) };
       lines.push(L); cursor = L.end + 0.25; lastEnd = Math.max(lastEnd, L.end);
     }
     const lastAct = Math.max(0, ...p.acts.map((a) => a.at), ...p.events.map((e) => e.at + (e.name === 'heli' ? (e.impact ?? 4) + 1.2 : 1)), ...p.hits.map((h) => h.at), ...p.sfx.map((s) => s.at));
     const end = Math.max(start + (p.dur || 0), lastEnd + 0.55, start + lastAct + 0.8, start + 1.2);
     shots.push({ start: +start.toFixed(3), end: +end.toFixed(3) });
-    for (const a of p.acts) film.acts.push({ ...a, t: +(start + a.at).toFixed(3) });
+    for (const a of p.acts) {
+      film.acts.push({ ...a, t: +(start + a.at).toFixed(3), ...(a.with ? { side: -1 } : {}) });
+      if (a.with) film.acts.push({ ...a, who: a.with, with: a.who, side: 1, t: +(start + a.at).toFixed(3) });   // le partenaire marche a cote
+    }
     for (const e of p.events) {
       const t0 = +(start + e.at).toFixed(3), imp = e.name === 'heli' ? t0 + (e.impact ?? 4) : e.name === 'doorbreak' || e.name === 'collapse' ? t0 + 0.05 : null;
       film.events.push({ name: e.name, t0, at: imp, flash: e.name === 'heli' ? imp : null });
@@ -196,17 +227,50 @@ export function timeCine(film, voiced = {}) {
   return { lines, shots };
 }
 
-// bruitages automatiques des evenements du monde
-function autoSfx(film) {
+// Coups dans la porte : MEMES FORMULES que public/cine/world_apt.js (bangAt, bangPower), pour que chaque coup
+// entendu tombe sur la secousse vue a l'image. lvl = numero de l'« event doorbang » (la 2e serie frappe plus vite et plus fort).
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const BANG = (lvl) => (lvl >= 2 ? { first: 0.25, per: 0.46, jit: 0.16, s0: 0.85, s1: 0.15 } : { first: 0.5, per: 0.62, jit: 0.28, s0: 0.5, s1: 0.3 });
+export function doorKnocks(film) {
+  const bangs = film.events.filter((e) => e.name === 'doorbang').sort((a, b) => a.t0 - b.t0), brk = film.events.find((e) => e.name === 'doorbreak');
   const out = [];
+  bangs.forEach((e, i) => {
+    const lvl = i + 1, B = BANG(lvl), stop = Math.min(bangs[i + 1]?.t0 ?? Infinity, brk ? brk.t0 : Infinity, e.t0 + 20, film.duration) - 0.12;
+    for (let k = 0; k < 60; k++) {
+      const t = e.t0 + B.first + k * B.per + (hash(k + 7) - 0.5) * B.jit; if (t >= stop) break;
+      out.push({ t: +t.toFixed(3), k, lvl, power: Math.min(1, (B.s0 + B.s1 * hash(k * 3.1 + 1)) * (0.75 + 0.25 * Math.min(1, k / 3))) });
+    }
+  });
+  return out;
+}
+
+// bruitages automatiques des evenements du monde ; « expect » = sons qui doivent s'entendre (controle apres le mixage)
+function autoSfx(film) {
+  const out = [], expect = (film.expect = []);
   for (const e of film.events) {
-    if (e.name === 'siren') out.push({ t: e.t0, name: 'apoc-siren', gain: 0.55 });
-    if (e.name === 'heli') { out.push({ t: e.at - 4, name: 'apoc-heli', gain: 0.75 }); out.push({ t: e.at, name: 'apoc-boom', gain: 1 }); film.hits.push({ t: e.at, kind: 'impact' }, { t: e.at, kind: 'riser' }); }
-    if (e.name === 'collapse') out.push({ t: e.t0, name: 'apoc-boom', gain: 0.6 });
-    if (e.name === 'doorbang') for (const d of [0, 0.75, 1.35]) out.push({ t: e.t0 + d, name: 'coup-impact-wood-heavy', gain: 0.95 });
-    if (e.name === 'doorbreak') { out.push({ t: e.at, name: 'coup-impact-plank-medium', gain: 1 }, { t: e.at + 0.05, name: 'coup-impact-wood-heavy', gain: 1 }); film.hits.push({ t: e.at, kind: 'stinger' }); }
-    if (e.name === 'glass') out.push({ t: e.t0, name: 'coup-impact-glass-heavy', gain: 0.7 });
+    if (e.name === 'siren') { out.push({ t: e.t0, name: 'apoc-siren', gain: 0.55 }); expect.push({ t: e.t0 + 0.5, what: 'sirene' }); }
+    if (e.name === 'heli') { out.push({ t: e.at - 4, name: 'apoc-heli', gain: 0.75 }); out.push({ t: e.at, name: 'apoc-boom', gain: 1 }); film.hits.push({ t: e.at, kind: 'impact' }, { t: e.at, kind: 'riser' }); expect.push({ t: e.at, what: 'crash de l\'helicoptere' }); }
+    if (e.name === 'collapse') { out.push({ t: e.t0, name: 'apoc-boom', gain: 0.6 }); expect.push({ t: e.t0, what: 'effondrement' }); }
+    if (e.name === 'doorbreak') {
+      // la porte cede : fracas synthetise + vrais chocs de bois + eclats et planches qui retombent
+      film.hits.push({ t: e.at, kind: 'woodcrash', gain: 1 }, { t: e.at, kind: 'impact', gain: 0.55 }, { t: e.at, kind: 'stinger', gain: 0.7 });
+      out.push({ t: e.at, name: 'coup-impact-plank-medium', gain: 1 }, { t: e.at + 0.02, name: 'coup-impact-wood-heavy', gain: 1 }, { t: e.at + 0.03, name: 'coup-impact-punch-heavy', gain: 0.9 }, { t: e.at + 0.04, name: 'porte-sfx100v2-door-03', gain: 0.8 });
+      for (const [d, n, g] of [[0.35, 'coup-impact-wood-light', 0.6], [0.5, 'coup-impact-plank-medium', 0.55], [0.72, 'coup-impact-wood-light', 0.5], [0.9, 'coup-impact-wood-heavy', 0.45], [1.15, 'coup-impact-wood-light', 0.35]]) out.push({ t: e.at + d, name: n, gain: g });
+      expect.push({ t: e.at, what: 'porte qui cede' });
+    }
+    if (e.name === 'glass') { out.push({ t: e.t0, name: 'coup-impact-glass-heavy', gain: 0.7 }); expect.push({ t: e.t0, what: 'vitre' }); }
   }
+  // porte qu'on force : coups sourds de plus en plus forts, la 2e serie fait trembler le cadre
+  for (const c of doorKnocks(film)) {
+    // montee nette : 1re serie de ~0,3 a 0,55, 2e serie de ~0,6 a 0,8 (le fracas, lui, est a 1)
+    const s = (c.lvl >= 2 ? 0.58 + 0.22 * Math.min(1, c.k / 4) : 0.28 + 0.27 * Math.min(1, c.k / 5)) * (0.85 + 0.15 * c.power);
+    film.hits.push({ t: c.t, kind: 'knock', gain: s });
+    out.push({ t: c.t, name: 'coup-impact-wood-heavy', gain: 0.9 * s }, { t: c.t + 0.01, name: 'coup-impact-punch-heavy', gain: 0.75 * s });
+    if (c.lvl >= 2) out.push({ t: c.t + 0.04, name: 'porte-sfx100v2-door-03', gain: 0.55 * s });
+    expect.push({ t: c.t, what: `coup dans la porte (serie ${c.lvl})` });
+  }
+  const known = ['siren', 'heli', 'collapse', 'doorbang', 'doorbreak', 'glass'];
+  film.silentEvents = [...new Set(film.events.filter((e) => !known.includes(e.name)).map((e) => e.name))];
   return out;
 }
 
@@ -220,10 +284,22 @@ function findSfx(root, name) {
   return null;
 }
 
+// Controle du son (0 token) : chaque evenement visible doit s'entendre. Lit score_check.json ecrit par cine_score.py.
+export function soundCheck(dir, film) {
+  const w = [];
+  for (const n of film.silentEvents || []) w.push(`Son manquant : l'evenement « ${n} » n'a aucun bruitage associe (lib/cine.js, autoSfx).`);
+  let rep = []; try { rep = JSON.parse(fs.readFileSync(path.join(dir, 'score_check.json'), 'utf8')); } catch { return w; }
+  for (const r of rep) {
+    if (r.fx_db < -32) w.push(`Son manquant vers ${r.t.toFixed(1)} s : ${r.what} ne s'entend pas (bruitage a ${r.fx_db} dB).`);
+    else if (r.fx_db < r.rest_db - 6) w.push(`Son trop faible vers ${r.t.toFixed(1)} s : ${r.what} est couvert par la musique ou la voix (${r.fx_db} dB contre ${r.rest_db} dB).`);
+  }
+  return w;
+}
+
 export function makeCineScore(dir, film, root) {
   const sfx = [...autoSfx(film), ...film.sfx].map((s) => ({ t: s.t, file: findSfx(root, s.name), gain: s.gain ?? 0.8, name: s.name }));
   const missing = sfx.filter((s) => !s.file).map((s) => s.name);
-  const spec = { duration: film.duration, seed: [...film.title].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), cues: film.cues, hits: film.hits, sfx: sfx.filter((s) => s.file), voices: film.voices || [] };
+  const spec = { duration: film.duration, seed: [...film.title].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), cues: film.cues, hits: film.hits, sfx: sfx.filter((s) => s.file), voices: film.voices || [], expect: film.expect || [] };
   const jf = path.join(dir, 'score_spec.json'), wav = path.join(dir, 'score.wav');
   fs.writeFileSync(jf, JSON.stringify(spec, null, 1));
   return new Promise((resolve, reject) => {
@@ -239,17 +315,59 @@ export function makeCineScore(dir, film, root) {
   });
 }
 
+const probeDur = (f) => new Promise((res) => { const p = spawn('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { windowsHide: true }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.on('close', () => res(parseFloat(o) || 0)); });
+const runCmd = (cmd, args) => new Promise((res, rej) => { const p = spawn(cmd, args, { windowsHide: true }); let e = ''; p.stderr.on('data', (d) => (e += d)); p.on('close', (c) => (c === 0 ? res() : rej(new Error(e.slice(-200))))); });
+
 export async function buildCine(script, OUT, root, log = () => {}) {
   const t0 = Date.now();
   const { film, warnings } = parseCine(script);
-  const { lines, shots } = timeCine(film);
   const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(2, 14), id = `${slug(film.title)}-${stamp}`, dir = path.join(OUT, id);
   fs.mkdirSync(dir, { recursive: true });
+  // voix des personnages (jeu d'acteur, sur le PC) : leur duree fixe le minutage des repliques
+  const voiced = {}, vfiles = {}, aligned = {};
+  let vsecs = 0, nvoix = 0;
+  if (film.voices_cast && !/^(off|non|aucune)$/i.test(film.voice || '')) {
+    const t1 = Date.now(), vdir = path.join(dir, 'voix'); fs.mkdirSync(vdir, { recursive: true });
+    const todo = [];
+    film.plans.forEach((p, i) => p.lines.forEach((l, k) => { const vc = film.voices_cast[l.speaker]; if (vc) todo.push({ key: `${i}:${k}`, l, vc, out: path.join(vdir, `l${todo.length}.wav`) }); }));
+    log(`Voix : ${todo.length} réplique(s) jouées par Chatterbox sur ton PC...`);
+    const tmp = path.join(dir, '_jeu'); fs.mkdirSync(tmp, { recursive: true });
+    try {
+      for (const vk of [...new Set(todo.map((x) => x.vc.voice))]) {
+        const mine = todo.filter((x) => x.vc.voice === vk && x.vc.jeu), plain = todo.filter((x) => x.vc.voice === vk && !x.vc.jeu);
+        if (plain.length) await direSimple(vk, plain.map((x) => ({ text: x.l.src || x.l.text, emotion: x.l.emotion, out: x.out })), tmp);
+        for (const x of plain) x.l.text = x.l.text.replace(/\[[^\]]*\]\s*/g, '').replace(/\s+/g, ' ').trim();   // sous-titres sans les balises Voicebox   // voix telle quelle (sans « +jeu »)
+        if (!mine.length) continue;
+        const parts = mine.map((x) => ({ x, ...parseLigne(x.l.src || x.l.text, x.vc.jeu ? (x.l.voix || pourEmotion(x.l.emotion)) : 'neutre') }));
+        for (const pp of parts) warnings.push(...pp.warns);
+        const files = await jouer(vk, parts.flatMap((pp) => pp.segs), tmp);
+        let n = 0;
+        for (const pp of parts) { await recoller(files.slice(n, n + pp.segs.length), pp.x.out); n += pp.segs.length; }
+      }
+      for (const x of todo) { voiced[x.key] = +(await probeDur(x.out)).toFixed(3); vfiles[x.key] = x.out; }
+      // instants des mots (Whisper sur le PC) pour les sous-titres
+      const jf = path.join(tmp, 'al.json'), af = path.join(tmp, 'al_out.json');
+      fs.writeFileSync(jf, JSON.stringify(todo.map((x) => ({ i: x.key, wav: x.out, text: x.l.text }))));
+      try { await runCmd('python', [path.join(root, 'align.py'), '--batch', jf, af, '4']); Object.assign(aligned, JSON.parse(fs.readFileSync(af, 'utf8'))); } catch {}
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    vsecs = (Date.now() - t1) / 1000; nvoix = todo.length;
+  }
+  const { lines, shots } = timeCine(film, voiced);
+  film.voices = [];
+  for (const L of lines) {
+    const key = `${L.shot}:${lines.filter((x) => x.shot === L.shot).indexOf(L)}`;
+    if (!vfiles[key]) continue;
+    L.audio = path.relative(dir, vfiles[key]).split(path.sep).join('/');
+    film.voices.push({ t: L.start, file: vfiles[key], gain: 1 });
+    const w = aligned[key];
+    if (w?.length === L.words.length) L.words = w.map((x, j) => ({ w: L.words[j].w, s: +(L.start + x.s).toFixed(3), e: +(L.start + x.e).toFixed(3) }));
+  }
   fs.writeFileSync(path.join(dir, 'script.txt'), script);
   log('Bande-son de film...');
   let missing = [];
   try { missing = await makeCineScore(dir, film, root); } catch (e) { fs.rmSync(dir, { recursive: true, force: true }); throw e; }
   if (missing.length) warnings.push(`Bruitages introuvables dans sounds/sfx : ${[...new Set(missing)].join(', ')}.`);
+  warnings.push(...soundCheck(dir, film));
   const evh = JSON.stringify(film.events).length + ':' + film.events.map((e) => e.t0).join(',');
   const sb = {
     id, title: film.title, cover: film.cover || film.title, style: 'cine', fps: 30, duration: film.duration, coverStart: false,
@@ -259,6 +377,6 @@ export async function buildCine(script, OUT, root, log = () => {}) {
   fs.writeFileSync(path.join(dir, 'storyboard.json'), JSON.stringify(sb, null, 1));
   const secs = +((Date.now() - t0) / 1000).toFixed(1);
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, title: sb.title, style: 'cine', created: Date.now(), duration: sb.duration, lines: lines.length, shots: shots.length, script_by: 'Claude',
-    voice: { by: 'pas encore de voix (sous-titres seuls) ; bande-son de film generee sur le PC (0 token)', seconds: secs, lines: 0, cached: 0, fallback: 0 }, build_seconds: secs, renders: [] }, null, 1));
+    voice: { by: nvoix ? `jeu d'acteur Chatterbox sur le PC (0 token) ; bande-son de film generee sur le PC` : 'pas encore de voix (sous-titres seuls) ; bande-son de film generee sur le PC (0 token)', seconds: +vsecs.toFixed(1), lines: nvoix, cached: 0, fallback: 0 }, build_seconds: secs, renders: [] }, null, 1));
   return { id, duration: sb.duration, warnings, lines: lines.length, shots: shots.length };
 }

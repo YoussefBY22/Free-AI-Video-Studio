@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { findVoice, unknownVoiceMessage } from './voices.js';
+import { findVoice, unknownVoiceMessage, catalog, PHRASE_VB, SAMPLE_DIR, sampleName } from './voices.js';
+import { enqueue, track, cancelAll, queueState, generation } from './vbqueue.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = path.resolve(ROOT, '..');
@@ -71,7 +72,7 @@ const spokenText = (segs) => segs.filter((s) => s.text).map((s) => s.text).join(
 // ---------- outils ----------
 function run(cmd, args, env) {
   return new Promise((resolve, reject) => {
-    const p = spawn(cmd, args, { windowsHide: true, env: { ...process.env, ...(env || {}) } });
+    const p = track(spawn(cmd, args, { windowsHide: true, env: { ...process.env, ...(env || {}) } }));
     let out = '', err = '';
     p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
     p.on('error', reject);
@@ -82,12 +83,29 @@ const ff = (args) => run('ffmpeg', ['-y', '-v', 'error', ...args]);
 async function duration(f) { return parseFloat((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f])).trim()) || 0; }
 
 // synthese de tous les segments de parole (un seul lancement de Python) -> un wav 24 kHz par segment, avec hauteur et volume appliques
-async function synthSegments(voice, segs, tmp) {
+// Voicebox (Chatterbox Turbo, sur le PC) : une seule génération à la fois, refusée si un rendu vidéo occupe déjà le PC
+
+const VB_PY = path.join(ROOT, 'voice-env', 'Scripts', 'python.exe');
+async function voiceboxSynth(v, segs, tmp, emotion) {
+  if (globalThis.studioBusy?.()) throw new Error('Un rendu vidéo occupe déjà le PC : relance quand il est fini.');
+  if (!fs.existsSync(VB_PY)) throw new Error('Voicebox n’est pas installé sur ce PC (voice-env absent).');
+  const jobs = [];
+  segs.forEach((s, i) => { if (s.pause == null) jobs.push({ i, text: s.text, voice: v.shortName, emotion: emotion || 'neutral', out: path.join(tmp, `raw${i}.wav`) }); });
+  if (!jobs.length) throw new Error('Rien à lire : le texte est vide.');
+  const jf = path.join(tmp, 'jobs.json'), rf = path.join(tmp, 'res.json');
+  fs.writeFileSync(jf, JSON.stringify(jobs));
+  // file d'attente commune : une seule voix fabriquée à la fois sur tout le serveur
+  await enqueue(() => run(VB_PY, [path.join(ROOT, 'voicebox_tts.py'), jf, rf, '6']));
+  return { jobs, res: JSON.parse(fs.readFileSync(rf, 'utf8')) };
+}
+async function synthSegments(voice, segs, tmp, emotion) {
   const v = findVoice(voice);
   if (!v) throw new Error(unknownVoiceMessage(voice));
   if (v.engine === 'clone') throw new Error('La voix clonée (moi) n’est pas disponible ici : choisis une autre voix.');
-  const kokoro = v.engine === 'kokoro';
-  const jobs = [];
+  const kokoro = v.engine === 'kokoro' || v.engine === 'voicebox';
+  let jobs = [], res = {};
+  if (v.engine === 'voicebox') ({ jobs, res } = await voiceboxSynth(v, segs, tmp, emotion));
+  else {
   segs.forEach((s, i) => {
     if (s.pause != null) return;
     const out = path.join(tmp, `raw${i}.${kokoro ? 'wav' : 'mp3'}`);
@@ -98,9 +116,9 @@ async function synthSegments(voice, segs, tmp) {
   if (!jobs.length) throw new Error('Rien à lire : le texte est vide.');
   const jf = path.join(tmp, 'jobs.json'), rf = path.join(tmp, 'res.json');
   fs.writeFileSync(jf, JSON.stringify(jobs));
-  await run('python', [path.join(ROOT, kokoro ? 'kokoro_tts.py' : 'tts.py'), jf, rf]).catch(() => {});
-  let res = {};
+  await enqueue(() => run('python', [path.join(ROOT, kokoro ? 'kokoro_tts.py' : 'tts.py'), jf, rf])).catch(() => {});
   try { res = JSON.parse(fs.readFileSync(rf, 'utf8')); } catch {}
+  }
   const files = [];
   for (let i = 0; i < segs.length; i++) {
     const s = segs[i], wav = path.join(tmp, `seg${i}.wav`);
@@ -159,14 +177,14 @@ function startJob(fn) {
 const mkTmp = () => { const d = path.join(ROOT, 'cache', 'vocal-tmp', Math.random().toString(36).slice(2, 10)); fs.mkdirSync(d, { recursive: true }); return d; };
 const rmTmp = (d) => { try { fs.rmSync(d, { recursive: true, force: true }); } catch {} };
 
-async function create({ name, voice, text }) {
+async function create({ name, voice, text, emotion }) {
   text = String(text || '').trim();
   if (!text) throw new Error('Écris d’abord le texte du vocal.');
   if (text.length > 5000) throw new Error('Texte trop long (5000 caractères au plus).');
   const { segs, warns } = parseExpressions(text);
   const tmp = mkTmp();
   try {
-    const { files, engine, voice: v } = await synthSegments(voice, segs, tmp);
+    const { files, engine, voice: v } = await synthSegments(voice, segs, tmp, emotion);
     const wav = path.join(tmp, 'vocal.wav');
     await concat(files, wav, tmp);
     const seconds = await duration(wav);
@@ -232,9 +250,70 @@ function undo(id) {
 }
 
 // ---------- routes ----------
+// « Version Voicebox » d'une voix Kokoro ou edge : extrait de référence d'environ 17 s fabriqué avec cette voix -> voices/voicebox/<nom>.wav
+const VB_REF_TEXT = 'Every morning I take a few minutes to plan the day ahead. I write down what matters most, and I leave the rest for later. It sounds simple, but it changed the way I work. Small habits, repeated every day, slowly turn into real results. That is the whole secret.';
+export function vbNameOf(src) {
+  const base = String(src.shortName).replace(/^[a-z]{2}-[A-Z]{2}-/, '').replace(/Neural$|Multilingual/g, '').replace(/^[a-z]{2}_/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'voix';
+  return (src.engine === 'kokoro' ? 'k-' : 'e-') + base;
+}
+async function versVoicebox(id) {
+  const src = findVoice(id);
+  if (!src || src.engine === 'voicebox' || src.engine === 'clone') throw new Error('Choisis une voix Kokoro ou edge.');
+  const name = vbNameOf(src), dir = path.join(ROOT, 'voices', 'voicebox'), out = path.join(dir, name + '.wav');
+  if (fs.existsSync(out)) return { ok: true, id: 'voicebox-' + name, existed: true };
+  const tmp = mkTmp();
+  try {
+    const { segs } = parseExpressions(VB_REF_TEXT);
+    const { files } = await synthSegments(src.id, segs, tmp);
+    const wav = path.join(tmp, 'ref.wav'); await concat(files, wav, tmp);
+    await ff(['-i', wav, '-t', '20', '-ac', '1', '-ar', '24000', '-c:a', 'pcm_s16le', out]);
+    const d = await duration(out);
+    fs.writeFileSync(path.join(dir, name + '.json'), JSON.stringify({ from: src.id, fromLabel: String(src.label || src.id).split(' · ')[0], gender: src.gender, locale: src.locale, language: src.language }, null, 1));
+    fs.appendFileSync(path.join(dir, 'SOURCES.md'), `\n- \`${name}.wav\` : extrait de ${d.toFixed(0)} s fabriqué sur le PC avec la voix ${src.id} (${new Date().toLocaleDateString('fr-FR')}).\n`);
+    return { ok: true, id: 'voicebox-' + name, seconds: +d.toFixed(1) };
+  } finally { rmTmp(tmp); }
+}
+
+// « Préparer toutes les voix » : 1) une version Voicebox de chaque voix anglaise (Kokoro et edge),
+// 2) l'échantillon d'écoute de chaque voix Voicebox, en UN seul lancement du modèle (sinon 1 à 2 min de chargement par voix).
+// Tout passe par la file commune : jamais deux modèles en même temps, et « Annuler » arrête tout.
+const PREP = { state: 'idle', step: '', done: 0, total: 0, errors: [] };
+async function preparer() {
+  const g = generation();
+  Object.assign(PREP, { state: 'running', step: 'Versions Voicebox des voix anglaises', done: 0, total: 0, errors: [], started: Date.now() });
+  try {
+    const todo = catalog().filter((v) => (v.engine === 'kokoro' || v.engine === 'edge') && /^en-/.test(v.locale || '') && !fs.existsSync(path.join(ROOT, 'voices', 'voicebox', vbNameOf(v) + '.wav')));
+    PREP.total = todo.length;
+    for (const v of todo) {
+      if (generation() !== g) throw new Error('Annulé.');
+      try { await versVoicebox(v.id); } catch (e) { if (generation() !== g) throw e; PREP.errors.push(`${v.id} : ${e.message}`); }
+      PREP.done++;
+    }
+    if (generation() !== g) throw new Error('Annulé.');
+    // échantillons d'écoute manquants, tous en un seul lancement
+    const vb = catalog().filter((v) => v.engine === 'voicebox');
+    const jobs = vb.map((v, i) => ({ i, text: PHRASE_VB, voice: v.shortName, out: path.join(SAMPLE_DIR, sampleName(v)) })).filter((j) => !(fs.existsSync(j.out) && fs.statSync(j.out).size > 500));
+    Object.assign(PREP, { step: 'Échantillons d\'écoute Voicebox', done: 0, total: jobs.length });
+    if (jobs.length) {
+      fs.mkdirSync(SAMPLE_DIR, { recursive: true });
+      const tmp = mkTmp();
+      try {
+        const jf = path.join(tmp, 'ech.json'); fs.writeFileSync(jf, JSON.stringify(jobs));
+        const tick = setInterval(() => { PREP.done = jobs.filter((j) => fs.existsSync(j.out)).length; }, 2000);
+        try { await enqueue(() => run(VB_PY, [path.join(ROOT, 'voicebox_tts.py'), jf, path.join(tmp, 'ech_r.json'), '6'])); } finally { clearInterval(tick); }
+        PREP.done = jobs.filter((j) => fs.existsSync(j.out)).length;
+      } finally { rmTmp(tmp); }
+    }
+    PREP.state = 'done';
+  } catch (e) { Object.assign(PREP, { state: generation() !== g ? 'cancelled' : 'error', error: e.message }); }
+  PREP.seconds = Math.round((Date.now() - PREP.started) / 1000);
+}
+
 export async function handleVocaux(req, res, url, p, { send, readBody, serveFile }) {
   if (req.method === 'GET') {
     if (p === '/voix/creer') return serveFile(req, res, path.join(ROOT, 'public'), 'vocal.html'), true;
+    if (p === '/api/voix/file') return send(res, 200, { ...queueState(), prep: PREP }), true;
+    if (p === '/api/voix/prets') return send(res, 200, catalog().filter((v) => v.engine === 'voicebox' && fs.existsSync(path.join(SAMPLE_DIR, sampleName(v)))).map((v) => v.id)), true;   // y a-t-il une voix en fabrication ? (barre « Annuler » des pages Voix)
     if (p === '/api/voix/favoris') return send(res, 200, favoris()), true;
     if (p === '/api/vocaux/expressions') return send(res, 200, expressions()), true;
     if (p === '/api/vocaux') return send(res, 200, list()), true;
@@ -254,6 +333,30 @@ export async function handleVocaux(req, res, url, p, { send, readBody, serveFile
       fs.writeFileSync(FAV, JSON.stringify(ids, null, 1));
       return send(res, 200, ids), true;
     }
+    if (p === '/api/voix/voicebox/from') return send(res, 200, await versVoicebox(String(body.id || ''))), true;
+    if (p === '/api/voix/preparer') { if (PREP.state !== 'running') preparer(); return send(res, 200, PREP), true; }
+    if (p === '/api/voix/voicebox/create') {
+      // nouvelle voix Voicebox : échantillon (fichier ou micro) -> voices/voicebox/<nom>.wav (mono 24 kHz, 30 s au plus) + ligne dans SOURCES.md
+      const name = String(body.name || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+      if (name.length < 2) throw new Error('Donne un nom à la voix (2 lettres au moins).');
+      const dir = path.join(ROOT, 'voices', 'voicebox'), out = path.join(dir, name + '.wav');
+      if (fs.existsSync(out) || ['default', 'moi'].includes(name)) throw new Error(`La voix « ${name} » existe déjà : choisis un autre nom.`);
+      const m = /^data:[^;]*;base64,(.+)$/.exec(String(body.data || ''));
+      if (!m) throw new Error('Ajoute un échantillon : un fichier wav/mp3 ou un enregistrement au micro.');
+      const tmp = mkTmp();
+      try {
+        const src = path.join(tmp, 'src.' + (String(body.ext || 'bin').replace(/[^a-z0-9]/gi, '') || 'bin'));
+        fs.writeFileSync(src, Buffer.from(m[1], 'base64'));
+        const d = await duration(src).catch(() => 0);
+        if (d < 8) throw new Error(`Échantillon trop court (${d.toFixed(1)} s) : il faut 10 à 30 s de voix.`);
+        await ff(['-i', src, '-t', '30', '-ac', '1', '-ar', '24000', '-c:a', 'pcm_s16le', out]);
+        fs.appendFileSync(path.join(dir, 'SOURCES.md'), `
+- \`${name}.wav\` : enregistrée par Youssef le ${new Date().toLocaleDateString('fr-FR')} depuis la page Voix (${Math.min(30, d).toFixed(0)} s).
+`);
+        return send(res, 200, { ok: true, id: 'voicebox-' + name, seconds: Math.min(30, +d.toFixed(1)) }), true;
+      } finally { rmTmp(tmp); }
+    }
+    if (p === '/api/voix/annuler') return send(res, 200, cancelAll()), true;   // bouton « Annuler » : arrête la voix en cours et vide la file
     if (p === '/api/vocaux/create') return send(res, 200, { job: startJob(() => create(body)) }), true;
     if (p === '/api/vocaux/retouch') { dirOf(String(body.id)); return send(res, 200, { job: startJob(() => retouch(body)) }), true; }
     if (p === '/api/vocaux/undo') { undo(String(body.id)); return send(res, 200, { ok: true }), true; }

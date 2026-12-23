@@ -1,0 +1,144 @@
+# title: Day Zero - Part 1
+# style: cine
+# look: miniature
+# sign: LAST BLOCK / MAIN STREET
+# cover: LAST BLOCK
+# voices: DEX=kokoro-am_eric+jeu, TESSA=kokoro-af_bella
+# cast: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 glasses=1 pants=#2b3350
+# cast: TESSA skin=#f0c4a0 hair=#8a3d2b hoodie=#ef6a8b lashes=1 pants=#3a2f3f hidden=1
+
+// LAST BLOCK, episode 1 (rework du 09/12), partie 1 : le monde, puis Dex, puis Tessa.
+// Demande de Youssef : ~30 s qui montrent le monde (ouverture rework/ouverture.txt reprise telle quelle),
+// Dex qu'on voit marcher dehors avant de le voir chez lui, de bons moments avec sa copine,
+// et deja des red flags (snob, elle le coupe de la photo, « mon coach »).
+// Personnage plus petit dans le cadre : full / wide la plupart du temps, close pour les emotions.
+// Une seule question ouverte : a qui Tessa ecrit-elle en partant ?
+
+// ---- Ouverture (33 s, reprise telle quelle de rework/ouverture.txt) ----
+[town | time night | speed 40 | view wide center | dur 5 | music wonder 0.35 | fade-in]
+[town | clock 6:10 | speed 40 | view oblique sign | dur 5 | title LAST BLOCK / Day Zero]
+[town | clock 7:05 | speed 24 | view track avenue | dur 4.5]
+[town | clock 7:30 | speed 24 | view topdown station | dur 4.5]
+[town | clock 7:50 | speed 6 | view dive sidewalk | dur 6]
+[street | city calm | time day | cam fly street-high > street look DEX | ease out | dur 4 | music calm 0.35]
+@0 DEX at sidewalk
+@0.2 DEX walk to street-right
+[street | city calm | time day | cam full back DEX | move push 0.15 | dur 4.5]
+@0 DEX at sidewalk
+@0 DEX walk to street-left
+DEX (happy): Another quiet morning. Nothing ever happens here.
+
+// ---- Il rentre chez lui ----
+// Le telephone vibre devant l'immeuble : elle est deja chez lui.
+[street | city calm | time day | cam fly street-high > street look DEX | ease out | dur 4.5 | notif Tessa: I'm at yours. Door was open. Cute.]
+@0 DEX at sidewalk
+@0.2 DEX walk to entrance
+@2.6 DEX pose phone
+@2.6 sfx tel-phone-phone1
+DEX (surprised, happy): She's already here?
+
+// Plan d'ensemble de l'appartement : Tessa sur le canape, en selfie. Elle ne leve pas les yeux.
+[apartment | city calm | time day | cam wide 3q-left TESSA | dur 4.5 | music calm 0.3]
+@0 TESSA show
+@0 TESSA at couch
+@0 TESSA sit
+@0 TESSA pose selfie
+@0 DEX at door-out
+@0.4 DEX walk to door-in
+TESSA (bored): You're late. I've been waiting for, like, two minutes.
+
+[cam wide front DEX | dur 4]
+@0 TESSA at couch
+@0 TESSA pose selfie
+@0 DEX at 1.6,0.6
+@0 DEX face TESSA
+@0.3 DEX pose wave
+DEX (happy): Babe! I brought coffee. Your favorite.
+
+// Bon moment 1 : le cafe. Red flag : snob.
+[cam medium 3q-right TESSA | dur 4.5]
+@0 TESSA at couch
+@0 TESSA pose talk
+@0 DEX at 1.6,0.6
+TESSA (disgusted): Is this oat milk? I only drink oat milk.
+@2.8 TESSA pose shrug
+
+[cam full front DEX | dur 3.5]
+@0 DEX at 1.6,0.6
+@0 DEX face TESSA
+@0 DEX pose shrug
+DEX (nervous, happy): It's... milk adjacent.
+
+// Bon moment 2 : il lui montre sa video. Elle rit... de lui.
+[cam wide back TESSA | move push 0.2 | dur 5]
+@0 DEX at desk
+@0 DEX pose typing
+@0 TESSA at room
+@0 TESSA face laptop
+DEX (proud): Look. My new edit. Forty views already.
+@2.6 TESSA (amused): Forty. That's adorable.
+
+[cam close 3q-left DEX | move push 0.15 | dur 3]
+@0 DEX at desk
+@0 DEX face TESSA
+@0 DEX emo happy
+DEX (happy): Right? Momentum.
+
+// Bon moment 3 : la photo ensemble... ou presque. Elle le pousse hors du cadre.
+[cam selfie TESSA | dur 5.5 | music calm 0.35]
+@0 TESSA at room
+@0 TESSA pose selfie
+@0 DEX at 1.6,0.6
+@0 DEX face TESSA
+@0 DEX pose cheer
+TESSA (happy): Selfie! Smile.
+@2.2 TESSA (bored): A little to the left. More. More.
+@3.6 DEX walk to 2.6,0.5
+
+[cam full front TESSA | dur 3.5]
+@0 TESSA at room
+@0 TESSA pose selfie
+@0 DEX at 2.6,0.5
+@0 DEX face TESSA
+@0 DEX emo sad
+TESSA (happy): Perfect. Just me. It's my brand.
+
+// Red flag : le telephone vibre, elle sourit a quelqu'un d'autre.
+[cam medium 3q-right TESSA | move push 0.2 | dur 4 | music tension 0.25]
+@0 TESSA at room
+@0 TESSA pose phone
+@0.3 sfx tel-phone-phone1
+@0.8 TESSA emo happy
+DEX (hesitant): Who's that?
+@2 TESSA (dismissive): Nobody. My trainer.
+
+[cam full 3q-right DEX | dur 3.5]
+@0 DEX at 2.6,0.5
+@0 DEX face TESSA
+@0 DEX pose talk
+DEX (confused): You have a trainer?
+
+[cam wide 3q-left TESSA | dur 5]
+@0 TESSA at room
+@0.3 TESSA walk to door-out via 3.9,0.3,3.95,1.6
+@0 DEX at 2.6,0.5
+@0 DEX face TESSA
+TESSA (cold): Don't text me too much today. It's needy.
+
+// Seul. Il parle a sa camera : il croit que tout va bien.
+[cam pov tripod look DEX | rec | dur 4.5 | music calm 0.3]
+@0 TESSA hide
+@0 DEX at room
+@0 DEX face tripod
+@0 DEX pose talk
+DEX (happy, tender): Hey guys. Quick update. I think she's the one.
+
+// La question : dans le couloir, elle ecrit a quelqu'un.
+[hall | cam pov hall-end look TESSA | dur 5 | music tension 0.4 | notif Tessa to Chad: Leaving his place. I'll tell him today.]
+@0 TESSA show
+@0 TESSA at hall-mid
+@0 TESSA pose phone
+@0.3 TESSA walk to hall-far
+@3.4 hit stinger
+
+[black | dur 3.5 | music silence | title LAST BLOCK / Episode 1 — Part 1]

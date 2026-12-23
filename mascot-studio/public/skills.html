@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Skills</title>
+<link rel="stylesheet" href="/studio.css"><script src="/ui.js"></script><script>if(localStorage.getItem("studio-theme")==="light")document.documentElement.classList.add("light")</script>
+<style>
+  .sk { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .sk > .panel { min-width: 0; }
+  .klist { display: flex; flex-direction: column; margin-top: 12px; max-height: calc(100vh - 210px); overflow-y: auto; }
+  .kgroup { font-size: 12px; color: var(--mute); padding: 12px 10px 6px; }
+  .kitem { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 8px 10px; font-weight: 400; }
+  .kitem:hover { background: var(--card2); }
+  .kitem.on { background: var(--ctl); color: var(--text); border-color: transparent; }
+  .kitem b { display: block; font-weight: 500; font-size: 14px; }
+  .kitem span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--mute); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+  .ed { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 68px; }
+  .edhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .edhead h2 { margin: 0; font-size: 18px; font-weight: 500; }
+  .edhead .where { font-size: 12px; color: var(--mute); padding: 2px 8px; border-radius: 6px; background: var(--ctl); }
+  .edpath { font-size: 12px; color: var(--mute); overflow-wrap: anywhere; margin-top: -6px; }
+  #text { height: calc(100vh - 250px); min-height: 360px; font: 13px/1.6 Consolas, monospace; tab-size: 2; }
+  #msg { font-size: 13px; color: var(--mute); }
+  #msg.ok { color: var(--ok); } #msg.err { color: var(--err); } #msg.dirty { color: var(--accent); }
+  .ed .empty { padding: 64px 0; }
+  @media (max-width: 1000px) { .sk { grid-template-columns: 1fr; } .klist { max-height: 320px; } .ed { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav></nav>
+</header>
+<main class="wrap">
+  <div class="sk">
+    <section class="panel">
+      <div class="toolbar">
+        <input id="q" class="search" type="search" placeholder="Chercher un skill" style="max-width:none">
+        <select id="scope" title="Dossier"><option value="">Tous</option><option value="projet">Projet</option><option value="global">Globaux</option></select>
+      </div>
+      <div class="klist" id="list"><div class="empty">Chargement…</div></div>
+    </section>
+    <section class="panel ed" id="ed"><div class="empty">Choisis un skill à gauche pour le lire ou le modifier.</div></section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const WHERE = { projet: 'Projet', global: 'Global' };
+let ALL = [], cur = null, saved = '', pendingSwitch = null;
+const dirty = () => cur && $('text') && $('text').value !== saved;
+
+async function load() {
+  ALL = await (await fetch('/api/skills/list')).json();
+  draw();
+  const h = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (h.length === 2 && ALL.some((s) => s.scope === h[0] && s.dir === h[1])) open(h[0], h[1]);
+}
+function draw() {
+  const q = $('q').value.trim().toLowerCase(), sc = $('scope').value;
+  const list = ALL.filter((s) => (!sc || s.scope === sc) && (!q || (s.name + ' ' + s.description).toLowerCase().includes(q)));
+  const group = (scope, label) => { const g = list.filter((s) => s.scope === scope).sort((a, b) => a.name.localeCompare(b.name, 'fr')); return g.length ? `<div class="kgroup">${label} · ${g.length}</div>` + g.map((s) => `<button class="kitem${cur && cur.scope === s.scope && cur.dir === s.dir ? ' on' : ''}" data-s="${s.scope}" data-d="${esc(s.dir)}"><b>${esc(s.name)}</b><span>${esc(s.description || 'Pas de description')}</span></button>`).join('') : ''; };
+  $('list').innerHTML = group('projet', 'Skills du projet') + group('global', 'Skills globaux') || '<div class="empty">Aucun skill ne correspond.</div>';
+}
+async function open(scope, dir) {
+  if (dirty() && (pendingSwitch?.scope !== scope || pendingSwitch?.dir !== dir)) {
+    pendingSwitch = { scope, dir };
+    return setMsg('Modifications non enregistrées : clique encore pour les abandonner', 'dirty');
+  }
+  pendingSwitch = null;
+  const s = ALL.find((x) => x.scope === scope && x.dir === dir);
+  const r = await (await fetch(`/api/skills/read?scope=${scope}&dir=${encodeURIComponent(dir)}`)).json();
+  if (r.error) return setMsg(r.error, 'err');
+  cur = s; saved = r.text.replace(/\r\n/g, '\n');
+  history.replaceState(null, '', `#${scope}/${encodeURIComponent(dir)}`);
+  $('ed').innerHTML = `<div class="edhead"><h2>${esc(s.name)}</h2><span class="where">${WHERE[scope]}</span><span class="grow"></span><span id="msg"></span>
+      <button id="bUndo" hidden>Annuler</button><button id="bSave" class="main" disabled title="Ctrl+S">Enregistrer</button></div>
+    <div class="edpath">${esc(r.path)} · modifié le ${new Date(s.mtime).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+    <textarea id="text" spellcheck="false"></textarea>`;
+  $('text').value = saved;
+  $('text').oninput = () => { const d = dirty(); $('bSave').disabled = !d; $('bUndo').hidden = !d; setMsg(d ? 'Non enregistré' : '', d ? 'dirty' : ''); };
+  $('bUndo').onclick = () => { $('text').value = saved; $('text').oninput(); };
+  $('bSave').onclick = save;
+  draw();
+  $('list').querySelector('.kitem.on')?.scrollIntoView({ block: 'nearest' });
+}
+function setMsg(t, cls) { if ($('msg')) { $('msg').textContent = t; $('msg').className = cls || ''; } }
+async function save() {
+  if (!dirty()) return;
+  $('bSave').disabled = true;
+  try {
+    const r = await fetch('/api/skills/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: cur.scope, dir: cur.dir, text: $('text').value }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur');
+    saved = $('text').value; cur.mtime = j.mtime; $('bUndo').hidden = true;
+    setMsg('Enregistré · ancienne version dans _corbeille/skills', 'ok');
+    ALL = await (await fetch('/api/skills/list')).json(); cur = ALL.find((x) => x.scope === cur.scope && x.dir === cur.dir) || cur; draw();
+  } catch (e) { $('bSave').disabled = false; setMsg(e.message, 'err'); }
+}
+$('list').onclick = (e) => { const b = e.target.closest('.kitem'); if (b) open(b.dataset.s, b.dataset.d); };
+$('q').oninput = draw; $('scope').onchange = draw;
+addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && cur) { e.preventDefault(); save(); } });
+addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+load().catch((e) => ($('list').innerHTML = `<div class="empty err">${esc(e.message)}</div>`));
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

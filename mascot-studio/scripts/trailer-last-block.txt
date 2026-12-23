@@ -1,0 +1,106 @@
+# title: Last Block Trailer
+# style: cine
+# cover: Last Block
+# voices: DEX=kokoro-am_eric+jeu, WREN=kokoro-af_nicole
+# cast: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 gearhoodie=#d8433a glasses=1 pants=#2b3350
+# cast: WREN skin=#c88b61 hair=#14110f hoodie=#7a52c9 beanie=#8a8f99 buns=1 lashes=1 moles=1 backpack=#3f6f4f pants=#2f2f3a hidden=1
+# cast: PRUITT zombie=1 robe=1 glasses=1 hoodie=#7e5a8a skin=#9cb08a hair=#bcbcbc shoes=#c9b8d8 hidden=1
+# cast: Z1 zombie=1 hoodie=#5a4a3a skin=#7fbf5a hair=#2a2a20 pants=#3a3f4a hidden=1
+# cast: Z2 zombie=1 hoodie=#6a3a3a skin=#8cc46a hair=#3a3a2a pants=#23232b hidden=1
+# cast: Z3 zombie=1 hoodie=#3f4f5f skin=#74b354 hair=#1a1a1a pants=#4a3f35 hidden=1
+
+// Bande-annonce de la serie LAST BLOCK (~35 s). Emotion : sourire (le gamer sur de lui) -> choc (la ville tombe)
+// -> rire (la barre de vie) -> mystere (Wren) -> peur (la horde, Pruitt) -> titre anime -> « Episode 1 ».
+// Promesse claire en cartons : il a joue a 400 jeux de zombies, il se croit pret, il ne l'est pas.
+
+// 1. Accroche : matin tranquille, il travaille. Carton 1.
+[apartment | city calm | time day | cam medium 3q-back-left DEX look laptop | move push 0.3 | dur 3 | music calm 0.3 | title He played 400 zombie games.]
+@0 DEX at desk
+@0 DEX pose typing
+
+// 2. Il se tourne vers sa camera, sur de lui. Carton 2.
+[cam pov tripod look DEX | rec | dur 3 | title He thinks he is ready.]
+@0 DEX at desk
+@0 DEX face tripod
+@0 DEX pose talk
+DEX (proud): I was born for this.
+
+// 3. Coupe : la ville tombe (helicoptere sur la banque).
+[city smoke | cam fly street-high > 0.8,10,-14 look bank | ease inout | dur 3.5 | music action 0.7]
+@0.3 event heli impact 2
+@0.3 event collapse
+@0 hit riser
+
+// 4. La horde dans la rue
+[city doom | cam fly street-high > street look street-left | ease out | dur 3]
+@0 Z1 show
+@0 Z1 at -7.5,-12.7 90
+@0.1 Z1 shuffle to -2.8,-12.9
+@0 Z2 show
+@0 Z2 at -5,-14.5 80
+@0.2 Z2 shuffle to -1.6,-14.3
+@0 Z3 show
+@0 Z3 at -12.5,-11.0 95
+@0 Z3 shuffle to -8.6,-11.0
+@0.3 sfx zombie-groan
+@0.2 hit braam
+
+// 5. Carton 3 + le gag
+[city doom | cam medium 3q-left DEX | dur 3.2 | shake 0.2 | title He is not.]
+@0 Z1 hide
+@0 Z2 hide
+@0 Z3 hide
+@0 DEX at 1.6,-1.5 30
+@0 DEX gear on
+@0 DEX pose swing
+@0.1 hit whoosh
+@1 DEX pose scared
+DEX (panicked): Where is my health bar?
+
+// 6. La porte vole en eclats
+[cam wide 3q-right DEX look door | dur 2.5 | music silence]
+@0 DEX at 1.6,-1.5 30
+@0 DEX face door
+@0.2 event doorbreak
+@0.25 PRUITT show
+@0.25 PRUITT at door-out
+@0.5 PRUITT shuffle to door-in
+@0.3 DEX pose scared
+
+// 7. Wren : le mystere
+[hall | cam close 3q-left WREN | move push 0.2 | dur 3.5 | music tension 0.4]
+@0 PRUITT hide
+@0 WREN show
+@0 WREN at neighbor
+@0 WREN face hall-end
+@0.2 WREN pose point
+WREN: They follow the noise.
+
+// 8. La sirene, la horde entre dans l'immeuble
+[city doom | cam fly street-high > 0.8,4.5,-17 look entrance | ease out | dur 3.5 | music dread 0.7]
+@0 Z1 show
+@0 Z1 at -6,-12.7 90
+@0.1 Z1 shuffle to entrance
+@0 Z2 show
+@0 Z2 at 5,-14 -90
+@0.1 Z2 shuffle to entrance
+@0 event siren
+@0.4 sfx apoc-crowd
+
+// 9. Pruitt vient vers l'objectif. Coeur. Noir.
+[apartment | cam pov DEX look PRUITT fov 62 | dur 2.6 | music silence]
+@0 Z1 hide
+@0 Z2 hide
+@0 WREN hide
+@0 DEX at room
+@0 PRUITT show
+@0 PRUITT at 3.9,0.5
+@0 PRUITT face DEX
+@0 PRUITT pose zombie
+@0 PRUITT shuffle to DEX speed 1.2 stop 2.6
+@0 hit heartbeat
+@1.8 hit stinger
+
+// 10. Le titre anime, puis l'appel
+[black | dur 4.5 | music silence | title LAST BLOCK / Watch Episode 1: Day Zero]
+@0.3 hit impact

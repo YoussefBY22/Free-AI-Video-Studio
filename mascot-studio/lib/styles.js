@@ -1,7 +1,7 @@
 // Registre unique des styles d'animation : id (valeur de "# style:"), nom affiche, moteur charge par stage.html, variantes, script d'exemple.
 export const STYLES = [
   { id: 'blocks', name: 'Blocs 3D', engine: '/engine.js', variants: [], example: 'exemple_balise.txt' },
-  { id: 'stick', name: 'Stickman', engine: '/stick.js', variants: ['paper', 'tv', 'dark', 'meme'], example: 'exemple_stick.txt' },
+  { id: 'stick', name: 'Stickman', engine: '/stick.js', variants: ['paper', 'tv', 'dark', 'meme', 'pro'], example: 'exemple_stick.txt' },
   { id: 'motion', name: 'Motion design', engine: '/motion.js', variants: [], example: 'exemple_motion.txt' },
   { id: 'board', name: 'Tableau blanc', engine: '/board.js', variants: [], example: 'exemple_board.txt' },
   { id: 'toon', name: 'Cartoon années 30', engine: '/toon.js', variants: ['color'], example: 'exemple_toon.txt' },

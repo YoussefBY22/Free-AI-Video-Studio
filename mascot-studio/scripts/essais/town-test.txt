@@ -1,0 +1,10 @@
+# title: Town test
+# style: cine
+# voice: off
+# sign: LAST BLOCK / MAIN STREET
+
+[town | clock 6:20 | speed 40 | view wide center | dur 4 | music wonder 0.4]
+[town | clock 7:10 | speed 24 | view oblique avenue | dur 4]
+[town | clock 7:30 | speed 8 | view dive crossing | dur 5]
+[town | clock 7:45 | speed 24 | view topdown station | dur 4]
+[town | clock 8:00 | speed 40 | view rise center | dur 4 | fade-out]

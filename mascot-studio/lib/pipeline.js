@@ -10,6 +10,7 @@ import { findVoice, unknownVoiceMessage } from './voices.js';
 import { direct } from './director.js';
 import { isS2, buildSilent2 } from './silent2.js';
 import { isCine, buildCine } from './cine.js';
+import { parseLigne, jouer, recoller, sansBalises, pourEmotion } from './jeu.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = path.join(ROOT, 'output');
@@ -18,6 +19,10 @@ export const SOUNDS = path.resolve(ROOT, '..', 'sounds');
 const CLONE_PY = path.join(ROOT, 'voice-env', 'Scripts', 'python.exe');
 const CLONE_REF = path.join(ROOT, 'voice', 'moi.wav');
 export const cloneReady = () => fs.existsSync(CLONE_PY) && fs.existsSync(CLONE_REF);
+// voix Voicebox (Chatterbox Turbo) : memes Python que la voix clonee + poids dans _outils/voicebox_models
+export const voiceboxReady = () => fs.existsSync(CLONE_PY) && fs.existsSync(path.join(ROOT, '..', '_outils', 'voicebox_models', 'chatterbox-turbo', 't3_turbo_v1.safetensors'));
+// retire les balises [laugh] [sigh] [angry]... du texte affiche (sous-titres)
+const sansTags = (t) => String(t || '').replace(/\[[a-z ]{3,16}\]/gi, ' ').replace(/\s+/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim();
 // sons : dossier sounds (tes mp3), sounds/sfx (bruitages importes) et sounds/music (musiques de fond)
 const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
 const lookup = (dirs, name) => {
@@ -86,15 +91,27 @@ async function speak(dir, sb, lines, warnings, prefix = 'l') {
     const buddy = sb.cast[l.speaker]?.type === 'buddy';
     // les points de suspension font echouer la voix en ligne : on les dit comme une virgule
     const spoken = l.text.replace(/\s*(\.{2,}|…)\s*/g, ', ').replace(/^[,\s]+|[,\s]+$/g, '') || l.text;
+    // jeu d'acteur : personnage marque « +jeu », ou replique avec des mots balises {cri: ...}
+    const jeu = (l.speaker === 'NARRATOR' ? sb.narratorJeu : sb.cast[l.speaker]?.jeu) || /\{[^{}]*\}/.test(l.jeuSrc || l.text);
+    if (jeu) {
+      l.jeuSrc = l.jeuSrc || l.text; l.text = sansBalises(l.jeuSrc) || l.text;
+      return { i, jeu: true, src: l.jeuSrc, base: l.voix || pourEmotion(l.emotion), voiceKey, out: path.join(dir, `${prefix}${i}.wav`) };
+    }
     if (voiceKey === 'moi') {
       if (cloneReady()) return { i, text: spoken, clone: true, exaggeration: { happy: 0.7, surprised: 0.75, angry: 0.7, tired: 0.35, sad: 0.35 }[l.emotion] || 0.5, out: path.join(dir, `${prefix}${i}.wav`) };
       throw new Error("La voix clonée « moi » n'est pas installée sur ce PC (dossier voice-env ou voice/moi.wav absent). Choisis une autre voix.");
+    }
+    if (fv.engine === 'voicebox') {
+      // Voicebox (Chatterbox Turbo) : les balises [laugh], [sigh], [angry]... restent dans le texte dit ; les sous-titres n'affichent que les mots
+      if (!voiceboxReady()) throw new Error("Voicebox n'est pas installé sur ce PC (dossier _outils/voicebox_models ou voice-env absent). Choisis une autre voix.");
+      l.vbSrc = l.vbSrc || l.text.replace(/\s+/g, ' ').trim(); l.text = sansTags(l.vbSrc) || l.text;
+      return { i, voicebox: true, text: l.vbSrc, voice: fv.shortName, emotion: l.emotion, out: path.join(dir, `${prefix}${i}.wav`) };
     }
     if (fv.engine === 'kokoro') return { i, text: spoken, kokoro: true, voice: fv.shortName, speed: +(1 + parseFloat(rate) / 100).toFixed(2), out: path.join(dir, `${prefix}${i}.wav`) };
     return { i, text: spoken, voice: fv.shortName, rate, pitch: buddy ? '+12Hz' : pitch, out: path.join(dir, `${prefix}${i}.mp3`) };
   }).filter(Boolean);
   let res = {};
-  const cloneJobs = jobs.filter((j) => j.clone), kokoroJobs = jobs.filter((j) => j.kokoro), edgeJobs = jobs.filter((j) => !j.clone && !j.kokoro);
+  const jeuJobs = jobs.filter((j) => j.jeu), cloneJobs = jobs.filter((j) => j.clone), kokoroJobs = jobs.filter((j) => j.kokoro), vbJobs = jobs.filter((j) => j.voicebox), edgeJobs = jobs.filter((j) => !j.clone && !j.kokoro && !j.jeu && !j.voicebox);
   const runErr = {};   // raison globale d'echec par moteur (le script Python n'a meme pas rendu de resultat)
   if (cloneJobs.length) {
     // ta voix : Chatterbox dit chaque replique (lent : plusieurs fois la duree du texte), puis Whisper retrouve l'instant de chaque mot
@@ -112,6 +129,46 @@ async function speak(dir, sb, lines, warnings, prefix = 'l') {
         for (const j of okJobs) res[String(j.i)].words = heard[String(j.i)] || [];
       }
     } catch (e) { runErr.clone = 'voix clonée indisponible : ' + e.message.slice(-160); }
+    for (const f of [jf, of, af]) { try { fs.unlinkSync(f); } catch {} }
+  }
+  if (jeuJobs.length) {
+    // jeu d'acteur : Chatterbox rejoue chaque morceau avec son expression (une seule fois par voix), on recolle, puis Whisper minute les mots
+    const tmp = path.join(dir, '_jeu'); fs.mkdirSync(tmp, { recursive: true });
+    const af = path.join(tmp, 'align.json'), jf = path.join(tmp, 'align_jobs.json');
+    try {
+      for (const vk of [...new Set(jeuJobs.map((j) => j.voiceKey))]) {
+        const mine = jeuJobs.filter((j) => j.voiceKey === vk);
+        const parts = mine.map((j) => ({ j, ...parseLigne(j.src, j.base) }));
+        for (const x of parts) for (const w of x.warns) warnings.push(`Réplique « ${x.j.src.slice(0, 30)}… » : ${w}`);
+        const files = await jouer(vk, parts.flatMap((x) => x.segs), tmp);
+        let n = 0;
+        for (const x of parts) { await recoller(files.slice(n, n + x.segs.length), x.j.out); n += x.segs.length; res[String(x.j.i)] = { ok: true }; }
+      }
+      fs.writeFileSync(jf, JSON.stringify(jeuJobs.map((j) => ({ i: j.i, wav: j.out, text: sansBalises(j.src) }))));
+      try {
+        await run('python', [path.join(ROOT, 'align.py'), '--batch', jf, af, '4']);
+        const heard = JSON.parse(fs.readFileSync(af, 'utf8'));
+        for (const j of jeuJobs) if (res[String(j.i)]) res[String(j.i)].words = heard[String(j.i)] || [];
+      } catch {}
+    } catch (e) { runErr.jeu = "jeu d'acteur indisponible : " + e.message.slice(-200); }
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  if (vbJobs.length) {
+    // Voicebox : Chatterbox Turbo dit chaque replique (balises comprises), puis Whisper retrouve l'instant de chaque mot
+    const threads = { eco: 3, balanced: 6, max: 12 }[powerModes().mode] || 6;
+    const jf = path.join(dir, 'vb_jobs.json'), of = path.join(dir, 'vb_out.json'), af = path.join(dir, 'vb_align.json');
+    fs.writeFileSync(jf, JSON.stringify(vbJobs));
+    try {
+      await run(CLONE_PY, [path.join(ROOT, 'voicebox_tts.py'), jf, of, String(threads)]);
+      Object.assign(res, JSON.parse(fs.readFileSync(of, 'utf8')));
+      const okJobs = vbJobs.filter((j) => res[String(j.i)]?.ok);
+      if (okJobs.length) {
+        fs.writeFileSync(jf, JSON.stringify(okJobs.map((j) => ({ i: j.i, wav: j.out, text: sansTags(j.text) }))));
+        await run('python', [path.join(ROOT, 'align.py'), '--batch', jf, af, String(Math.min(threads, 4))]);
+        const heard = JSON.parse(fs.readFileSync(af, 'utf8'));
+        for (const j of okJobs) res[String(j.i)].words = heard[String(j.i)] || [];
+      }
+    } catch (e) { runErr.voicebox = 'voix Voicebox indisponible : ' + e.message.slice(-200); }
     for (const f of [jf, of, af]) { try { fs.unlinkSync(f); } catch {} }
   }
   if (edgeJobs.length) {
@@ -139,13 +196,20 @@ async function speak(dir, sb, lines, warnings, prefix = 'l') {
     const r = res[String(job.i)];
     l.file = job.out;
     if (!r?.ok || !fs.existsSync(job.out) || fs.statSync(job.out).size < 200) {
-      const reason = r?.error || runErr[job.clone ? 'clone' : job.kokoro ? 'kokoro' : 'edge'] || 'aucun son produit';
-      failed.push(`réplique « ${l.text.slice(0, 40)}${l.text.length > 40 ? '…' : ''} » (voix ${job.clone ? 'moi' : job.voice}) : ${why(reason)}`);
+      const reason = r?.error || runErr[job.jeu ? 'jeu' : job.clone ? 'clone' : job.kokoro ? 'kokoro' : job.voicebox ? 'voicebox' : 'edge'] || 'aucun son produit';
+      failed.push(`réplique « ${l.text.slice(0, 40)}${l.text.length > 40 ? '…' : ''} » (voix ${job.clone ? 'moi' : job.jeu ? job.voiceKey + ' jouée' : job.voicebox ? 'voicebox-' + job.voice : job.voice}) : ${why(reason)}`);
       continue;
     }
     l.dur = await duration(l.file);
+    if (job.voicebox && r.words?.length) {   // Voicebox repete parfois la fin de la phrase (« friendly firm » dit deux fois) : on coupe apres le dernier mot du script
+      const nOrig = l.text.replace(/\[[a-z ]+\]/gi, ' ').split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length, ws = r.words;
+      let endAt = null;
+      if (ws.length > nOrig && nOrig > 0) { const norm = (x) => String(x.w || x).toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); const extra = ws.slice(nOrig).map(norm), tail = ws.slice(0, nOrig).slice(-extra.length - 2).map(norm); if (extra.every((x) => tail.includes(x))) { endAt = ws[nOrig - 1].e; r.words = ws.slice(0, nOrig); } }
+      else if (l.dur > ws[ws.length - 1].e + 1.0) endAt = ws[ws.length - 1].e;
+      if (endAt != null) { const tmp = job.out.replace(/\.wav$/i, '.cut.wav'); try { await run('ffmpeg', ['-y', '-v', 'error', '-i', job.out, '-t', (endAt + 0.3).toFixed(3), '-af', `afade=t=out:st=${(endAt + 0.15).toFixed(3)}:d=0.15`, tmp]); fs.renameSync(tmp, job.out); l.dur = await duration(job.out); l.tailCut = true; } catch {} }
+    }
     l.rel = r.words?.length ? r.words : spreadWords(l.text, l.dur);
-    if (job.clone) { l.cloned = true; if (l.rel.length !== l.text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length) l.rel = spreadWords(l.text, l.dur); }   // mots entendus differents du script : on repartit
+    if (job.clone || job.jeu || job.voicebox) { l.cloned = !!job.clone; if (job.jeu) l.joue = true; if (l.rel.length !== l.text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length) l.rel = spreadWords(l.text, l.dur); }   // mots entendus differents du script : on repartit
     // on reprend l'orthographe du script (ponctuation, majuscules) quand le decoupage en mots coincide
     const orig = l.text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
     if (orig.length === l.rel.length) l.rel = l.rel.map((w, k) => ({ ...w, w: orig[k] }));
@@ -155,11 +219,28 @@ async function speak(dir, sb, lines, warnings, prefix = 'l') {
   return { jobs, res, fallback, cloned: cloneJobs.filter((j) => res[String(j.i)]?.ok).length, seconds: (Date.now() - t0) / 1000 };
 }
 
+// Controles automatiques du texte dit : mots repetes par erreur, phrase coupee en deux repliques, silence au milieu d'une phrase
+function speechChecks(sb, warnings) {
+  const norm = (t) => String(t).toLowerCase().replace(/\[[a-z ]+\]/g, ' ').replace(/[^\p{L}\p{N}'\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  const L = sb.lines;
+  for (let i = 0; i < L.length; i++) {
+    const a = norm(L[i].text);
+    for (let n = 2; n <= 4 && 2 * n <= a.length; n++) for (let k = 0; k + 2 * n <= a.length; k++) if (a.slice(k, k + n).join(' ') === a.slice(k + n, k + 2 * n).join(' ') && n > 1) { warnings.push(`REPETITION dans une replique : « ${a.slice(k, k + n).join(' ')} » dit deux fois de suite (${L[i].text.slice(0, 50)}).`); k = a.length; n = 9; }
+    if (i + 1 < L.length) {
+      const b = norm(L[i + 1].text);
+      for (let n = Math.min(4, a.length, b.length); n >= 2; n--) if (a.slice(-n).join(' ') === b.slice(0, n).join(' ')) { warnings.push(`REPETITION entre deux repliques : « ${b.slice(0, n).join(' ')} » est dit a la fin de la replique ${i + 1} puis au debut de la suivante${L[i + 1].check != null ? ' (ligne automatique de liste)' : ''}.`); break; }
+    }
+    const rel = L[i].rel || [];
+    for (let k = 1; k < rel.length; k++) if (rel[k].s - rel[k - 1].e > 0.55 && !/[.!?,;:]$/.test(String(rel[k - 1].w))) { warnings.push(`SILENCE au milieu d'une phrase (${(rel[k].s - rel[k - 1].e).toFixed(1)} s) apres « ${rel[k - 1].w} » dans : ${L[i].text.slice(0, 50)}.`); break; }
+  }
+}
+
 // Minutage : place chaque replique (qui a deja l.dur et l.rel), chaque plan et les bruitages automatiques.
 function timeline(sb, warnings) {
-  let t = 0.25, prevShot = sb.lines[0]?.shot;
+  let t = sb.brand ? 0.62 : 0.25, prevShot = sb.lines[0]?.shot;   // chaine : la 1re replique part apres le son du titre
   for (const l of sb.lines) {
     if (l.shot !== prevShot) { t += 0.14; prevShot = l.shot; }
+    if (l.pauseBefore) t += l.pauseBefore;   // balise [pause X]
     l.start = +t.toFixed(3); l.end = +(t + l.dur).toFixed(3);
     l.words = l.rel.map((w) => ({ w: w.w, s: +(l.start + w.s).toFixed(3), e: +(l.start + w.e).toFixed(3) }));
     t = l.end + 0.16;
@@ -169,13 +250,13 @@ function timeline(sb, warnings) {
   sb.shots.forEach((s, i) => {
     const mine = sb.lines.filter((l) => l.shot === i);
     if (shift) { for (const l of mine) { l.start += shift; l.end += shift; for (const w of l.words) { w.s += shift; w.e += shift; } } }
-    if (!mine.length) shift += 1.5;
+    if (!mine.length) shift += s.hold || 1.5;
   });
   let cursor = 0;
   sb.shots.forEach((s, i) => {
     const mine = sb.lines.filter((l) => l.shot === i);
     s.start = +cursor.toFixed(3);
-    s.end = +(mine.length ? mine[mine.length - 1].end + 0.1 : cursor + 1.5).toFixed(3);
+    s.end = +(mine.length ? mine[mine.length - 1].end + 0.1 : cursor + (s.hold || 1.5)).toFixed(3);
     cursor = s.end;
   });
   sb.duration = +(cursor + 0.6).toFixed(3);
@@ -184,7 +265,7 @@ function timeline(sb, warnings) {
   // bruitages : ceux du script, plus un clic par element coche, un ding par notification, une piece par compteur
   const sfx = [];
   const addSfx = (name, at, volume = 0.55) => {
-    const file = findSound(name);
+    const file = findSound(name === 'riser' ? 'jeu-high-up' : name);
     if (file) sfx.push({ file, at: Math.max(0, at), volume });
     else if (!warnings.some((w) => w.includes(`"${name}"`))) warnings.push(`Bruitage "${name}" introuvable dans le dossier sounds.`);
   };
@@ -216,7 +297,27 @@ function timeline(sb, warnings) {
       }
     }
   });
+  if (sb.brand && !sb.sfxOff) proSounds(sb, addSfx);   // chaine : sons discrets (whoosh, pop, ding)
+  if (sb.brand) for (const f of sfx) if (f.volume <= 0.6 && sb.lines.some((l) => f.at < l.end && f.at + 0.7 > l.start)) f.volume = +(f.volume * 0.25).toFixed(3);   // sons automatiques : -12 dB quand la voix parle
   sb.sfxAuto = sfx;
+}
+
+// Sons automatiques du style "stick pro" : whoosh a chaque changement de plan, pop quand un element apparait, ding sur un chiffre. Volumes bas.
+function proSounds(sb, addSfx) {
+  const parts = (a) => String(a || '').split(';').map((x) => x.trim()).filter(Boolean);
+  sb.shots.forEach((s, i) => {
+    const dur = s.end - s.start, n = parts(s.sceneArg).length, a = s.start;
+    if (s.scene === 'outro') {
+      addSfx('whoosh', a + 0.02, 0.4); addSfx('pop', a + 0.2, 0.5); addSfx('pop', a + 0.95, 0.45); addSfx('click', a + 1.6, 0.5); addSfx('ding-confirmation-002', a + 1.75, 0.45);
+      return;
+    }
+    if (i > 0) addSfx('whoosh', a + 0.02, 0.3);
+    if (s.scene === 'stat' || s.scene === 'ring') addSfx('ding-confirmation-001', a + 0.25 + Math.max(0.8, Math.min(1.7, dur - 1)) * 0.95, 0.45);
+    else if (s.scene === 'bars') for (let k = 0; k < Math.min(5, n); k++) addSfx('pop', a + 0.3 + k * 0.22, 0.4);
+    else if (s.scene === 'list' || s.scene === 'icons' || s.scene === 'flow' || s.scene === 'cycle' || s.scene === 'mix') { const st = Math.max(0.3, (dur - 0.8) / (n + 0.3)); for (let k = 0; k < Math.min(6, n); k++) addSfx('pop', a + 0.2 + k * st, 0.4); }
+    else if (s.scene === 'versus') { addSfx('pop', a + 0.15, 0.4); addSfx('pop', a + Math.min(1.2, dur * 0.35) + 0.15, 0.4); }
+    else if (s.scene === 'headline' || s.scene === 'big' || s.scene === 'redflag') addSfx('pop', a + 0.25, 0.4);
+  });
 }
 
 // Avant d'ecrire le plan de tournage : on ne garde que le chemin du fichier audio de chaque replique.
@@ -345,7 +446,7 @@ export async function build(script, log = () => {}, opts = {}) {
     else voiced = await speak(dir, sb, sb.lines, warnings);
   } catch (e) { fs.rmSync(dir, { recursive: true, force: true }); throw e; }   // pas de projet a moitie fait
   const { jobs, res, fallback, cloned, seconds: voiceSeconds } = voiced;
-  timeline(sb, warnings);
+  timeline(sb, warnings); speechChecks(sb, warnings);
 
   log('Montage audio...');
   settle(dir, sb);
@@ -355,7 +456,7 @@ export async function build(script, log = () => {}, opts = {}) {
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({
     id, title: sb.title, style: sb.style || 'blocks', created: Date.now(), duration: sb.duration, lines: sb.lines.length, shots: sb.shots.length,
     script_by: opts.by || 'toi',
-    voice: vocal ? { by: `vocal déjà fait « ${vocal.name} » (voix ${vocal.voice}), rien synthétisé`, seconds: 0, lines: sb.lines.length, cached: 0, fallback: 0, vocal: vocal.id, vocalName: vocal.name, vocalVoice: vocal.voice } : { by: cloned ? `ta voix clonée (Chatterbox, sur ton PC) pour ${cloned} réplique(s) sur ${jobs.length}` : jobs.length && jobs.every((j) => j.kokoro) ? 'Kokoro (voix locale, sur ton PC)' : jobs.some((j) => j.kokoro) ? 'edge-tts (en ligne) et Kokoro (sur ton PC)' : 'edge-tts (service en ligne gratuit)', seconds: +voiceSeconds.toFixed(1), lines: jobs.length, cached: Object.values(res).filter((r) => r.cached).length, fallback },
+    voice: vocal ? { by: `vocal déjà fait « ${vocal.name} » (voix ${vocal.voice}), rien synthétisé`, seconds: 0, lines: sb.lines.length, cached: 0, fallback: 0, vocal: vocal.id, vocalName: vocal.name, vocalVoice: vocal.voice } : { by: cloned ? `ta voix clonée (Chatterbox, sur ton PC) pour ${cloned} réplique(s) sur ${jobs.length}` : jobs.length && jobs.every((j) => j.voicebox) ? 'Voicebox (Chatterbox Turbo, sur ton PC)' : jobs.some((j) => j.voicebox) ? 'Voicebox (sur ton PC) et autres voix' : jobs.length && jobs.every((j) => j.kokoro) ? 'Kokoro (voix locale, sur ton PC)' : jobs.some((j) => j.kokoro) ? 'edge-tts (en ligne) et Kokoro (sur ton PC)' : 'edge-tts (service en ligne gratuit)', seconds: +voiceSeconds.toFixed(1), lines: jobs.length, cached: Object.values(res).filter((r) => r.cached).length, fallback },
     build_seconds: +((Date.now() - tBuild) / 1000).toFixed(1), renders: [],
   }, null, 1));
   return { id, duration: sb.duration, warnings, lines: sb.lines.length, shots: sb.shots.length };
@@ -433,7 +534,7 @@ export async function edit(id, op = {}) {
     const text = cleanText(op.text ?? l.text);
     if (!text) throw new Error('Le texte de la voix est vide.');
     const oldEnd = l.end, oldDur = l.dur;
-    l.text = text; delete l.own; setVoice(l, op.voice); setSound(l);
+    l.text = text; delete l.own; delete l.jeuSrc; delete l.vbSrc; setVoice(l, op.voice); setSound(l);
     voiced = await speak(dir, sb, [l], warnings, prefix);
     pivot = { shot: sb.shots[l.shot], at: oldEnd, delta: l.dur - oldDur };
     done = 'Voix refaite';
@@ -472,7 +573,7 @@ export async function edit(id, op = {}) {
     byWho = `ta voix + Whisper en ${heardAll.seconds} s (sur ton PC, 0 token)`;
   } else throw new Error('Retouche inconnue.');
 
-  timeline(sb, warnings);
+  timeline(sb, warnings); speechChecks(sb, warnings);
   // les sons, coupes et sous-titres libres suivent le plan dans lequel ils etaient ; ceux d'un plan supprime disparaissent
   const map = (t) => {
     if (t >= oldDuration - 1e-6) return sb.duration;
@@ -652,6 +753,7 @@ export const sacredSign = (sb) => { const v = sb.shots.filter((s) => s.scene ===
 // Rendu partiel : chaque plan devient un petit fichier garde dans cache/seg. Un plan qui n'a pas change
 // (meme image, meme texte, meme instant, meme code) est repris tel quel ; seuls les plans modifies sont redessines.
 const SEG = path.join(ROOT, 'cache', 'seg');
+const PERF = { draw: 0, shot: 0, n: 0 };   // chronometre du rendu (dessin vs capture), affiche en fin de rendu
 export async function render(id, { quality = 'draft', port, onProgress = () => {}, workers, cover } = {}) {
   const dir = path.join(OUT, id);
   const sb = JSON.parse(fs.readFileSync(path.join(dir, 'storyboard.json'), 'utf8'));
@@ -668,10 +770,10 @@ export async function render(id, { quality = 'draft', port, onProgress = () => {
   fs.mkdirSync(SEG, { recursive: true });
   for (const f of fs.readdirSync(SEG)) {   // menage : segments non utilises depuis 7 jours, ou restes d'un rendu interrompu
     const p = path.join(SEG, f);
-    try { if (f.includes('.part.') || Date.now() - fs.statSync(p).mtimeMs > 7 * 864e5) fs.unlinkSync(p); } catch {}
+    try { if (f.includes('.part.') || Date.now() - fs.statSync(p).mtimeMs > 2 * 864e5) fs.unlinkSync(p); } catch {}
   }
-  const stamp = ['engine.js', 'stick.js', 'motion.js', 'board.js', 'toon.js', 'story.js', 'silent.js', 'silent2.js', 'silent2/scene.js', 'silent2/sets2.js', 'silent2/chars2.js', 'silent2/props2.js', 'silent2/poses2.js', 'silent2/ink.js', 'silent2/figure.js', 'silent2/heads.js', 'silent2/cards.js', 'silent2/film.js', 'silent2/redraw.js', 'pixel.js', 'diorama.js', 'cinema.js', 'cine.js', 'cine/world.js', 'cine/actors.js', 'cine/director.js', 'hud.js', 'stage.html'].map((f) => { try { return Math.round(fs.statSync(path.join(ROOT, 'public', f)).mtimeMs); } catch { return 0; } }).join('|');
-  const common = JSON.stringify([sb.cast, sb.style || 'blocks', sb.title, quality, fps, stamp, ...(sb.look ? [sb.look] : []), ...(sb.variant ? [sb.variant] : [])]);
+  const stamp = ['engine.js', 'stick.js', 'motion.js', 'board.js', 'toon.js', 'story.js', 'silent.js', 'silent2.js', 'silent2/scene.js', 'silent2/sets2.js', 'silent2/chars2.js', 'silent2/props2.js', 'silent2/poses2.js', 'silent2/ink.js', 'silent2/figure.js', 'silent2/heads.js', 'silent2/cards.js', 'silent2/film.js', 'silent2/redraw.js', 'pixel.js', 'diorama.js', 'cinema.js', 'cine.js', 'cine/world.js', 'cine/actors.js', 'cine/director.js', 'cine/town/town.js', 'hud.js', 'world.js', 'stage.html'].map((f) => { try { return Math.round(fs.statSync(path.join(ROOT, 'public', f)).mtimeMs); } catch { return 0; } }).join('|');
+  const common = JSON.stringify([sb.cast, sb.style || 'blocks', sb.title, quality, fps, stamp, ...(sb.look ? [sb.look] : []), ...(sb.variant ? [sb.variant] : []), ...(sb.brand ? [sb.brand] : [])]);   // la marque (nom, logo) change l'image : elle fait partie de la clé du cache
   const shots = sb.shots.map((s, i) => {
     const frames = [];
     const a = Math.ceil(s.start * fps - 1e-6), b = i === sb.shots.length - 1 ? total : Math.ceil(s.end * fps - 1e-6);
@@ -714,8 +816,13 @@ export async function render(id, { quality = 'draft', port, onProgress = () => {
         if (stageErr) throw new Error('Scene : ' + stageErr);
         // controle automatique du style (cine : camera dans un objet, objet devant l'objectif, meuble traverse), une seule fois
         if (!checked && (checked = true) && await page.evaluate('typeof window.CHECK === "function"')) {
-          try { for (const c of await page.evaluate(() => window.CHECK())) overflow.push({ shot: c.shot - 1, what: `${c.what} vers ${c.t} s` }); } catch (e) { console.log('controle : ' + e.message); }
+          let grave = [];
+          try { for (const c of await page.evaluate(() => window.CHECK())) { overflow.push({ shot: c.shot - 1, what: `${c.what} vers ${c.t} s` }); if (c.grave) grave.push(`plan ${c.shot}, ${c.what} vers ${c.t} s`); } } catch (e) { console.log('controle : ' + e.message); }
+          // 09/12 : une faute physique (meuble ou voiture traverse, personnages superposes, course sur place, voitures qui se chevauchent)
+          // bloque le rendu final. Le brouillon passe pour qu'on voie. Contournement volontaire seulement : CINE_FORCE=1.
+          if (grave.length && quality === 'final' && process.env.CINE_FORCE !== '1') throw new Error(`Rendu final refuse, ${grave.length} faute(s) physique(s) : ` + grave.slice(0, 20).join(' | '));
         }
+        let cdp = null;
         while (queue.length) {
           const shot = queue.shift(), tmp = shot.file.replace(/\.mp4$/, '.part.mp4');
           const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...enc, '-pix_fmt', 'yuv420p', '-an', tmp], { windowsHide: true });
@@ -725,12 +832,12 @@ export async function render(id, { quality = 'draft', port, onProgress = () => {
           const closed = new Promise((resolve, reject) => { ff.on('error', reject); ff.on('close', (c) => (c === 0 ? resolve() : reject(new Error('ffmpeg : ' + ffErr.slice(-400))))); });
           try {
             for (const f of shot.frames) {
-              await page.evaluate((t) => window.renderAt(t), f / fps);
+              const tA = Date.now(); await page.evaluate((t) => window.renderAt(t), f / fps); PERF.draw += Date.now() - tA;
               if (f === shot.frames[shot.frames.length >> 1]) {
                 const out = await page.evaluate(() => [...document.querySelectorAll('#caption, #overlays .ov')].filter((el) => { let r = el.getBoundingClientRect(); if (el.id === 'caption') { const g = document.createRange(); g.selectNodeContents(el); r = g.getBoundingClientRect(); } return el.textContent.trim() && +getComputedStyle(el).opacity > 0.5 && (r.left < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2 || r.top < -2); }).map((el) => (el.id === 'caption' ? 'le sous-titre' : 'une incrustation') + ' « ' + el.textContent.trim().slice(0, 30) + ' »'));
                 for (const what of out) overflow.push({ shot: shot.i, what });
               }
-              const buf = await page.screenshot({ type: 'jpeg', quality: 93, optimizeForSpeed: true });
+              const tB = Date.now(); let buf; if (process.env.CAPTURE !== 'cdp') buf = await page.screenshot({ type: 'jpeg', quality: 93, optimizeForSpeed: true }); else { /* capture puppeteer par defaut (mesure du 09/12 : 185 ms contre 757 ms en appel direct) */ cdp ||= await page.createCDPSession(); buf = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92, optimizeForSpeed: true, fromSurface: true })).data, 'base64'); } PERF.shot += Date.now() - tB; PERF.n++;   // capture directe (sans la couche puppeteer)
               if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
               if (++done % 10 === 0) onProgress((done / todoFrames) * 0.97);
             }
@@ -747,6 +854,7 @@ export async function render(id, { quality = 'draft', port, onProgress = () => {
       }
     };
     await Promise.all(Array.from({ length: n }, () => work()));
+    if (PERF.n) console.log(`  temps par image : dessin ${(PERF.draw / PERF.n).toFixed(0)} ms, capture ${(PERF.shot / PERF.n).toFixed(0)} ms (${PERF.n} images, ${n} navigateur(s))`);
   }
   // couverture au debut : l'image fixe occupe les 0,15 premieres secondes ; le son (et tout le reste) commence juste apres, donc les sous-titres restent cales sur la voix
   const coverOn = sb.coverStart !== false && !!(cover ?? sb.coverStart ?? quality === 'final') && shots.length > 0;

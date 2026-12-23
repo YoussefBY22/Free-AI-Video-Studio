@@ -3,104 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio</title>
-<link rel="stylesheet" href="/studio.css">
+<title>Studio — Tableau de bord</title>
+<link rel="stylesheet" href="/studio.css"><script src="/ui.js"></script><script src="/conso.js"></script><script>if(localStorage.getItem("studio-theme")==="light")document.documentElement.classList.add("light")</script>
+<style>
+  .dgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .dgrid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .dgrid, .dgrid3 { grid-template-columns: 1fr; } }
+  @media (min-width: 701px) and (max-width: 1100px) { .dgrid3 { grid-template-columns: 1fr 1fr; } .dgrid3 > :last-child { grid-column: 1 / -1; } }
+  .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: -4px 0 16px; }
+  .big b { font-size: 32px; font-weight: 600; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .big b small { font-size: 16px; font-weight: 500; color: var(--mute); margin-left: 6px; }
+  .big .stat-f { font-size: 12px; }
+  .todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .todo li + li { border-top: 1px solid var(--line2); }
+  .todo a, .todo .ti { display: flex; align-items: center; gap: 12px; padding: 10px 4px; text-decoration: none; color: var(--text); font-size: 13.5px; border-radius: 8px; }
+  .todo a:hover { background: var(--card2); }
+  .todo .ic { color: var(--mute); }
+  .todo .grave .ic { color: var(--warn); }
+  .todo span { flex: 1; min-width: 0; }
+  .todo b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .todo .ok { color: var(--mute); font-size: 13px; padding: 10px 4px; display: flex; align-items: center; gap: 8px; }
+  .todo .ok .ic { color: var(--ok); }
+  .rec { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 700px) { .rec { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .rec { gap: 8px; } }
+  .rec a { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--text); min-width: 0; }
+  .rec .th { aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: #000; border: 1px solid var(--line2); }
+  .rec a:hover .th { border-color: var(--line); }
+  .rec .th img, .rec .th video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rec .t { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rec .m { font-size: 12px; color: var(--mute); margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .disk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .disk-top b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hist summary { list-style: none; display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 14px; }
+  .hist summary::-webkit-details-marker { display: none; }
+  .hist summary .ic { color: var(--mute); transition: transform .15s var(--ease); }
+  .hist[open] summary .ic { transform: rotate(180deg); }
+  .hist summary .n { font-weight: 400; color: var(--mute); font-size: 13px; }
+  .hist details { margin: 0; }
+  .detail-list { display: flex; flex-direction: column; }
+  .detail-list a, .detail-list div.dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 10px 4px; border-top: 1px solid var(--line2); text-decoration: none; color: var(--text); font-size: 13.5px; }
+  .detail-list a:hover { background: var(--card2); }
+  .detail-list small { grid-column: 1 / -1; color: var(--mute); font-size: 12px; }
+  .detail-list .conso { margin: 0; grid-column: 1 / -1; }
+</style>
 </head>
 <body>
-<header>
-  <h1>Studio</h1>
-  <nav><a href="/" class="on">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
-</header>
-<main class="wrap">
-  <div class="kpis" id="kpis"></div>
-  <div class="panel" id="pending" hidden style="margin:10px 0"></div>
-
-  <div class="home">
-    <a href="/mascotte">
-      <h2>Vidéos animées</h2>
-      <div class="mute">Un script en anglais devient un short animé avec voix et sous-titres. Trois styles : blocs 3D, stickman et motion design.</div>
-      <ul>
-        <li>Voix, animation et rendu : sur ton ordinateur, 0 token</li>
-        <li>Claude ne sert que si tu lui demandes d'écrire le script</li>
-        <li>Éditeur : coupes, sons, sous-titres</li>
-      </ul>
-    </a>
-    <a href="/clipping">
-      <h2>Clipping</h2>
-      <div class="mute">Une longue vidéo devient plusieurs clips verticaux sous-titrés.</div>
-      <ul>
-        <li>Téléchargement, transcription, montage : sur ton ordinateur, 0 token</li>
-        <li>Choix des moments : Claude (tokens), ou toi à la main</li>
-        <li>Éditeur : aperçu instantané, coupe au mot près, sons, intro et outro</li>
-      </ul>
-    </a>
+<header><h1>Studio</h1><nav></nav></header>
+<main class="wrap" id="dash">
+  <div id="dHead"></div>
+  <div class="stats" id="dStats"></div>
+  <div class="dgrid">
+    <section class="panel" id="dCurve"></section>
+    <section class="panel" id="dChan"></section>
   </div>
-
-  <div class="home quick" id="quick">
-    <a href="/voix"><h2>Voix</h2><div class="mute"><b id="qVoices">…</b> voix disponibles</div></a>
-    <a href="/chaines"><h2>Chaînes</h2><div class="mute"><b id="qAcc">…</b> comptes suivis</div></a>
-    <a href="/publier"><h2>Publier</h2><div class="mute"><b id="qPub">…</b> à valider</div></a>
+  <section class="panel" id="dDay" hidden></section>
+  <div class="dgrid3">
+    <section class="panel" id="dTodo"></section>
+    <section class="panel" id="dViews"></section>
+    <section class="panel" id="dDisk"></section>
   </div>
-
-  <div class="two">
-    <section class="panel">
-      <h2>Espace disque</h2>
-      <div id="disk"></div>
-      <div class="row"><button data-open="mascot">Dossier des vidéos animées</button><button data-open="sounds">Dossier des sons</button><button data-open="extras">Dossier intro / outro</button><button data-open="trash">Corbeille du studio</button></div>
-    </section>
-    <section class="panel">
-      <h2>Recommandations</h2>
-      <div id="tips"></div>
-    </section>
-  </div>
-
-  <section class="panel">
-    <h2>Consommation Claude par vidéo</h2>
-    <p class="hint">Seules les étapes confiées à Claude consomment ton abonnement : le choix des moments d'un clipping, ou un script que tu lui demandes d'écrire. Tout le reste est du code qui tourne chez toi. Les pourcentages sont relevés avant et après chaque travail, arrondis au point.</p>
-    <div id="usage"></div>
-  </section>
+  <section class="panel" id="dRecent"></section>
+  <section class="panel hist" id="dHist"></section>
 </main>
-<script>
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const size = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' Go' : Math.round(n / 1e6) + ' Mo');
-const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.json());
-let firstMascot = '';
-async function load() {
-  const d = await (await fetch('/api/lib/dashboard')).json();
-  const lib = await (await fetch('/api/lib/mascot')).json(); firstMascot = lib[0]?.id || '';
-  fetch('/api/voices').then((r) => r.json()).then((v) => { $('qVoices').textContent = v.length; }).catch(() => {});
-  fetch('/api/chan/state').then((r) => r.json()).then((v) => { $('qAcc').textContent = v.channels.length; }).catch(() => {});
-  fetch('/api/pub/state').then((r) => r.json()).then((v) => { $('qPub').textContent = v.items.filter((i) => i.state === 'draft').length; }).catch(() => {});
-  fetch('/api/requests/pending').then((r) => r.json()).then((v) => {
-    const box = $('pending'); box.hidden = !v.total; if (!v.total) return;
-    box.innerHTML = `<b>Demandes en attente pour Claude : ${v.total}</b> <span class="mute">(sur ${v.videos.length} vidéo${v.videos.length > 1 ? 's' : ''})</span> · ` + v.videos.map((x) => `<a href="/modifier?id=${encodeURIComponent(x.id)}">${esc(x.title)} (${x.count})</a>`).join(' · ') + '<div class="hint" style="margin:4px 0 0">Dis à Claude « traite mes demandes » à ta prochaine session (tokens).</div>';
-  }).catch(() => {});
-  const k = (v, label) => `<div class="kpi"><b>${v}</b><span>${label}</span></div>`;
-  $('kpis').innerHTML =
-    k(d.mascot.projects, `vidéos animées (${d.mascot.blocks} blocs 3D, ${d.mascot.stick} stickman, ${d.mascot.motion || 0} motion design)`) +
-    k(d.mascot.videos, 'fichiers vidéo animés rendus') +
-    k(d.clip.projects, 'vidéos longues clippées') +
-    k(d.clip.rendered + ' / ' + d.clip.clips, 'clips rendus / choisis') +
-    k(size(d.disk.mascot + d.disk.clip + d.disk.cache + d.disk.sounds), 'occupés par le studio') +
-    k(size(d.disk.free), 'libres sur le disque');
-  const used = d.disk.total ? 100 * (1 - d.disk.free / d.disk.total) : 0;
-  const line = (label, n) => `<div class="row" style="margin-top:2px"><span>${label}</span><span class="grow"></span><b>${size(n)}</b></div>`;
-  $('disk').innerHTML = `<div class="hint">Disque utilisé à ${used.toFixed(0)} %</div><div class="bar"><i style="width:${used}%;${used > 92 ? 'background:var(--err)' : ''}"></i></div>`
-    + line('Vidéos animées (projets et rendus)', d.disk.mascot) + line('Clipping (vidéos sources et clips)', d.disk.clip) + line('Cache des voix', d.disk.cache) + line('Sons', d.disk.sounds) + line('Corbeille du studio', d.disk.trash);
-  $('tips').innerHTML = d.tips.map((t) => `<div class="tip ${t.level}">${esc(t.text)}</div>`).join('');
-  const pct = (w) => (w && w.before != null && w.after != null ? `${w.before} % → ${w.after} % (${w.after - w.before >= 0 ? '+' : ''}${w.after - w.before} pt)` : 'non mesuré');
-  $('usage').innerHTML = d.usage.length ? '<table class="use"><tr><th>Type</th><th>Vidéo</th><th>Modèle</th><th>Tokens</th><th>Limite 5 heures</th><th>Hebdomadaire</th></tr>'
-    + d.usage.map((u) => `<tr><td>${u.kind}</td><td>${esc(u.name)}${u.clips ? ` (${u.clips} clips)` : ''}</td><td>${esc(u.model || '?')}</td><td title="${esc((u.activities?.length ? u.activities : [{ label: 'Lecture par Claude', tokens: u.tokens?.input || 0 }, { label: 'Écriture par Claude', tokens: u.tokens?.output || 0 }]).map((a) => a.label + ' : ' + a.tokens + ' tokens').join(' | '))}" style="cursor:help;text-decoration:underline dotted">${(u.tokens?.input || 0) + (u.tokens?.output || 0)}${u.estimated ? ' (estimation)' : ''} ⓘ</td><td>${pct(u.five_hour)}</td><td>${pct(u.weekly)}</td></tr>`).join('') + '</table>'
-    : '<span class="hint">Aucun travail confié à Claude n\'a encore été mesuré.</span>';
-}
-document.body.addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-open]'); if (!b) return;
-  const kind = b.dataset.open;
-  post('/api/lib/reveal', kind === 'mascot' ? { kind, id: firstMascot } : { kind });
-});
-load();
-</script>
+<script src="/dash.js"></script>
 <script src="/tour.js"></script>
 </body>
 </html>

@@ -189,7 +189,7 @@ export function createDirector(world, who, names = () => []) {
       } else {
       const tgt = pointOf(cam.look, t) || s.head.clone().add(v3(Math.sin(s.facing) * 5, 0, Math.cos(s.facing) * 5));
       const fwd = tgt.clone().sub(s.head).setY(0).normalize();
-      const pos = s.head.clone().addScaledVector(fwd, 0.55).add(v3(0, 0.05, 0));
+      const pos = s.head.clone().addScaledVector(fwd, 0.12).add(v3(0, 0.05, 0));   // dans les yeux (le corps du personnage est cache pendant ce plan, cine.js)
       out = { pos, target: tgt, fov: cam.fov || 48 };
       }
     } else if (cam.selfie) {
@@ -309,8 +309,14 @@ export function createDirector(world, who, names = () => []) {
       }
     }
 
+    // jamais dans une voiture (09/12) : sous le toit d'une voiture (rectangle gonfle de 0,4 m), la camera passe au-dessus du toit
+    if (out.pos.y < 2.3) for (const r of world.cars || []) {
+      const dx = out.pos.x - r.x, dz = out.pos.z - r.z, lx = dx * Math.cos(r.yaw) - dz * Math.sin(r.yaw), lz = dx * Math.sin(r.yaw) + dz * Math.cos(r.yaw);
+      if (Math.abs(lx) < r.hx + 0.4 && Math.abs(lz) < r.hz + 0.4) { out.pos.y = 2.3; break; }
+    }
+
     // camera a l'epaule, inclinaison
-    const hh = cam.handheld ?? (cam.pov ? 0.35 : 0);
+    const hh =cam.handheld ?? (cam.pov ? 0.35 : 0);
     if (hh) {
       const sd = idx * 3.17;
       out.pos.add(v3(noise(t, sd) * 0.05 * hh, noise(t, sd + 9) * 0.04 * hh, noise(t, sd + 4) * 0.03 * hh));

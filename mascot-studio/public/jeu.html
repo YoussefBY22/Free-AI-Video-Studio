@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Jeu des voix</title>
+<link rel="stylesheet" href="/studio.css"><script src="/ui.js"></script><script>if(localStorage.getItem("studio-theme")==="light")document.documentElement.classList.add("light")</script>
+<style>
+  .lab { color: var(--mute); font-size: 12.5px; min-width: 50px; }
+  .intro { color: var(--mute); font-size: 14px; line-height: 1.5; max-width: 900px; }
+  select, input[type=text] { background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font: inherit; }
+  #phrase { flex: 1; min-width: 260px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+  .ex { background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r-card); padding: 16px; }
+  .ex.valide { border-color: color-mix(in srgb, var(--ok) 35%, var(--line2)); }
+  .ex.refaire { border-color: color-mix(in srgb, var(--err) 45%, var(--line2)); }
+  .ex h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .ex .id { color: var(--mute); font-weight: 400; font-size: 12px; font-family: monospace; }
+  .ex .hint { color: var(--mute); font-size: 12.5px; margin: 2px 0 6px; }
+  .ex .dit { font-size: 13px; margin: 4px 0; min-height: 18px; }
+  .ex .dit b { color: var(--accent-text); font-weight: 600; }
+  .ex audio { width: 100%; height: 34px; margin-top: 4px; }
+  .ex .none { color: var(--mute); font-size: 13px; padding: 8px 0; }
+  .ex .row { margin-top: 6px; }
+  .ex button { padding: 4px 10px; font-size: 13px; }
+  .ex button.on.v { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+  .ex button.on.r { background: color-mix(in srgb, var(--err) 14%, transparent); color: var(--err); border-color: color-mix(in srgb, var(--err) 50%, transparent); }
+  .ex input.note { width: 100%; box-sizing: border-box; font-size: 13px; margin-top: 6px; }
+  .ex input[type=range] { width: 110px; }
+  .ex .fv { font-size: 12px; color: var(--mute); width: 34px; }
+  .st { font-size: 13.5px; margin-top: 8px; min-height: 20px; }
+  .st.err { color: var(--err); } .st.ok { color: var(--ok); }
+  .who { font-size: 12.5px; color: var(--mute); }
+  .who .tag { margin-right: 6px; }
+  .count { color: var(--mute); font-size: 13px; }
+  .grp { margin-top: 18px; }
+  .grp h2 { font-size: 15px; font-weight: 500; margin: 0; display: flex; gap: 10px; align-items: center; }
+  .grp { color: var(--text); font-size: 14px; }
+  .grp:first-child { margin-top: 0; }
+  .ex h3 { color: var(--text); }
+  .ex h3 { font-weight: 500; }
+  .grp h2 button { font-size: 12.5px; padding: 3px 10px; }
+  .ex .script { font-size: 12px; color: var(--mute); margin: 2px 0; }
+  .ex .vieux { color: var(--err); font-size: 12px; }
+  code { background: var(--field); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/voix/creer">Créer un vocal</a><a href="/voix/jeu" class="on">Jeu des voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <h2>Banc d'essai</h2>
+    <p class="hint">Claude choisit l'émotion de chaque réplique en écrivant le script, par exemple <code>DEX (surprised, scared): …</code>. Ici tu écoutes chaque émotion avec une voix, tu règles l'intensité et tu marques Validé ou À refaire. Dans un script, <code>{cri: Zombies!}</code> applique une expression à un mot.</p>
+    <div class="toolbar">
+      <select id="voix" title="Voix qui joue les expressions"></select>
+      <label class="mini count" title="Afficher aussi les voix en ligne non anglaises"><input type="checkbox" id="toutes"> toutes les voix</label>
+      <input type="text" id="phrase" placeholder="Phrase commune (vide = phrase d'essai de chaque expression)" style="flex:1;min-width:240px">
+    </div>
+    <div class="toolbar" style="margin-top:10px">
+      <button class="main" id="manque" title="Fabrique les expressions pas encore faites ou faites avec l'ancien modèle">Fabriquer les manquantes</button>
+      <button id="tout">Tout refabriquer</button>
+      <span class="count" id="bilan"></span>
+      <span class="grow"></span>
+      <span class="count" title="Voicebox joue la voix sur ton PC : environ 10 s par expression, plus 1 à 2 min au premier lancement. Une seule fabrication à la fois ; « Annuler » en haut arrête tout"><span class="tag loc">Sur ton PC · 0 token</span> <span id="thr"></span> fils</span>
+    </div>
+    <div class="st" id="st"></div>
+  </section>
+  <section class="toolbar">
+    <input id="fq" class="search" type="search" placeholder="Rechercher une émotion">
+    <select id="fGrp" title="Famille d'émotions"></select>
+    <select id="fSt" title="Statut"><option value="">Tous les statuts</option><option value="todo">Pas encore fabriquées</option><option value="listen">À écouter</option><option value="valide">Validées</option><option value="refaire">À refaire</option></select>
+    <span class="count" id="fCount"></span>
+  </section>
+  <div id="grid"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let D = null, BANC = {}, busy = false;
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const status = (t, cls = '') => { $('st').textContent = t; $('st').className = 'st ' + cls; };
+async function api(u, body) {
+  const r = await fetch(u, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j;
+}
+function voixListe() {
+  const all = $('toutes').checked, cur = $('voix').value || localStorage.getItem('jeu-voix') || 'kokoro-am_eric';
+  const l = D.voix.filter((v) => all || v.engine !== 'edge' || /^en-/.test(v.locale || ''));
+  $('voix').innerHTML = l.map((v) => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('');
+  if (l.some((v) => v.id === cur)) $('voix').value = cur;
+}
+async function load() {
+  D = await api('/api/jeu');
+  $('thr').textContent = D.threads;
+  if (!D.pret) status("Voicebox n'est pas installé sur ce PC (dossier voice-env) : le banc ne peut pas fabriquer.", 'err');
+  voixListe();
+  await loadBanc();
+}
+async function loadBanc() { BANC = await api('/api/jeu/banc?voix=' + encodeURIComponent($('voix').value)); draw(); }
+// mots a ecrire dans un script pour obtenir cette expression
+function motsScript(k) {
+  const E = D.emotions || {}, w = Object.keys(E).filter((x) => E[x] === k).slice(0, 3);
+  if (w.length) return w.map((x) => `(${x})`).join(' ou ');
+  const c = Object.keys(D.combinaisons || {}).find((x) => D.combinaisons[x] === k);
+  if (c) return '(' + c.split('+').map((a) => Object.keys(E).find((x) => E[x] === a) || a).join(', ') + ')';
+  return `{${k}: …}`;
+}
+function carte(k, v, A, cnt) {
+  const r = D.recettes[k], a = A[k] || {}, b = BANC[k];
+  if (a.statut === 'valide') cnt.nv++; if (a.statut === 'refaire') cnt.nr++; if (b) cnt.nf++;
+  const f = b?.force ?? 1;
+  return `<div class="ex ${a.statut || ''}" data-k="${k}">
+      <h3>${esc(r.label)} <span class="id">{${k}: …}</span></h3>
+      <div class="hint">${esc(r.hint)}</div>
+      <div class="script" title="À écrire dans un script">Script : <code>${esc(motsScript(k))}</code></div>
+      ${b ? `<div class="dit">Dit : <b>${esc(b.dit)}</b></div>${b.ref ? '' : '<div class="vieux" title="Fabriquée avec l’ancien modèle de voix (celui qui sonnait « surpris content »)">Ancien modèle : à refaire</div>'}<audio controls preload="none" src="/banc/${encodeURIComponent(v.replace(/[^a-zA-Z0-9_-]/g, '_'))}/${k}.mp3?t=${encodeURIComponent(b.date)}"></audio>` : `<div class="none" title="Phrase d'essai : ${esc(r.phrase)}">Pas encore fabriquée</div>`}
+      <div class="row">
+        <span class="count" title="Intensité : à quel point l’émotion est jouée. 1 = normal ; plus haut = plus vivant et plus marqué (mais un peu moins stable) ; plus bas = plus retenu. Clique ensuite sur « Refaire » pour l’entendre.">Intensité ⓘ</span><input title="Intensité : 1 = normal, plus haut = émotion plus jouée, plus bas = plus retenue" type="range" min="0.4" max="1.6" step="0.1" value="${f}" class="force"><span class="fv">${(+f).toFixed(1)}</span>
+        <button class="refaire-btn">${b ? 'Refaire' : 'Fabriquer'}</button>
+      </div>
+      <div class="row">
+        <button class="v ${a.statut === 'valide' ? 'on' : ''}">${UI.icon('check', 14)}Validé</button>
+        <button class="r ${a.statut === 'refaire' ? 'on' : ''}">${UI.icon('refresh', 14)}À refaire</button>
+      </div>
+      <input class="note" type="text" placeholder="Ta remarque (ex. : trop aigu, pas assez fort…)" value="${esc(a.note || '')}">
+    </div>`;
+}
+function draw() {
+  const v = $('voix').value, A = D.avis, cnt = { nv: 0, nr: 0, nf: 0 };
+  const q = $('fq').value.trim().toLowerCase(), fg = $('fGrp').value, fs = $('fSt').value;
+  if ($('fGrp').options.length !== D.groupes.length + 1) { $('fGrp').innerHTML = '<option value="">Toutes les familles</option>' + D.groupes.map((g, i) => `<option value="${i}">${esc(g.titre)}</option>`).join(''); $('fGrp').value = fg; }
+  const keep = (k) => { const r = D.recettes[k], st = A[k]?.statut || '', b = BANC[k];
+    if (q && !(r.label + ' ' + k + ' ' + (r.hint || '')).toLowerCase().includes(q)) return false;
+    return !fs || (fs === 'todo' ? !b : fs === 'listen' ? b && !st : st === fs); };
+  let shown = 0;
+  for (const k of D.ordre) { const a = A[k] || {}; if (a.statut === 'valide') cnt.nv++; if (a.statut === 'refaire') cnt.nr++; if (BANC[k]) cnt.nf++; }
+  $('grid').innerHTML = D.groupes.map((g, gi) => {
+    if (fg !== '' && +fg !== gi) return '';
+    const ids = g.ids.filter((k) => D.recettes[k] && keep(k)); shown += ids.length;
+    return ids.length ? `<div class="grp"><h2>${esc(g.titre)} <span class="count">${ids.length}</span><button class="grp-btn" data-g="${gi}" title="Fabriquer les ${g.ids.length} expressions de cette famille">Fabriquer la famille</button></h2>
+    <div class="grid">${ids.map((k) => carte(k, v, A, { nv: 0, nr: 0, nf: 0 })).join('')}</div></div>` : '';
+  }).join('') || '<div class="empty">Aucune expression ne correspond.</div>';
+  $('fCount').textContent = `${shown} / ${D.ordre.length}`;
+  $('bilan').textContent = `${cnt.nf}/${D.ordre.length} fabriquées · ${cnt.nv} validées · ${cnt.nr} à refaire`;
+}
+for (const id of ['fGrp', 'fSt']) $(id).addEventListener('change', () => draw());
+$('fq').addEventListener('input', () => draw());
+async function fabriquer(ids, force) {
+  if (busy) return status('Une fabrication est déjà en cours, attends qu’elle finisse.', 'err');
+  busy = true;
+  const n = ids ? ids.length : D.ordre.length, t0 = Date.now();
+  try {
+    window.vbBusyPoll?.(); const { job } = await api('/api/jeu/fabriquer', { voix: $('voix').value, ids, phrase: $('phrase').value, force });
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const j = await api('/api/jeu/job/' + job);
+      const s = Math.round((Date.now() - t0) / 1000);
+      if (j.state === 'done') { status(`Fait sur ton PC en ${j.seconds} s (${n} expression${n > 1 ? 's' : ''}), 0 token.`, 'ok'); break; }
+      if (j.state === 'error') throw new Error(j.error);
+      status(j.state === 'waiting' ? `En attente d’une autre fabrication… ${s} s` : `Fabrication sur ton PC : ${n} expression${n > 1 ? 's' : ''}, environ ${Math.ceil(n * 20 / 60)} min… ${s} s écoulées`);
+    }
+    await loadBanc();
+  } catch (e) { status(e.message, 'err'); }
+  busy = false;
+}
+$('grid').addEventListener('input', (e) => { if (e.target.classList.contains('force')) e.target.nextElementSibling.textContent = (+e.target.value).toFixed(1); });
+$('grid').addEventListener('click', async (e) => {
+  if (e.target.classList.contains('grp-btn')) return fabriquer(D.groupes[+e.target.dataset.g].ids, 1);
+  const card = e.target.closest('.ex'); if (!card) return; const k = card.dataset.k;
+  if (e.target.classList.contains('refaire-btn')) return fabriquer([k], +card.querySelector('.force').value);
+  const vr = e.target.closest('button.v, button.r');
+  if (vr) {
+    const want = vr.classList.contains('v') ? 'valide' : 'refaire';
+    const cur = D.avis[k]?.statut || '';
+    D.avis = await api('/api/jeu/avis', { id: k, statut: cur === want ? '' : want, voix: $('voix').value });
+    draw();
+  }
+});
+$('grid').addEventListener('change', async (e) => {
+  if (!e.target.classList.contains('note')) return;
+  const k = e.target.closest('.ex').dataset.k;
+  D.avis = await api('/api/jeu/avis', { id: k, note: e.target.value });
+  status('Remarque enregistrée.', 'ok');
+});
+$('voix').onchange = () => { localStorage.setItem('jeu-voix', $('voix').value); loadBanc(); };
+$('toutes').onchange = voixListe;
+$('tout').onclick = () => fabriquer(null, 1);
+$('manque').onclick = () => { const ids = D.ordre.filter((k) => !BANC[k] || !BANC[k].ref); if (!ids.length) return status('Tout est déjà fabriqué pour cette voix.', 'ok'); fabriquer(ids, 1); };
+load().catch((e) => status(e.message, 'err'));
+</script>
+<script src="/voixbusy.js"></script>
+<script src="/tour.js"></script>
+</body>
+</html>

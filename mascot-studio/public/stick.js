@@ -1,5 +1,7 @@
 // Style "stick" : bonshommes batons sur fond sombre, scenes allegoriques. Dessin 2D, tout est fonction du temps.
 import { createHud } from '/hud.js';
+import { drawMotion, setMotionTheme, SCENES as MOTION_LIST } from '/motion.js';
+import { drawWorld } from '/world.js';
 
 const W = 1080, H = 1920, GY = 1130;
 let INK = '#f3f3f0', DIM = '#7d8088', BG0 = '#0d0e13', BG1 = '#1b1d26', GOLD = '#ffcb3d', GREEN = '#4ade80', RED = '#ff5d5d', PANEL = '#23252f', FONT = '"Segoe UI", Arial', LS = '#0d0e13';
@@ -11,7 +13,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const hh = (a) => { const x = sin(a * 127.1 + 311.7) * 43758.5453; return x - floor(x) - 0.5; };   // bruit deterministe, de -0.5 a 0.5
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-export const SCENES = ['stand', 'walk', 'grind', 'boss', 'gap', 'desk', 'clock', 'ladder', 'idea', 'crowd', 'chains', 'cheer', 'fight', 'headline', 'countdown', 'talk', 'argue', 'hug', 'walkaway', 'phone', 'redflag', 'wall', 'puppet'];
+export const SCENES = ['stand', 'walk', 'grind', 'boss', 'gap', 'desk', 'clock', 'ladder', 'idea', 'crowd', 'chains', 'cheer', 'fight', 'headline', 'countdown', 'talk', 'argue', 'hug', 'walkaway', 'phone', 'redflag', 'wall', 'puppet', 'office', 'world', 'outro'];
 
 // ---------- variantes de style : "# style: stick paper | tv | dark | meme" ----------
 // Sans variante (base), le stickman reste exactement celui d'avant : tete pleine, fond sombre.
@@ -22,9 +24,21 @@ const VARIANTS = {
   dark: { name: 'dark', ink: '#d9dbe0', dim: '#555a66', bg0: '#05060a', bg1: '#0e1017', gold: '#ffb84d', green: '#5dd39e', red: '#ff2d2d', panel: '#161923', font: '"Segoe UI", Arial', ls: '#000000', headR: 50, faces: true, lwk: 1, wob: 0, feat: '#0b0c12' },
   meme: { name: 'meme', ink: '#ffffff', dim: '#101018', bg0: '#2f7bff', bg1: '#2f7bff', gold: '#ffe600', green: '#00e676', red: '#ff1744', panel: '#1b1b2e', font: 'Impact,"Arial Black",sans-serif', ls: '#000000', headR: 52, faces: true, lwk: 1, wob: 0, outline: true, outCol: '#000000', feat: '#000000' },
 };
+// ---------- variante "pro" : stickman moderne aux couleurs d'une chaine (sb.brand, lu depuis channels/<slug>.json) + motion design ----------
+const DEFAULT_BRAND = { name: 'My Channel', color: '#6c5ce7', accent: '#a29bfe', highlight: '#ffd166', bg0: '#0d0b18', bg1: '#1d1838', cta: 'SUBSCRIBE', character: { skin: '#fdf3e1', outline: '#100c16', body: '#6c5ce7', limbs: '#2f3340', shoes: '#f5efe4', accessory: 'cap', accessoryColor: '#6c5ce7' } };
+let BR = DEFAULT_BRAND, LOGO = null, LT = 0;
+function shade(hex, k) {   // k > 0 : vers le blanc, k < 0 : vers le noir
+  const n = parseInt(String(hex).replace('#', ''), 16), t = k < 0 ? 0 : 255, a = Math.abs(k);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (t - v) * a));
+  return '#' + ((1 << 24) | (c[0] << 16) | (c[1] << 8) | c[2]).toString(16).slice(1);
+}
+function proVariant() {
+  const b = BR, c = b.character;
+  return { name: 'pro', ink: '#f7f3fb', dim: shade(b.accent, -0.25), bg0: b.bg0, bg1: b.bg1, gold: b.highlight, green: '#4ade80', red: '#ff5252', panel: shade(b.bg1, 0.1), font: FONT, ls: b.bg0, headR: 58, faces: true, lwk: 1, wob: 0, headFill: c.skin, feat: c.outline };
+}
 let V = BASE;
 function setVariant(name) {
-  V = VARIANTS[name] || BASE;
+  V = name === 'pro' ? proVariant() : VARIANTS[name] || BASE;
   ({ ink: INK, dim: DIM, bg0: BG0, bg1: BG1, gold: GOLD, green: GREEN, red: RED, panel: PANEL, font: FONT, ls: LS } = V);
 }
 // etat du film (rempli par createStage)
@@ -68,7 +82,7 @@ function sketchCircle(ctx, x, y, r, seed) {   // cercle de feutre : rayon qui va
 }
 const EXPR = {   // by : hauteur des sourcils ; tilt : + = coin interieur vers le bas (colere), - = vers le haut (tristesse, peur)
   neutral: { by: -0.4, tilt: 0 }, happy: { by: -0.46, tilt: -0.08 }, sad: { by: -0.36, tilt: -0.55 }, angry: { by: -0.34, tilt: 0.65 },
-  surprised: { by: -0.62, tilt: 0 }, scared: { by: -0.56, tilt: -0.5 }, thinking: { by: -0.4, tilt: 0 }, smug: { by: -0.38, tilt: 0.25 },
+  determined: { by: -0.4, tilt: 0.15 }, surprised: { by: -0.62, tilt: 0 }, scared: { by: -0.56, tilt: -0.5 }, thinking: { by: -0.4, tilt: 0 }, smug: { by: -0.38, tilt: 0.25 },
 };
 function drawFace(ctx, hx, hy, R, st, col) {   // yeux, sourcils, bouche : 8 expressions, clignement, bouche qui parle
   let emo = st.emo || 'neutral'; if (emo === 'tired') emo = 'sad';
@@ -83,7 +97,12 @@ function drawFace(ctx, hx, hy, R, st, col) {   // yeux, sourcils, bouche : 8 exp
       ctx.lineWidth = lw * 0.8; ctx.beginPath(); ctx.arc(ex, ey, R * 0.17, 0, PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(ex + R * 0.02, ey, emo === 'scared' ? R * 0.045 : R * 0.07, 0, PI * 2); ctx.fill(); ctx.lineWidth = lw;
     } else if (emo === 'smug') { ctx.beginPath(); ctx.ellipse(ex, ey + R * 0.03, R * 0.12, R * 0.09, 0, 0, PI); ctx.fill(); ctx.beginPath(); ctx.moveTo(ex - R * 0.15, ey - R * 0.03); ctx.lineTo(ex + R * 0.15, ey - R * 0.03); ctx.stroke(); }
     else if (emo === 'thinking') { ctx.beginPath(); ctx.ellipse(ex + R * 0.05, ey - R * 0.05, R * 0.09, R * 0.12, 0, 0, PI * 2); ctx.fill(); }
-    else { ctx.beginPath(); ctx.ellipse(ex, ey, R * (emo === 'angry' ? 0.085 : 0.1), R * (emo === 'angry' ? 0.1 : 0.13), 0, 0, PI * 2); ctx.fill(); }
+    else if (V.name === 'pro') {   // oeil de dessin anime : blanc, pupille qui regarde un peu partout, reflet
+      const lx = R * 0.045 * sin(TT * 0.9 + 1), ly = R * 0.02 * sin(TT * 0.7); ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = lw * 0.5;
+      ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.15, R * (emo === 'angry' ? 0.15 : 0.19), 0, 0, PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ex + R * 0.03 + lx, ey + ly, R * 0.085, 0, PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + R * 0.06 + lx, ey - R * 0.03 + ly, R * 0.03, 0, PI * 2); ctx.fill(); ctx.restore();
+    } else { const ek = 1; ctx.beginPath(); ctx.ellipse(ex, ey, R * (emo === 'angry' ? 0.085 : 0.1) * ek, R * (emo === 'angry' ? 0.1 : 0.13) * ek, 0, 0, PI * 2); ctx.fill(); }
   }
   for (const sg of [-1, 1]) {   // sourcils
     const ex = fx + sg * dx; let by = E.by, tilt = E.tilt;
@@ -109,10 +128,98 @@ function drawFace(ctx, hx, hy, R, st, col) {   // yeux, sourcils, bouche : 8 exp
   if (emo === 'angry') { ctx.strokeStyle = RED; ctx.lineWidth = lw * 0.75; const sx = hx + R * 0.7, sy = hy - R * 0.85; ctx.beginPath(); ctx.moveTo(sx - R * 0.14, sy - R * 0.05); ctx.lineTo(sx + R * 0.14, sy - R * 0.05); ctx.moveTo(sx - R * 0.14, sy + R * 0.1); ctx.lineTo(sx + R * 0.14, sy + R * 0.1); ctx.moveTo(sx - R * 0.05, sy - R * 0.16); ctx.lineTo(sx - R * 0.05, sy + R * 0.2); ctx.moveTo(sx + R * 0.07, sy - R * 0.16); ctx.lineTo(sx + R * 0.07, sy + R * 0.2); ctx.stroke(); }   // veine de colere
   ctx.restore();
 }
+// Stickman "pro" : memes poses que fig(), mais corps arrondi (torse, manches, mains, chaussures), contour epais comme sur le logo, ombre douce, respiration, rebond au debut du plan.
+function outfit(ctx, kind, hip, sh, lean, bodyC, fat) {   // costume, cravate, robe, sweat, tablier : dessines sur le torse
+  const ux = sh[0] - hip[0], uy = sh[1] - hip[1], L = Math.hypot(ux, uy), ax = ux / L, ay = uy / L, nx = -ay, ny = ax, at = (k, d = 0) => [hip[0] + ux * k + nx * d, hip[1] + uy * k + ny * d];
+  const poly = (pts, fill, lw = 5) => { ctx.fillStyle = fill; ctx.strokeStyle = BR.character.outline; ctx.lineWidth = lw; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  const W = fat ? 40 : 30;
+  ctx.save(); ctx.lineJoin = 'round';
+  if (kind === 'suit' || kind === 'tie') {
+    if (kind === 'suit') { poly([at(1, -W * 0.15), at(0.55, -W * 0.05), at(0.95, -W * 0.75)], shade(bodyC, -0.28)); poly([at(1, W * 0.15), at(0.55, W * 0.05), at(0.95, W * 0.75)], shade(bodyC, -0.28)); }
+    poly([at(1, -9), at(1, 9), at(0.98, 0)], '#ffffff', 3);
+    poly([at(0.97, -6), at(0.97, 6), at(0.45, 7), at(0.38, 0), at(0.45, -7)], BR.highlight || '#ffd166', 4);
+  } else if (kind === 'dress') {
+    poly([at(0.35, -W * 0.85), at(0.35, W * 0.85), at(-0.62, W * 1.7), at(-0.62, -W * 1.7)], shade(bodyC, 0.05), 6);
+    ctx.strokeStyle = shade(bodyC, -0.3); ctx.lineWidth = 3; for (const d of [-0.6, 0, 0.6]) { ctx.beginPath(); const [x0, y0] = at(0.2, W * d * 0.5), [x1, y1] = at(-0.6, W * d * 1.4); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+  } else if (kind === 'hoodie') {
+    const [hx, hy] = at(1.08, -W * 0.35); ctx.fillStyle = shade(bodyC, -0.18); ctx.strokeStyle = BR.character.outline; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(hx, hy, 26, 17, Math.atan2(ay, ax), 0, PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#f5f5f5'; ctx.lineWidth = 3; for (const d of [-7, 7]) { const [x0, y0] = at(0.95, d), [x1, y1] = at(0.72, d * 1.2); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+    poly([at(0.42, -W * 0.55), at(0.42, W * 0.55), at(0.2, W * 0.6), at(0.2, -W * 0.6)], shade(bodyC, -0.12), 4);   // poche kangourou
+  } else if (kind === 'apron') {
+    poly([at(0.85, -W * 0.5), at(0.85, W * 0.5), at(0.05, W * 0.75), at(0.05, -W * 0.75)], '#f7f3ea', 5);
+  }
+  ctx.restore();
+}
+function proFig(ctx, x, gy, s, p, o = {}) {
+  const C = BR.character, R = o.headR || V.headR, named = o.look != null, OUT = C.outline;
+  const bodyC = o.color || (named ? shade(ACC[o.look], -0.1) : C.body), legC = o.color ? shade(o.color, -0.4) : C.limbs, skin = o.color ? shade(o.color, 0.2) : C.skin, shoeC = o.color ? shade(o.color, -0.55) : C.shoes;
+  const st = o.face === false ? null : o.face || HERO, lwb = (o.lw || 22) * 0.95;
+  ctx.save(); ctx.translate(x, gy + 4); ctx.scale(s, s * 0.17);   // ombre douce au sol
+  const sg = ctx.createRadialGradient(0, 0, 8, 0, 0, 100); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.fillRect(-105, -105, 210, 210); ctx.restore();
+  const b = 0.06 * Math.exp(-LT * 6) * cos(LT * 24), br = 0.012 * sin(TT * 2.3 + x * 0.01);
+  ctx.save(); ctx.translate(x, gy); ctx.scale((o.flip ? -1 : 1) * s * (1 - b * 0.5), s * (1 + b + br));
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const hip = [0, -(p.hipY ?? 106) + (p.drop || 0)], lean = p.lean || 0, torso = o.fat ? 96 : 112;
+  const sh = [hip[0] + sin(lean) * torso, hip[1] - cos(lean) * torso], nk = 46 + R - 33;
+  const head = [sh[0] + sin(lean) * nk + 3 * sin(TT * 1.3 + x * 0.01), sh[1] - cos(lean) * nk + 2 * sin(TT * 2.1 + 1) + (st && st.talk ? 4 * abs(sin(TT * 6)) : 0)];   // la tete bouge un peu, et hoche quand il parle
+  const pts = { hip, sh, head };
+  const two = (w, col, fn) => {   // contour net, couleur, puis reflet clair et ombre interne pour un effet de tube arrondi
+    ctx.strokeStyle = OUT; ctx.lineWidth = w + 9; fn(); ctx.strokeStyle = col; ctx.lineWidth = w; const r = fn();
+    if (w > 16) { ctx.save(); ctx.translate(-w * 0.17, -w * 0.1); ctx.globalAlpha = 0.38; ctx.strokeStyle = shade(col, 0.5); ctx.lineWidth = w * 0.26; fn(); ctx.restore(); ctx.save(); ctx.translate(w * 0.24, w * 0.12); ctx.globalAlpha = 0.25; ctx.strokeStyle = shade(col, -0.6); ctx.lineWidth = w * 0.2; fn(); ctx.restore(); }
+    return r;
+  };
+  const shoe = (f) => { ctx.fillStyle = shoeC; ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(f[0] + 11, f[1] + 3, 28, 14, 0, 0, PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = shade(shoeC, -0.35); ctx.beginPath(); ctx.ellipse(f[0] + 11, f[1] + 11, 24, 4, 0, 0, PI); ctx.fill(); };
+  pts.footL = two(lwb + 5, legC, () => limb(ctx, hip, p.lh, 56, p.lk, 52)); shoe(pts.footL);
+  pts.footR = two(lwb + 5, legC, () => limb(ctx, hip, p.rh, 56, p.rk, 52)); shoe(pts.footR);
+  const arm = [sh[0] - sin(lean) * 12, sh[1] + cos(lean) * 12];
+  const farIsL = (p.ls ?? 0) <= (p.rs ?? 0), handDot = (h) => { ctx.fillStyle = skin; ctx.strokeStyle = OUT; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(h[0], h[1], 16, 0, PI * 2); ctx.fill(); ctx.stroke(); };
+  const farC = shade(bodyC, -0.3), farHand = () => limb(ctx, arm, farIsL ? p.ls : p.rs, 48, farIsL ? p.le : p.re, 46);
+  const hFar = two(lwb, farC, farHand); ctx.save(); ctx.globalAlpha = 1; handDot(hFar); ctx.restore();   // bras eloigne : derriere le corps, un peu plus sombre (pas de X de profil)
+  two(o.fat ? 88 : 66, bodyC, () => { ctx.beginPath(); ctx.moveTo(hip[0], hip[1] - 4); ctx.lineTo(sh[0], sh[1] + 6); ctx.stroke(); });
+  if (!o.fat && !named) { ctx.strokeStyle = shade(bodyC, -0.3); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sh[0] + (hip[0] - sh[0]) * 0.1, sh[1] + 16); ctx.lineTo(hip[0], hip[1] - 4); ctx.stroke(); }
+  if (o.outfit && !o.color) outfit(ctx, o.outfit, hip, sh, lean, bodyC, o.fat);   // vetements (09/12/2026)
+  if (o.back) o.back(ctx, pts);
+  const hNear = two(lwb, bodyC, () => limb(ctx, arm, farIsL ? p.rs : p.ls, 48, farIsL ? p.re : p.le, 46)); handDot(hNear);
+  pts.handL = farIsL ? hFar : hNear; pts.handR = farIsL ? hNear : hFar;
+  two(19, skin, () => { ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(head[0], head[1]); ctx.stroke(); });
+  const scarfCol = named ? ACC[o.look] : C.accessory === 'scarf' ? C.accessoryColor : null;
+  if (scarfCol && !o.color) {   // echarpe : bande au cou et un bout qui flotte
+    const nx = sh[0] + (head[0] - sh[0]) * 0.3, ny = sh[1] + (head[1] - sh[1]) * 0.3, fl = 0.08 * sin(TT * 3);
+    ctx.save(); ctx.translate(nx, ny); ctx.rotate(lean); ctx.fillStyle = scarfCol; ctx.strokeStyle = OUT; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-R * 0.3, R * 0.1); ctx.lineTo(-R * 0.75 + fl * R, R * 0.95); ctx.lineTo(-R * 0.15, R * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-R * 0.62, -R * 0.2, R * 1.24, R * 0.42, R * 0.18); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  ctx.fillStyle = skin; ctx.strokeStyle = OUT; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(head[0], head[1], R, 0, PI * 2); ctx.fill(); ctx.stroke();
+  if (named) hair(ctx, head[0], head[1], R, o.look);
+  else if (!o.color && C.accessory === 'scarf') {   // cheveux courts sombres avec une meche
+    const hx = head[0], hy = head[1], a0 = Math.asin(0.5 / 1.06); ctx.fillStyle = C.hair || '#2a1830'; ctx.strokeStyle = OUT; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(hx, hy, R * 1.06, PI + a0 - 0.15, PI * 2 - a0 + 0.1); ctx.quadraticCurveTo(hx + R * 0.5, hy - R * 0.62, hx - R * 0.1, hy - R * 0.5); ctx.quadraticCurveTo(hx - R * 0.7, hy - R * 0.4, hx - R * 0.9, hy - R * 0.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx - R * 0.15, hy - R * 1.02); ctx.quadraticCurveTo(hx + R * 0.15, hy - R * 1.55, hx + R * 0.55, hy - R * 1.2); ctx.quadraticCurveTo(hx + R * 0.3, hy - R * 1.2, hx + R * 0.25, hy - R * 0.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  else if (!o.color && C.accessory === 'cap') {   // casquette : calotte qui epouse la tete et visiere
+    const hx = head[0], hy = head[1], a0 = Math.asin(0.62 / 1.07);
+    ctx.fillStyle = C.accessoryColor; ctx.strokeStyle = OUT; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(hx, hy, R * 1.07, PI + a0, PI * 2 - a0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(hx + R * 0.15, hy - R * 0.76, R * 1.3, R * 0.2, R * 0.1); ctx.fill(); ctx.stroke();
+  }
+  if (st) {
+    if (st.emo === 'happy') { ctx.fillStyle = 'rgba(255,110,110,.32)'; for (const sg2 of [-1, 1]) { ctx.beginPath(); ctx.ellipse(head[0] + R * 0.2 + sg2 * R * 0.5, head[1] + R * 0.28, R * 0.13, R * 0.08, 0, 0, PI * 2); ctx.fill(); } }
+    drawFace(ctx, head[0], head[1], R, st, OUT);
+    if (!named && !o.color && C.accessory === 'glasses') { ctx.strokeStyle = C.accessoryColor || OUT; ctx.lineWidth = 4.5; for (const sg2 of [-1, 1]) { ctx.beginPath(); ctx.arc(head[0] + R * 0.2 + sg2 * R * 0.36, head[1] - R * 0.04, R * 0.28, 0, PI * 2); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(head[0] + R * 0.2 - R * 0.08, head[1] - R * 0.04); ctx.lineTo(head[0] + R * 0.2 + R * 0.08, head[1] - R * 0.04); ctx.stroke(); }
+  }
+  if (o.crown) {
+    ctx.fillStyle = GOLD; ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath();
+    const cx = head[0], cy = head[1] - 28 - (R - 33);
+    ctx.moveTo(cx - 34, cy); ctx.lineTo(cx - 38, cy - 44); ctx.lineTo(cx - 17, cy - 22); ctx.lineTo(cx, cy - 50); ctx.lineTo(cx + 17, cy - 22); ctx.lineTo(cx + 38, cy - 44); ctx.lineTo(cx + 34, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  if (o.front) o.front(ctx, pts);
+  ctx.restore();
+}
 let HIDE_MAIN = false;
 export function setHideMain(v) { HIDE_MAIN = !!v; }   // plan jumpout : le bonhomme principal (couleur par defaut) n'est plus dessine, il est sorti de l'ecran
 function fig(ctx, x, gy, s, p, o = {}) {
   if (HIDE_MAIN && !o.color) return;
+  if (V.name === 'pro') return proFig(ctx, x, gy, s, p, o);
   if (V.outline && !o.pass) fig(ctx, x, gy, s, p, { ...o, pass: 'o', color: V.outCol, lw: (o.lw || 13) + 15, headR: (o.headR || V.headR) + 7, crown: false, back: null, front: null, look: null });   // contour sombre : lisible sur tout fond
   const st = o.face === false || o.pass === 'o' ? null : o.face || (V.faces ? HERO : null);
   ctx.save(); ctx.translate(x, gy); ctx.scale((o.flip ? -1 : 1) * s, s);
@@ -148,20 +255,22 @@ function fig(ctx, x, gy, s, p, o = {}) {
   ctx.restore();
 }
 // ---------- expressions et personnages nommes (SAM, ALEX...) ----------
-function stateFor(name, idx, t, def, seed = 0) {   // name = null : celui qui parle, quel qu'il soit (scenes a un seul bonhomme)
+function stateFor(name, idx, t, def, seed = 0, force = false) {   // force : l'emotion ecrite dans le script (NOM emo ...) passe avant celle du narrateur   // name = null : celui qui parle, quel qu'il soit (scenes a un seul bonhomme)
   const lines = SB ? SB.lines.filter((l) => l.shot === idx) : [];
   const own = name ? lines.filter((l) => l.speaker === name) : lines;
   const cur = own.find((l) => t >= l.start - 0.02 && t < l.end + 0.04);
-  let emo = null, talk = false, open = 0;
+  let emo = null, talk = false, open = 0, srcL = null;
   if (cur) {
-    talk = true; emo = cur.emotion;
+    talk = true; emo = cur.emotion; srcL = cur;
     const w = (cur.words || []).find((q) => t >= q.s && t < q.e);
     open = w ? 0.25 + 0.75 * abs(sin((t - w.s) * 21 + seed * 2)) : 0.04;
-  } else { const prev = own.filter((l) => l.start <= t).pop(); if (prev) emo = prev.emotion; }
-  if (!emo || emo === 'neutral') {
+  } else { const prev = own.filter((l) => l.start <= t).pop(); if (prev) { emo = prev.emotion; srcL = prev; } }
+  if (force && def && !talk) emo = def;
+  else if (!emo || emo === 'neutral') {
     const nl = lines.find((l) => l.speaker === 'NARRATOR' && t >= l.start && t < l.end && l.emotion !== 'neutral');
-    emo = nl ? nl.emotion : (def || 'neutral');
+    emo = nl ? nl.emotion : (def || 'neutral'); if (nl) srcL = nl;
   }
+  if (emo === 'angry' && srcL && srcL.voix && /d[ée]termin|ferme|s[ée]rieux|confian|assur|firm|serious|confident|resolute/i.test(JSON.stringify(srcL.voix.label || srcL.voix))) emo = 'determined';   // ferme, pas en colere : pas de veine rouge
   const per = 2.8 + (seed % 3) * 0.45, ph = (t + seed * 0.83) % per;
   return { emo, talk, open, blink: ph < 0.13 };
 }
@@ -186,7 +295,7 @@ function chars(shot, n, defs = []) {
 }
 function person(ctx, c, x, gy, s, pose, o = {}) { fig(ctx, x, gy, s, pose, { headR: V.faces ? V.headR : 48, face: c.face, look: c.look, ...o }); }
 function heroState(shot, idx, t, def) { return stateFor(null, idx, t, def, 0); }
-const DEF_EMO = { grind: 'sad', boss: 'smug', gap: 'sad', clock: 'scared', desk: 'sad', ladder: 'happy', chains: 'sad', cheer: 'happy', fight: 'angry', headline: 'neutral' };
+const DEF_EMO = { grind: 'sad', boss: 'smug', gap: 'sad', clock: 'scared', desk: 'sad', ladder: 'happy', chains: 'sad', cheer: 'happy', fight: 'angry', headline: 'neutral', stat: 'surprised', ring: 'surprised', grow: 'happy', versus: 'thinking', quote: 'thinking', big: 'surprised' };
 
 
 const POSE = {
@@ -207,6 +316,8 @@ const POSE = {
   reach: (t) => ({ lh: 0.13, lk: 0, rh: -0.13, rk: 0, ls: 0.2, le: 0.1, rs: 1.9 + 0.08 * sin(t * 3), re: 0.2, lean: 0.12, drop: 2 * sin(t * 1.5) }),
   phone: (t) => ({ lh: 0.13, lk: 0, rh: -0.13, rk: 0, ls: 0.12, le: 0.1, rs: 0.7, re: 1.3, lean: 0.12, drop: 1.5 * sin(t * 2) }),
   hug: (t, k) => ({ lh: 0.16, lk: 0, rh: -0.16, rk: 0, ls: lerp(0.16, 1.6, k), le: lerp(0.1, 0.3, k), rs: lerp(-0.16, 1.95, k), re: lerp(-0.1, -0.35, k), lean: 0.14 * k, drop: 2 * sin(t * 2) }),
+  point: (t) => ({ lh: 0.2, lk: 0, rh: -0.2, rk: 0.05, ls: 0.3, le: 0.35, rs: 2.0 + 0.1 * sin(t * 3), re: 0.05, lean: 0.07 + 0.02 * sin(t * 2), drop: 2.5 * sin(t * 2) }),
+  present: (t) => ({ lh: 0.18, lk: 0, rh: -0.18, rk: 0.05, ls: 1.05 + 0.1 * sin(t * 2.4), le: 0.55, rs: 1.35 + 0.1 * sin(t * 2.4 + 1), re: 0.45, lean: 0.04 + 0.02 * sin(t * 1.6), drop: 2.5 * sin(t * 2) }),
   puppet: (t) => ({ lh: 0.25 * sin(t * 2.6), lk: 0.3 + 0.2 * sin(t * 2.6 + 1), rh: -0.2 * sin(t * 2.6 + 2), rk: 0.25, ls: 2.4 + 0.35 * sin(t * 3), le: -0.2, rs: 2.2 + 0.35 * sin(t * 3 + 1.6), re: -0.3, lean: 0.04 * sin(t * 1.3), drop: 0 }),
 };
 
@@ -238,12 +349,17 @@ function layout(ctx, text, maxW, size, maxLines, minSize, weight = 900) {   // c
   ctx.font = `${weight} ${minSize}px ${FONT}`;
   return { lines: [String(text).slice(0, 28)], size: minSize };
 }
-function tag(ctx, name, x, y) { label(ctx, name, x, y, 40, V.name === 'meme' ? INK : DIM, 0.9); }
+function tag(ctx, name, x, y) { if (V.name === 'pro') return; label(ctx, name, x, y, 40, V.name === 'meme' ? INK : DIM, 0.9); }
 function heart(ctx, x, y, r, col, a = 1) {
   ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y + r * 0.9); ctx.bezierCurveTo(x + r * 1.6, y - r * 0.2, x + r * 0.6, y - r * 1.4, x, y - r * 0.45); ctx.bezierCurveTo(x - r * 0.6, y - r * 1.4, x - r * 1.6, y - r * 0.2, x, y + r * 0.9); ctx.fill(); ctx.restore();
 }
 
 function ground(ctx, y, scroll = 0, x0 = 0, x1 = W) {
+  if (V.name === 'pro') {   // sol doux : trait qui s'estompe aux bords et lueur sous les pieds
+    ctx.save(); const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.38)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    const f = ctx.createLinearGradient(0, y, 0, y + 110); f.addColorStop(0, BR.accent + '2e'); f.addColorStop(1, BR.accent + '00'); ctx.fillStyle = f; ctx.fillRect(x0, y, x1 - x0, 110); ctx.restore(); return;
+  }
   ctx.save(); ctx.strokeStyle = DIM; ctx.lineWidth = 6; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
   ctx.lineWidth = 5; ctx.globalAlpha = 0.5;
@@ -418,7 +534,7 @@ const S = {
     ctx.beginPath(); ctx.moveTo(540 - lw / 2, uy); if (V.name === 'paper') ctx.quadraticCurveTo(540 - lw / 2 + (lw * u) / 2, uy + 14 * sin(lt * 3), 540 - lw / 2 + lw * u, uy - 6); else ctx.lineTo(540 - lw / 2 + lw * u, uy); ctx.stroke();
     ctx.restore();
     if (sub) label(ctx, sub, 540, cy + (L.lines.length * lh) / 2 + 95, 56, V.name === 'meme' ? INK : DIM, ease((lt - 0.7) / 0.4));
-    ground(ctx, GY); fig(ctx, 540, GY, 0.95, POSE.talk(lt));
+    if (V.name !== 'pro') { ground(ctx, GY); fig(ctx, 540, GY, 0.95, POSE.talk(lt)); }
   },
   countdown(ctx, lt, dur, shot) {
     const parts = String(shot.sceneArg || '').split(';').map((x) => x.trim()).filter(Boolean), N = max(1, floor(parseFloat(parts[0]) || 10)), unit = parts[1] || '';
@@ -430,10 +546,31 @@ const S = {
     ctx.restore();
     ctx.save(); ctx.textAlign = 'center'; label(ctx, String(val), cx + shake, cy - 10, val > 99 ? 250 : 380, hot ? RED : INK);
     if (unit) label(ctx, unit, cx, cy + 215, 52, V.name === 'meme' ? INK : DIM); ctx.restore();
-    ground(ctx, GY); fig(ctx, 540, GY, 0.7, POSE.stand(lt), {});
+    if (V.name !== 'pro') { ground(ctx, GY); fig(ctx, 540, GY, 0.7, POSE.stand(lt), {}); }
   },
 
   // ----- scenes d'histoire a deux personnages -----
+  office(ctx, lt, dur, shot) {   // office BOSS; EMPLOYE : open space, le chef crie sur l'employe assis, les collegues tapent et levent la tete
+    const { cs } = chars(shot, 2, ['angry', 'scared']), [a, b] = cs, sh = hh(floor(lt * 14)) * 6;
+    ground(ctx, GY);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(60, 300, 960, 360);   // mur du fond : fenetres
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 6;
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.roundRect(100 + i * 230, 330, 190, 250, 10); ctx.stroke(); ctx.beginPath(); ctx.moveTo(195 + i * 230, 330); ctx.lineTo(195 + i * 230, 580); ctx.stroke(); }
+    const desk = (x, y, w, s) => {   // poste : plateau, pied, ecran allume
+      ctx.strokeStyle = INK; ctx.lineWidth = 10 * s; ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x + w / 2, y); ctx.moveTo(x + w / 2 - 20 * s, y); ctx.lineTo(x + w / 2 - 20 * s, y + 150 * s); ctx.stroke();
+      ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.roundRect(x + 10 * s, y - 120 * s, 120 * s, 84 * s, 8); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.globalAlpha = 0.45 + 0.1 * sin(lt * 7 + x); ctx.fillStyle = '#8fb8ff'; ctx.fillRect(x + 18 * s, y - 112 * s, 104 * s, 68 * s); ctx.restore();
+    };
+    const back = [190, 540, 890];   // rangee du fond : 3 collegues plus petits, grises ; ils levent la tete quand le chef crie
+    back.forEach((x, i) => { desk(x + 20, GY - 330, 230, 0.7); fig(ctx, x - 40, GY - 230, 0.72, lt > 0.8 + i * 0.3 && (floor(lt * 0.7 + i) % 2) ? POSE.sit(lt + i) : POSE.type(lt + i), { color: ['#6b7a90', '#7d6b90', '#6b9083'][i], face: false }); });
+    ctx.restore();
+    ctx.save(); ctx.lineCap = 'round'; desk(700, GY - 215, 330, 1); ctx.restore();   // poste de l'employe, au premier plan
+    person(ctx, b, 600 - sh * 0.3, GY - 152, 1.3, b.face.talk ? POSE.sit(lt) : POSE.type(lt * 0.4));
+    person(ctx, a, 250 + sh, GY, 1.5, a.face.talk ? POSE.argue(lt) : POSE.point(lt));
+    if (a.face.talk) ['!', '!!', '#@!'].forEach((g, i) => { const q = ((lt * 0.8 + i / 3) % 1); label(ctx, g, 330 + i * 110, GY - 640 - q * 140, 76 + i * 12, i === 1 ? GOLD : RED, sin(q * PI)); });
+    tag(ctx, a.name, 250, GY + 90); tag(ctx, b.name, 600, GY + 90);
+  },
   talk(ctx, lt, dur, shot) {   // talk SAM; ALEX : face a face, celui qui parle s'anime
     const { cs } = chars(shot, 2, ['neutral', 'neutral']), [a, b] = cs;
     ground(ctx, GY);
@@ -560,6 +697,38 @@ export function drawStickman(ctx, x, gy, s, t, mode = 'run', shadowY = gy) {
   fig(ctx, x, gy, s, pose, { color: INK, lw: 15 });
 }
 
+// ---------- sortie de video : logo de la chaine, nom, bouton Subscribe ----------
+function bell(ctx, x, y, r, rot) {
+  ctx.save(); ctx.translate(x, y - r); ctx.rotate(rot); ctx.translate(0, r); ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(-r, r * 0.55); ctx.quadraticCurveTo(-r * 0.9, r * 0.5, -r * 0.8, -r * 0.1); ctx.quadraticCurveTo(-r * 0.7, -r * 0.95, 0, -r * 0.95); ctx.quadraticCurveTo(r * 0.7, -r * 0.95, r * 0.8, -r * 0.1); ctx.quadraticCurveTo(r * 0.9, r * 0.5, r, r * 0.55); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, r * 0.78, r * 0.22, 0, PI); ctx.fill(); ctx.restore();
+}
+S.outro = (ctx, lt) => {
+  const b = BR, A = b.accent, cx = 540, ly = 550, LR = 255;
+  const k = back((lt - 0.05) / 0.55), halo = ctx.createRadialGradient(cx, ly, 120, cx, ly, 520); halo.addColorStop(0, A + '66'); halo.addColorStop(1, A + '00'); ctx.fillStyle = halo; ctx.fillRect(0, 0, W, 1300);
+  ctx.save(); ctx.translate(cx, ly); ctx.rotate(lt * 0.4); ctx.globalAlpha = 0.16 * ease(lt / 0.6); ctx.fillStyle = A;   // rayons qui tournent
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * PI * 2, c = a + 0.12; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cos(a) * 640, sin(a) * 640); ctx.lineTo(cos(c) * 640, sin(c) * 640); ctx.closePath(); ctx.fill(); } ctx.restore();
+  for (let i = 0; i < 2; i++) { const q = ((lt - 0.25 - i * 0.3) / 0.9); if (q > 0 && q < 1) { ctx.save(); ctx.globalAlpha = 0.5 * (1 - q); ctx.strokeStyle = A; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, ly, LR + 20 + q * 150, 0, PI * 2); ctx.stroke(); ctx.restore(); } }
+  if (k > 0) {   // logo rond
+    ctx.save(); ctx.translate(cx, ly); ctx.scale(k * (1 + 0.012 * sin(lt * 4)), k * (1 + 0.012 * sin(lt * 4)));
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 40; ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(0, 0, LR + 8, 0, PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, LR, 0, PI * 2); ctx.clip();
+    if (LOGO) ctx.drawImage(LOGO, -LR * 1.03, -LR * 1.03, LR * 2.06, LR * 2.06); else { ctx.fillStyle = b.color; ctx.fillRect(-LR, -LR, LR * 2, LR * 2); }
+    ctx.restore(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(0, 0, LR + 8, 0, PI * 2); ctx.stroke(); ctx.restore();
+  }
+  const nm = layout(ctx, b.name, 900, 96, 2, 60), lh = nm.size * 1.06, ny = 910, na = ease((lt - 0.45) / 0.4);
+  nm.lines.forEach((ln, i) => label(ctx, ln, cx, ny + i * lh + (1 - na) * 40, nm.size, i === nm.lines.length - 1 ? b.highlight : INK, na));
+  const by = ny + (nm.lines.length - 1) * lh + nm.size * 0.5 + 125, ba = back((lt - 0.8) / 0.45), press = ease((lt - 1.5) / 0.12) - ease((lt - 1.65) / 0.15), done = lt > 1.58;
+  if (ba > 0) {   // bouton Subscribe : appuye vers 1,5 s, devient gris avec une coche ; la cloche sonne
+    ctx.save(); ctx.translate(cx, by); const sc = ba * (1 - 0.07 * press); ctx.scale(sc, sc);
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.fillStyle = done ? '#3d3d46' : '#ff1f2d'; ctx.beginPath(); ctx.roundRect(-290, -60, 580, 120, 60); ctx.fill(); ctx.shadowBlur = 0;
+    const lab = done ? 'SUBSCRIBED' : (b.cta || 'SUBSCRIBE'); ctx.font = `900 54px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(lab, -30, 4);
+    const tw = ctx.measureText(lab).width; bell(ctx, -30 + tw / 2 + 52, 4, 26, done ? 0.38 * sin((lt - 1.58) * 16) * Math.exp(-(lt - 1.58) * 2.2) : 0); ctx.restore();
+    const cu = ease((lt - 1.05) / 0.45);   // curseur (fleche) qui vient cliquer
+    if (cu > 0 && lt < 2.4) { const px = lerp(cx + 330, cx + 90, cu), py = lerp(by + 250, by + 30, cu) + 10 * press; ctx.save(); ctx.translate(px, py); ctx.rotate(-0.2); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 74); ctx.lineTo(19, 56); ctx.lineTo(34, 88); ctx.lineTo(48, 81); ctx.lineTo(33, 50); ctx.lineTo(58, 48); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  }
+};
+
 // ---------- fonds et effets des variantes ----------
 let PAPERTEX = null;
 function paperTexture() {   // grain de papier, genere une fois (graine fixe)
@@ -581,6 +750,12 @@ function variantBackdrop(ctx, idx, lt, t) {
     return;
   }
   if (V.name === 'dark') { ctx.fillStyle = BG0; ctx.fillRect(-W, 0, W * 3, H); return; }
+  if (V.name === 'pro') {   // degrade aux couleurs de la chaine, lueur qui derive, points discrets, vignette
+    const g = ctx.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, BG1); g.addColorStop(1, BG0); ctx.fillStyle = g; ctx.fillRect(-W, 0, W * 3, H);
+    const gx = 540 + 150 * sin(t * 0.3), gy = 1050 + 90 * cos(t * 0.23), r = ctx.createRadialGradient(gx, gy, 0, gx, gy, 1000); r.addColorStop(0, BR.color + '55'); r.addColorStop(1, BR.color + '00'); ctx.fillStyle = r; ctx.fillRect(-W, 0, W * 3, H);
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 50 + ((t * 10) % 90); y < H; y += 90) for (let x = 45; x < W; x += 90) ctx.fillRect(x, y, 4, 4);
+    const v = ctx.createRadialGradient(540, 900, 600, 540, 900, 1300); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = v; ctx.fillRect(-W, 0, W * 3, H); return;
+  }
   const c = MEME_BG[idx % MEME_BG.length]; ctx.fillStyle = c; ctx.fillRect(-W, 0, W * 3, H);   // meme : couleur vive par plan, rayons qui tournent
   ctx.save(); ctx.translate(540, 760); ctx.rotate(t * 0.12); ctx.fillStyle = 'rgba(255,255,255,.13)';
   for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2, b = a + PI / 18; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cos(a) * 2200, sin(a) * 2200); ctx.lineTo(cos(b) * 2200, sin(b) * 2200); ctx.closePath(); ctx.fill(); }
@@ -617,7 +792,11 @@ function tvBezel(ctx) {
   ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.arc(640, 1815, 10, 0, PI * 2); ctx.fill();
   ctx.restore();
 }
+// Style pro : [zoom, y des pieds] de chaque scene stickman (le bonhomme occupe 35 a 45 % de la hauteur, pieds a 85 %)
+const PZ = { office: [1.35, 1640], stand: [1.6, 1640], idea: [1.5, 1640], cheer: [1.5, 1640], walk: [1.5, 1640], redflag: [1.05, 1640], puppet: [1.15, 1640], phone: [1.05, 1640], talk: [1.25, 1640], argue: [1.25, 1640], hug: [1.25, 1640], walkaway: [1.2, 1640], wall: [1.15, 1640], fight: [1.2, 1640], grind: [1.2, 1600], desk: [1.15, 1640], chains: [1.2, 1640], boss: [1.1, 1600], gap: [1.05, 1600], clock: [1.2, 1600], ladder: [1.1, 1620], crowd: [1.1, 1600] };
+const CAP_PRO = () => `#caption{top:40%;font-weight:900;color:#fff;-webkit-text-stroke:1.1rem ${BR.bg0};font-size:4.8rem} #caption span.on{color:${BR.highlight}}`;
 const CAP = {   // sous-titres accordes a chaque variante (la page de rendu les affiche en HTML)
+  pro: '',
   paper: '#caption{font-family:"Segoe Print","Ink Free","Comic Sans MS",cursive;font-weight:700;color:#1b1b1b;-webkit-text-stroke:0;text-shadow:none;font-size:4.8rem} #caption span.on{color:#d9372b}',
   tv: '#caption{font-family:"Courier New",monospace;text-transform:uppercase;font-size:4.4rem;letter-spacing:.1rem;-webkit-text-stroke:.9rem #12082e} #caption span.on{color:#7dff9b}',
   dark: '#caption{color:#e4e6ea;-webkit-text-stroke:1rem #000;font-size:5rem} #caption span.on{color:#ff3b3b}',
@@ -626,10 +805,15 @@ const CAP = {   // sous-titres accordes a chaque variante (la page de rendu les 
 
 export function createStage(canvas, sb) {
   const ctx = canvas.getContext('2d');
-  SB = sb; setVariant(['paper', 'tv', 'dark', 'meme'].includes(sb.variant) ? sb.variant : null);
-  if (V.name) { const st = document.createElement('style'); st.textContent = CAP[V.name]; document.head.appendChild(st); }
+  SB = sb;
+  if (sb.variant === 'pro') BR = { ...DEFAULT_BRAND, ...(sb.brand || {}), character: { ...DEFAULT_BRAND.character, ...((sb.brand || {}).character || {}) } };
+  setVariant(['paper', 'tv', 'dark', 'meme', 'pro'].includes(sb.variant) ? sb.variant : null);
+  if (V.name) { const st = document.createElement('style'); st.textContent = V.name === 'pro' ? CAP_PRO() : CAP[V.name]; document.head.appendChild(st); }
+  if (V.name === 'pro') setMotionTheme({ accents: [BR.accent, BR.highlight, shade(BR.accent, 0.4), shade(BR.accent, -0.2)], bar: shade(BR.color, -0.3), dim: shade(BR.accent, -0.3) }); else setMotionTheme(null);
+  const ready = V.name === 'pro' && BR.logo ? new Promise((res) => { const im = new Image(); im.onload = () => { LOGO = im; res(); }; im.onerror = res; im.src = BR.logo; }) : null;
   const hud = createHud(sb);
   let cw = 1080, ch = 1920;
+  let capEl = null;
   const ZOOM = { wide: 0.88, medium: 1, close: 1.28, side: 1.1, buddy: 1 };
   function resize(w, h) { cw = w; ch = h; canvas.width = w; canvas.height = h; }
   function renderAt(t) {
@@ -638,12 +822,21 @@ export function createStage(canvas, sb) {
     const shot = sb.shots[idx];
     const lt = t - shot.start, dur = shot.end - shot.start;
     const def = shot.scene === 'idea' ? (lt > 1.2 ? 'happy' : 'thinking') : shot.scene === 'countdown' ? 'scared' : DEF_EMO[shot.scene];
-    HERO = heroState(shot, idx, t, def);
+    HERO = heroState(shot, idx, t, def); LT = lt;
     ctx.setTransform(ch / H, 0, 0, ch / H, (cw - (W * ch) / H) / 2, 0);
     const tv = V.name === 'tv';
     if (tv) { ctx.save(); tvScreen(ctx); ctx.clip(); }
     if (V.name) variantBackdrop(ctx, idx, lt, t); else stickBackdrop(ctx);
     if (V.name === 'dark') darkLamp(ctx, t);
+    const pro = V.name === 'pro', motion = pro && MOTION_LIST.includes(shot.scene) && !SCENES.includes(shot.scene);
+    const kind = shot.scene === 'world' ? 'world' : !pro ? 'scene' : motion ? 'card' : shot.scene === 'countdown' ? 'count' : shot.scene === 'headline' ? 'head' : shot.scene === 'outro' ? 'out' : 'pro';
+    if (kind === 'card' || kind === 'count' || kind === 'head') {   // carte en haut (8 a 38 %), titre ou compte a rebours ; grand bonhomme en bas (pieds a 85 %), sous-titres entre les deux
+      ctx.save(); if (kind !== 'head') { const k = kind === 'card' ? 0.8 : 0.75, oy = kind === 'card' ? -130 : -100; ctx.translate(540, oy); ctx.scale(k, k); ctx.translate(-540, 0); }
+      if (kind === 'card') drawMotion(ctx, shot.scene, shot.sceneArg || '', lt, dur, BR.accent); else S[shot.scene](ctx, lt, dur, shot);
+      ctx.restore();
+      const hk = idx % 3, hp = hk === 0 ? POSE.talk(t) : hk === 1 ? POSE.point(t) : POSE.present(t);
+      ground(ctx, 1640, 0, 130, 950); fig(ctx, 540 + 8 * sin(t * 1.1), 1640, 2.1, hp);
+    }
     ctx.save();
     let z = (ZOOM[shot.shot] || 1) * (1 + 0.035 * ease(lt / max(2, dur))), sx = 0, sy = 0, rot = 0;
     if (V.name === 'meme') {   // coups de zoom brusques : au debut du plan et a chaque phrase
@@ -653,14 +846,23 @@ export function createStage(canvas, sb) {
     }
     if (V.name === 'paper') { const k = floor(t * 8); sx = hh(k * 3) * 3; sy = hh(k * 3 + 1) * 3; rot = hh(k * 3 + 2) * 0.004; }   // le dessin "boue" comme un trace a la main
     if (tv) z *= 0.94;
-    ctx.translate(540 + sx, 900 + sy); ctx.rotate(rot); ctx.scale(z, z); ctx.translate(-540, -900);
-    (S[shot.scene] || S.stand)(ctx, lt, dur, shot);
+    if (kind === 'pro') { const [Z, G2] = PZ[shot.scene] || [1.3, 1640], zb = Z * (1 + 0.03 * ease(lt / max(2, dur))); ctx.translate(540, G2); ctx.scale(zb, zb); ctx.translate(-540, -GY); }
+    else { ctx.translate(540 + sx, 900 + sy); ctx.rotate(rot); ctx.scale(z, z); ctx.translate(-540, -900); }
+    if (kind === 'world') { ctx.restore(); ctx.save(); const wr = drawWorld(ctx, shot.sceneArg || '', lt, dur, { fig, POSE, stateFor, lookOf, label, drawMotion, words: sb.lines.filter((l2) => l2.shot === idx).flatMap((l2) => l2.words || []).map((q2) => ({ w: q2.w, s: q2.s - shot.start, e: q2.e - shot.start })), bodyOf: (l) => shade(ACC[l], -0.1), accent: BR.accent, skin: (BR.character || {}).skin, body: (BR.character || {}).body, gold: GOLD, red: RED, outline: (BR.character || {}).outline, idx, TT }); capEl ||= document.getElementById('caption'); if (capEl) capEl.style.top = (wr.captionY * 100).toFixed(1) + '%'; }   // monde du stickman : decor, camera, acteurs (world.js)
+    if (kind !== 'world') { capEl ||= document.getElementById('caption'); if (capEl) capEl.style.top = ''; }   // hors du monde : position du style
+    if (kind === 'scene' || kind === 'pro' || kind === 'out') (S[shot.scene] || S.stand)(ctx, lt, dur, shot);
     ctx.restore();
     if (V.name === 'dark') darkVignette(ctx);
     const flash = 1 - clamp(lt / (V.name === 'meme' ? 0.1 : 0.18));
-    if (flash > 0 && idx > 0) { ctx.fillStyle = V.name === 'meme' ? `rgba(255,255,255,${flash * 0.7})` : V.name === 'paper' ? `rgba(247,242,230,${flash * 0.9})` : `rgba(13,14,19,${flash * 0.85})`; ctx.fillRect(-W, 0, W * 3, H); }
+    const prevS = idx > 0 ? sb.shots[idx - 1] : null, setOf = (sh2) => String(sh2 && sh2.sceneArg || '').trim().split(/[\s;]+/)[0];
+    const worldCut = kind === 'world' && prevS && prevS.scene === 'world';   // raccord dans le monde : coupe franche (meme decor) ou file (autre decor), jamais le volet
+    if (worldCut && setOf(prevS) !== setOf(shot) && lt < 0.25) { const q = 1 - lt / 0.25, sn = document.createElement('canvas'); sn.width = ctx.canvas.width; sn.height = ctx.canvas.height; sn.getContext('2d').drawImage(ctx.canvas, 0, 0); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.25 * q; for (let k2 = -3; k2 <= 3; k2++) if (k2) ctx.drawImage(sn, k2 * 14 * q, 0); ctx.restore(); }
+    else if (V.name === 'pro' && idx > 0 && lt < 0.32 && !worldCut) {   // transition : volet aux couleurs de la chaine
+      const q = ease(lt / 0.32), x0 = q * (W + 520) - 120; ctx.fillStyle = BR.accent; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(W + 800, 0); ctx.lineTo(W + 800, H); ctx.lineTo(x0 - 260, H); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = BR.color; ctx.beginPath(); ctx.moveTo(x0 + 70, 0); ctx.lineTo(W + 800, 0); ctx.lineTo(W + 800, H); ctx.lineTo(x0 - 190, H); ctx.closePath(); ctx.fill();
+    } else if (flash > 0 && idx > 0 && V.name !== 'pro') { ctx.fillStyle = V.name === 'meme' ? `rgba(255,255,255,${flash * 0.7})` : V.name === 'paper' ? `rgba(247,242,230,${flash * 0.9})` : `rgba(13,14,19,${flash * 0.85})`; ctx.fillRect(-W, 0, W * 3, H); }
     if (tv) { tvPost(ctx, canvas, ch, t); ctx.restore(); tvBezel(ctx); }
     hud.update(t, shot);
   }
-  return { renderAt, resize };
+  return { renderAt, resize, ready };
 }

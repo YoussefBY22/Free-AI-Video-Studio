@@ -6,22 +6,26 @@ export const ROOM = { x0: -4.5, x1: 4.5, z0: -3.5, z1: 3.5, h: 3.8 };
 export const WIN = { x0: -1.2, x1: 2.8, y0: FLOOR + 0.9, y1: FLOOR + 3.0, zc: -3.65 };
 export const DOOR = { x: 4.65, zc: 1.6, z0: 0.75, z1: 2.45, h: 3.1 };
 
-// Coups dans la porte : enveloppe 0..1 et oscillation signee.
-export function bang(t, t0) {
+// Coups dans la porte : enveloppe 0..1 et oscillation signee. lvl = numero du « event doorbang » (1, 2...) : chaque
+// nouvelle serie frappe plus vite et plus fort, et les coups montent en force dans la serie.
+// MEMES FORMULES dans lib/cine.js (doorKnocks) : le son de chaque coup tombe sur la secousse a l'image.
+const BANG = (lvl) => (lvl >= 2 ? { first: 0.25, per: 0.46, jit: 0.16, s0: 0.85, s1: 0.15 } : { first: 0.5, per: 0.62, jit: 0.28, s0: 0.5, s1: 0.3 });
+export const bangAt = (t0, k, lvl = 1) => { const B = BANG(lvl); return t0 + B.first + k * B.per + (hash(k + 7) - 0.5) * B.jit; };
+export const bangPower = (k, lvl = 1) => { const B = BANG(lvl); return (B.s0 + B.s1 * hash(k * 3.1 + 1)) * (0.75 + 0.25 * Math.min(1, k / 3)); };
+export const bangLevel = (state, e) => (state.events || []).filter((x) => x.name === 'doorbang' && x.t0 <= e.t0).length;
+export function bang(t, t0, lvl = 1) {
   let env = 0, osc = 0;
   for (let k = 0; k < 60; k++) {
-    const tk = t0 + 0.5 + k * 0.62 + (hash(k + 7) - 0.5) * 0.28;
-    const a = t - tk;
+    const a = t - bangAt(t0, k, lvl);
     if (a < 0) break;
     if (a > 0.8) continue;
-    const s = 0.55 + 0.45 * hash(k * 3.1 + 1);
-    const e = Math.exp(-a * 7) * s;
+    const e = Math.exp(-a * 7) * Math.min(1, bangPower(k, lvl));
     if (e > env) env = e;
     osc += e * Math.cos(a * 36);
   }
   return { env, osc };
 }
-export function bangTimes(t0, n) { const o = []; for (let k = 0; k < n; k++) o.push(t0 + 0.5 + k * 0.62 + (hash(k + 7) - 0.5) * 0.28); return o; }
+export function bangTimes(t0, n, lvl = 1) { const o = []; for (let k = 0; k < n; k++) o.push(bangAt(t0, k, lvl)); return o; }
 
 export function buildApartment(scene, ctx) {
   const q = ctx.quality;
@@ -245,9 +249,9 @@ export function buildApartment(scene, ctx) {
     room: { pos: V(0.2, F, 0.2), facing: Math.PI },
     'door-in': { pos: V(3.3, F, DOOR.zc), facing: Math.PI / 2 },
     'door-out': { pos: V(6.2, F, DOOR.zc), facing: -Math.PI / 2 },
-    couch: { pos: V(-1.0, F + 0.5, 2.7), facing: Math.PI },
+    couch: { pos: V(-1.0, F + 0.5, 2.7), facing: Math.PI, seat: F + 0.77 },   // seat = dessus du coussin (point d'assise)
     'couch-front': { pos: V(-1.0, F, 1.0), facing: 0 },
-    'chair': { pos: V(-2.8, F + 0.62, -0.15), facing: Math.PI },
+    'chair': { pos: V(-2.8, F + 0.62, -0.15), facing: Math.PI, seat: F + 0.62 },
   };
 
   const dummy = new THREE.Object3D();
@@ -266,7 +270,7 @@ export function buildApartment(scene, ctx) {
     const broken = !!ek;
     leaf.visible = !broken; knob.visible = !broken; stub.visible = broken; dbMesh.visible = broken;
     if (!broken) {
-      let env = 0, osc = 0; if (eb) ({ env, osc } = bang(t, eb.t0));
+      let env = 0, osc = 0; if (eb) ({ env, osc } = bang(t, eb.t0, bangLevel(state, eb)));
       pivot.position.x = DOOR.x - 0.06 - 0.09 * env * Math.abs(osc) * 0.7; pivot.rotation.y = 0.016 * osc;
       knob.rotation.z = -0.55 * clamp(env * 2.2) * (Math.sin(t * 40) > -0.3 ? 1 : 0.2);
     }

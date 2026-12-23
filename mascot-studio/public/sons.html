@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Son</title>
+<link rel="stylesheet" href="/studio.css"><script src="/ui.js"></script><script>if(localStorage.getItem("studio-theme")==="light")document.documentElement.classList.add("light")</script>
+<style>
+  .slist { display: flex; flex-direction: column; }
+  .srow { display: grid; grid-template-columns: 32px 36px minmax(0, 1fr) 160px 64px; gap: 12px; align-items: center; height: 44px; padding: 0 12px; border-top: 1px solid var(--line); }
+  .srow:first-child { border-top: 0; }
+  .srow:hover { background: var(--card2); }
+  .srow.playing { background: var(--card2); }
+  .srow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .srow .nm small { color: var(--mute); font-size: 12px; margin-left: 8px; }
+  .srow .cat { color: var(--mute); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .srow .dur { color: var(--mute); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+  .fav, .play { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border-color: transparent; color: var(--mute); }
+  .fav:hover, .play:hover { background: var(--ctl); color: var(--text); }
+  .fav.on, .fav.on:hover { background: transparent; border-color: transparent; color: #e5484d; }
+  .play { border-color: var(--line); border-radius: 50%; }
+  .srow.playing .play { background: var(--accent); border-color: var(--accent); color: #1b1600; }
+  .fav svg, .play svg { width: 16px; height: 16px; }
+  .shead { display: grid; grid-template-columns: 32px 36px minmax(0, 1fr) 160px 64px; gap: 12px; padding: 0 12px 8px; font-size: 12px; color: var(--mute); border-bottom: 1px solid var(--line); }
+  .shead span:last-child { text-align: right; }
+  .more { display: flex; justify-content: center; padding-top: 12px; }
+  #favOnly.on { background: var(--ctl); border-color: var(--hover); color: var(--text); }
+  @media (max-width: 700px) { .srow, .shead { grid-template-columns: 32px 36px minmax(0, 1fr) 56px; } .srow .cat, .shead .c { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio</h1>
+  <nav></nav>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="toolbar">
+      <input id="q" class="search" type="search" placeholder="Chercher un son">
+      <select id="cat" title="Catégorie"></select>
+      <button id="favOnly" title="Montrer seulement les favoris">Favoris</button>
+      <span class="grow"></span>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="shead" style="margin-top:16px"><span></span><span></span><span>Son</span><span class="c">Catégorie</span><span>Durée</span></div>
+    <div class="slist" id="list"><div class="empty">Chargement…</div></div>
+    <div class="more" id="more" hidden><button id="btnMore">Afficher plus</button></div>
+  </section>
+</main>
+<audio id="player" preload="none"></audio>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const ICON = {
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  heartOn: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>',
+};
+// categorie lue dans le nom du fichier (prefixe avant le tiret)
+const CATS = { apoc: 'Apocalypse', bulle: 'Bulles', cash: 'Argent', clic: 'Clics', coup: 'Coups', ding: 'Dings', foule: 'Foule', fun: 'Drôles', jeu: 'Jeu', papier: 'Papier', pas: 'Pas', photo: 'Photo', porte: 'Portes', tel: 'Téléphone', ui: 'Interface', verre: 'Verre', whoosh: 'Whoosh', zombie: 'Zombie' };
+const catOf = (f) => f.startsWith('music/') ? 'Musique de fond' : !f.includes('/') ? 'Interface' : CATS[f.split('/').pop().split(/[-_]/)[0].replace(/\d+.*/, '')] || 'Autres';
+const nameOf = (f) => f.split('/').pop().replace(/\.\w+$/, '').replace(/[-_]+/g, ' ');
+const fmt = (s) => (s == null ? '' : s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : s.toFixed(1).replace('.', ',') + ' s');
+let ALL = [], FAV = new Set(), shown = 60, playing = null, favOnly = store.get('sons-fav', '0') === '1';
+
+async function load() {
+  const [a, f] = await Promise.all([fetch('/api/sons/list').then((r) => r.json()), fetch('/api/sons/favoris').then((r) => r.json())]);
+  FAV = new Set(f.favoris || []);
+  ALL = a.files.map((file) => ({ file, cat: catOf(file), name: nameOf(file), dur: null }));
+  // durees mesurees sur le PC (quelques secondes la premiere fois), ajoutees quand elles arrivent
+  fetch('/api/clip/assets').then((r) => r.json()).then((d) => { for (const s of ALL) s.dur = d.durations?.[s.file]; draw(); }).catch(() => {});
+  const n = ALL.reduce((m, s) => (m[s.cat] = (m[s.cat] || 0) + 1, m), {});
+  $('cat').innerHTML = `<option value="">Toutes les catégories</option>` + Object.keys(n).sort((x, y) => x.localeCompare(y, 'fr')).map((c) => `<option value="${esc(c)}">${esc(c)} (${n[c]})</option>`).join('');
+  const keep = store.get('sons-cat', ''); if ([...$('cat').options].some((o) => o.value === keep)) $('cat').value = keep;
+  $('favOnly').classList.toggle('on', favOnly);
+  draw();
+}
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), c = $('cat').value;
+  return ALL.filter((s) => (!c || s.cat === c) && (!favOnly || FAV.has(s.file)) && (!q || s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q)))
+    .sort((a, b) => (FAV.has(b.file) - FAV.has(a.file)) || a.cat.localeCompare(b.cat, 'fr') || a.name.localeCompare(b.name, 'fr'));
+}
+function draw() {
+  const list = filtered();
+  $('count').textContent = list.length === ALL.length ? `${ALL.length} sons · ${FAV.size} favoris` : `${list.length} / ${ALL.length}`;
+  $('list').innerHTML = list.slice(0, shown).map((s) => `<div class="srow${playing === s.file ? ' playing' : ''}" data-f="${esc(s.file)}">
+    <button class="fav${FAV.has(s.file) ? ' on' : ''}" data-a="fav" title="${FAV.has(s.file) ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${FAV.has(s.file) ? ICON.heartOn : ICON.heart}</button>
+    <button class="play" data-a="play" title="Écouter">${playing === s.file ? ICON.stop : ICON.play}</button>
+    <span class="nm" title="${esc(s.file)}">${esc(s.name)}</span><span class="cat">${esc(s.cat)}</span><span class="dur">${fmt(s.dur)}</span></div>`).join('')
+    || `<div class="empty">${favOnly && !FAV.size ? 'Pas encore de favori : clique le cœur d\'un son.' : 'Aucun son ne correspond.'}</div>`;
+  $('more').hidden = list.length <= shown;
+}
+// un seul lecteur pour toute la page : le son n'est charge qu'au clic
+$('player').onended = () => { playing = null; draw(); };
+$('list').onclick = async (e) => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const f = b.closest('.srow').dataset.f;
+  if (b.dataset.a === 'play') {
+    const p = $('player');
+    if (playing === f) { p.pause(); playing = null; }
+    else { p.src = '/sounds/' + f.split('/').map(encodeURIComponent).join('/'); p.play().catch(() => {}); playing = f; }
+    return draw();
+  }
+  if (b.dataset.a === 'fav') {
+    const on = !FAV.has(f);
+    on ? FAV.add(f) : FAV.delete(f); draw();
+    try { const r = await (await fetch('/api/sons/favoris', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: f, on }) })).json(); if (r.favoris) FAV = new Set(r.favoris); }
+    catch { on ? FAV.delete(f) : FAV.add(f); }
+    draw();
+  }
+};
+$('q').oninput = () => { shown = 60; draw(); };
+$('cat').onchange = () => { store.set('sons-cat', $('cat').value); shown = 60; draw(); };
+$('favOnly').onclick = () => { favOnly = !favOnly; store.set('sons-fav', favOnly ? '1' : '0'); $('favOnly').classList.toggle('on', favOnly); shown = 60; draw(); };
+$('btnMore').onclick = () => { shown += 60; draw(); };
+load().catch((e) => ($('list').innerHTML = `<div class="empty err">${esc(e.message)}</div>`));
+</script>
+<script src="/tour.js"></script>
+</body>
+</html>

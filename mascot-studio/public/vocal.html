@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio — Créer un vocal</title>
-<link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/studio.css"><script src="/ui.js"></script><script>if(localStorage.getItem("studio-theme")==="light")document.documentElement.classList.add("light")</script>
 <style>
-  textarea { width: 100%; min-height: 150px; background: #0c0d1c; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.5; resize: vertical; box-sizing: border-box; }
+  textarea { width: 100%; min-height: 150px; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.5; resize: vertical; box-sizing: border-box; }
   .lab { color: var(--mute); font-size: 12.5px; min-width: 90px; }
   select { max-width: 340px; }
-  .pal { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+  .pal { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; align-items: center; }
   .pal button { border-radius: 20px; padding: 4px 11px; font-size: 13px; }
   .pal .grp { color: var(--mute); font-size: 12px; align-self: center; margin: 0 4px 0 8px; }
   .pal .grp:first-child { margin-left: 0; }
@@ -19,30 +19,33 @@
   .warn { color: var(--accent); font-size: 13px; margin-top: 4px; }
   #words { line-height: 2.1; font-size: 17px; margin: 12px 0 6px; user-select: none; }
   .wd { padding: 2px 3px; border-radius: 5px; cursor: pointer; }
-  .wd:hover { background: #262a4c; }
+  .wd:hover { background: var(--ctl); }
   .wd.cur { background: #3a3410; color: var(--accent); }
   .wd.sel { background: var(--accent); color: #1b1600; }
   #fx { border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: #1c1c10; }
   #fx[hidden] { display: none; }
   audio { width: 100%; margin-top: 10px; }
-  .vrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 70px 130px auto; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid #1d2040; }
-  .vrow .n { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 70px 130px auto; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--card2); }
+  .vrow .n { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vrow .s { color: var(--mute); font-size: 12.5px; }
   .vrow .act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .vrow button { padding: 4px 10px; font-size: 13px; }
-  .vrow.cur { background: #1a1c36; }
+  .vrow.cur { background: var(--card2); }
+  @media (max-width: 760px) { .vrow { grid-template-columns: minmax(0, 1fr) auto; } .vrow > :nth-child(2), .vrow > :nth-child(3), .vrow > :nth-child(4) { display: none; } .vrow .act { grid-column: 1 / -1; justify-content: flex-start; } }
   .vrow input { width: 100%; box-sizing: border-box; }
   a.lnk { color: var(--accent); cursor: pointer; font-size: 13px; text-decoration: underline; }
+  .vbBox { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 8px 0; background: var(--card); }
+  #vbTags button { padding: 3px 8px; font-size: 12.5px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Studio</h1>
-  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/voix/creer" class="on">Créer un vocal</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
+  <nav><a href="/">Accueil</a><a href="/mascotte">Vidéos animées</a><a href="/styles">Styles</a><a href="/voix">Voix</a><a href="/voix/creer" class="on">Créer un vocal</a><a href="/voix/jeu">Jeu des voix</a><a href="/auto">Mode automatique</a><a href="/assemblage">Assemblage</a><a href="/clipping">Clipping</a><a href="/chaines">Chaînes</a><a href="/publier">Publier</a></nav>
 </header>
 <main class="wrap">
   <section class="panel">
-    <h2 style="margin-top:0">Créer un vocal</h2>
+    <h2>Nouveau vocal</h2>
     <p class="hint">Tu écris un paragraphe, tu choisis une voix, le studio fabrique le fichier son. Aucune vidéo, aucun token : tout se fait sur ton PC (voix Kokoro) ou avec le service gratuit de Microsoft (voix « en ligne »).</p>
     <div class="row"><span class="lab">Voix</span>
       <select id="voice"></select>
@@ -50,16 +53,20 @@
       <a class="lnk" id="more">autres voix</a>
       <span class="hint" id="tryMsg" style="margin:0"></span>
     </div>
+    <div id="vbBox" class="vbBox" hidden>
+      <div class="row" style="margin-top:0"><span class="lab">Émotion</span><select id="vbEmo"></select>
+        <button type="button" class="aide" data-aide="Sur ton PC, 0 token : environ 10 s par phrase, plus 1 à 2 min de chargement la première fois."></button></div>
+      <div class="row" id="vbTags"></div>
+    </div>
     <div class="pal" id="pal"></div>
     <textarea id="text" placeholder="Écris ton paragraphe ici. Exemple : Stop ! {fort: Don't do that!} {pause} {doux: Please...} {ouch}"></textarea>
-    <p class="hint">Les boutons ci-dessus ajoutent des balises dans le texte : sélectionne des mots puis clique « Fort » pour les entourer, ou clique sans sélection pour insérer. Une balise inconnue est lue telle quelle, avec emphase.</p>
     <div class="row"><span class="lab">Nom du vocal</span><input id="name" placeholder="ex. Intro dispute" style="flex:1;min-width:200px;max-width:380px"><button class="main big" id="gen" style="font-size:15px;padding:9px 18px">Générer le vocal</button></div>
     <div class="st" id="st"></div>
     <div class="warn" id="warn"></div>
   </section>
 
   <section class="panel" id="res" hidden>
-    <div class="row" style="margin:0"><h2 style="margin:0" id="rtitle"></h2><span class="grow"></span><button id="undo" hidden>↶ Annuler la dernière retouche</button></div>
+    <div class="row" style="margin:0"><h2 style="margin:0" id="rtitle"></h2><span class="grow"></span><button id="undo" hidden>Annuler la dernière retouche</button></div>
     <audio id="player" controls></audio>
     <p class="hint">Clique un mot pour aller à cet instant. Sélectionne un mot ou une suite de mots (clic puis Maj + clic, ou glisser) pour les retaper avec un effet.</p>
     <div id="words"></div>
@@ -80,6 +87,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const J = (url, body) => fetch(url, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Erreur'); return j; });
+const vbName = (v) => { const m = /après ([^)]+)\)/.exec(v.label || ''); return m ? m[1] : String(v.label || v.id).split(' · ')[0]; };
 let ALL = [], FAVS = [], EXPR = { tags: {}, interjections: {} }, CUR = null, showAll = false, selA = -1, selB = -1;
 const sound = new Audio();   // essais de voix et lecture dans la liste
 const player = $('player');
@@ -88,13 +96,24 @@ const player = $('player');
 function fillVoices() {
   const favs = FAVS.map((id) => ALL.find((v) => v.id === id)).filter((v) => v && v.engine !== 'clone');
   const keep = $('voice').value;
-  const opt = (v) => `<option value="${esc(v.id)}">${esc(v.label.split(' · ')[0])} · ${esc(v.locale)}${v.engine === 'kokoro' ? ' · sur ton PC' : ' · en ligne'}</option>`;
+  const opt = (v) => `<option value="${esc(v.id)}">${esc(vbName(v))} · ${esc(v.locale)}${v.engine === 'kokoro' ? ' · sur ton PC' : v.engine === 'voicebox' ? ' · Voicebox, sur ton PC' : ' · en ligne'}</option>`;
   let h = favs.length ? `<optgroup label="Mes favoris">${favs.map(opt).join('')}</optgroup>` : '';
-  if (showAll || !favs.length) h += `<optgroup label="Toutes les voix">${ALL.filter((v) => v.engine !== 'clone' && !FAVS.includes(v.id)).map(opt).join('')}</optgroup>`;
+  h += `<optgroup label="Voicebox · sur ton PC, avec émotions">${ALL.filter((v) => v.engine === 'voicebox' && !FAVS.includes(v.id)).map(opt).join('')}</optgroup>`;
+  if (showAll || !favs.length) h += `<optgroup label="Toutes les voix">${ALL.filter((v) => v.engine !== 'clone' && v.engine !== 'voicebox' && !FAVS.includes(v.id)).map(opt).join('')}</optgroup>`;
   $('voice').innerHTML = h;
   if (keep && [...$('voice').options].some((o) => o.value === keep)) $('voice').value = keep;
   $('more').textContent = showAll ? 'seulement mes favoris' : 'autres voix';
+  vbShow();
 }
+// ---------- Voicebox : émotion + balises en un clic ----------
+const isVB = () => ALL.find((v) => v.id === $('voice').value)?.engine === 'voicebox';
+function vbShow() { $('vbBox').hidden = !isVB(); }
+$('voice').addEventListener('change', vbShow);
+$('vbTags').onchange = (e) => {
+  const sl = e.target.closest('select'); if (!sl || !sl.value) return; const b = { dataset: { tag: sl.value } }; sl.value = '';
+  const t = $('text'), a = t.selectionStart ?? t.value.length, tag = `[${b.dataset.tag}] `;
+  t.value = t.value.slice(0, a) + tag + t.value.slice(t.selectionEnd ?? a); t.focus(); t.selectionStart = t.selectionEnd = a + tag.length;
+};
 $('more').onclick = () => { showAll = !showAll; fillVoices(); };
 $('try').onclick = async () => {
   const b = $('try'); b.disabled = true; $('tryMsg').textContent = 'Préparation…';
@@ -115,11 +134,12 @@ function insert(tag, wrap) {
 }
 function drawPalette() {
   const tags = Object.entries(EXPR.tags || {}), inter = Object.keys(EXPR.interjections || {});
-  $('pal').innerHTML = `<span class="grp">Effets</span>${tags.map(([k, v]) => `<button data-w="1" data-t="${esc(k)}" title="${esc(v.hint || '')}">${esc(v.label || k)}</button>`).join('')}
-    <span class="grp">Pauses</span><button data-t="pause">Pause</button><button data-t="pause 1.5">Pause 1,5 s</button>
-    <span class="grp">Sons</span>${inter.map((k) => `<button data-t="${esc(k)}">${esc(k)}</button>`).join('')}`;
+  $('pal').innerHTML = `<select data-w="1" title="Sélectionne des mots puis choisis un effet pour les entourer, ou choisis sans sélection pour insérer"><option value="">Effet…</option>${tags.map(([k, v]) => `<option value="${esc(k)}" title="${esc(v.hint || '')}">${esc(v.label || k)}</option>`).join('')}</select>
+    <select><option value="">Pause…</option><option value="pause">Pause</option><option value="pause 1.5">Pause 1,5 s</option></select>
+    <select><option value="">Son…</option>${inter.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select>
+    ${UI.aide('Ces listes ajoutent des balises dans le texte : sélectionne des mots puis choisis un effet pour les entourer, ou choisis sans sélection pour insérer. Une balise inconnue est lue telle quelle, avec emphase.')}`;
 }
-$('pal').onclick = (e) => { const b = e.target.closest('button'); if (b) insert(b.dataset.t, !!b.dataset.w); };
+$('pal').onchange = (e) => { const sl = e.target.closest('select'); if (!sl || !sl.value) return; const v = sl.value; sl.value = ''; insert(v, !!sl.dataset.w); };
 
 // ---------- fabrication ----------
 function poll(id, onTick) {
@@ -135,13 +155,17 @@ function poll(id, onTick) {
     }, 800);
   });
 }
-const who = (voiceId) => { const v = ALL.find((x) => x.id === voiceId); return v?.engine === 'kokoro' ? 'Sur ton PC · 0 token' : 'En ligne (edge-tts) · 0 token'; };
+const who = (voiceId) => { const v = ALL.find((x) => x.id === voiceId); return v?.engine === 'kokoro' ? 'Sur ton PC · 0 token' : v?.engine === 'voicebox' ? 'Voicebox, sur ton PC · 0 token' : 'En ligne (edge-tts) · 0 token'; };
+const EMO = { neutral: 'neutre', narration: 'narration', thinking: 'pensif', happy: 'joyeux', laugh: 'rieur', surprised: 'surpris', scared: 'effrayé', sad: 'triste', tired: 'fatigué', angry: 'en colère', whisper: 'chuchoté' };
+$('vbEmo').innerHTML = Object.entries(EMO).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+$('vbTags').insertAdjacentHTML('beforeend', `<label class="mini">Balise <select title="Insère la balise au curseur"><option value="">Choisir…</option>${['laugh', 'chuckle', 'sigh', 'gasp', 'whispering', 'cough', 'groan', 'sniff', 'clear throat', 'surprised', 'crying', 'sarcastic'].map((t) => `<option value="${t}">[${t}]</option>`).join('')}</select></label>`);
 $('gen').onclick = async () => {
   const b = $('gen'); b.disabled = true; $('warn').textContent = ''; $('st').className = 'st';
   try {
     const voice = $('voice').value;
-    const { job } = await J('/api/vocaux/create', { name: $('name').value, voice, text: $('text').value });
-    const r = await poll(job, (s) => { $('st').textContent = `Fabrication en cours… ${s} s · ${who(voice)}`; });
+    window.vbBusyPoll?.(); const { job } = await J('/api/vocaux/create', { name: $('name').value, voice, text: $('text').value, emotion: isVB() ? $('vbEmo').value : undefined });
+    const vb = isVB();
+    const r = await poll(job, (s) => { $('st').textContent = vb ? `${s < 25 ? 'Chargement de Voicebox' : s < 120 ? 'Chargement du modèle puis génération (1 à 2 min la première fois)' : 'Génération'}… ${s} s · ${who(voice)}` : `Fabrication en cours… ${s} s · ${who(voice)}`; });
     $('st').className = 'st ok'; $('st').textContent = `Vocal prêt · ${who(voice)} · fabriqué en ${r.seconds} s`;
     $('warn').textContent = (r.warnings || []).join(' ') + (r.aligned === false ? ' Instants des mots estimés (alignement indisponible).' : '');
     await loadList(); await openVocal(r.id);
@@ -156,6 +180,8 @@ async function openVocal(id) {
   $('res').hidden = false;
   $('rtitle').textContent = CUR.name + ' — ' + CUR.seconds + ' s';
   player.src = `/vocaux/${CUR.id}/vocal.wav?v=${Date.now()}`;
+  if (!$('dl')) $('rtitle').insertAdjacentHTML('afterend', ' <a id="dl" class="lnk" download>Télécharger</a>');
+  $('dl').href = `/vocaux/${CUR.id}/vocal.wav`; $('dl').download = (CUR.name || 'vocal') + '.wav';
   $('undo').hidden = !CUR.canUndo;
   drawWords(); drawList();
   $('res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -244,8 +270,9 @@ $('list').onclick = async (e) => {
 $('list').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('rn')) e.target.closest('.vrow').querySelector('[data-a=rnok]').click(); });
 
 Promise.all([J('/api/voices'), J('/api/voix/favoris').catch(() => []), J('/api/vocaux/expressions').catch(() => ({ tags: {}, interjections: {} })), J('/api/vocaux').catch(() => [])])
-  .then(([v, f, x, l]) => { ALL = v; FAVS = f; EXPR = x; LIST = l; fillVoices(); drawPalette(); drawFx(); drawList(); });
+  .then(([v, f, x, l]) => { ALL = v.filter((x) => x.engine === "voicebox" && x.id !== "voicebox-moi"); FAVS = (Array.isArray(f) ? f : []).map((id) => { const o = v.find((x) => x.id === id); return !o ? null : o.engine === "voicebox" ? id : (v.find((x) => x.engine === "voicebox" && x.from === id) || {}).id; }).filter(Boolean); EXPR = x; LIST = l; fillVoices(); drawPalette(); drawFx(); drawList(); });
 </script>
+<script src="/voixbusy.js"></script>
 <script src="/tour.js"></script>
 </body>
 </html>

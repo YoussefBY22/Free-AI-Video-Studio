@@ -186,7 +186,16 @@ export function buildCity(scene, ctx) {
   group.add(cb, cg, cr, cw, cl, cbar);
   const cars = []; const rc = rng(31);
   for (let i = 0; i < 24; i++) { const side = i % 2; let x; for (let tries = 0; tries < 20; tries++) { x = -62 + rc() * 102; if (!cars.some((c) => c.kind === 'parked' && c.side === side && Math.abs(c.x - x) < 6.2)) break; } cars.push({ kind: 'parked', side, x, z: side ? -17.6 : -8.4, yaw: side ? Math.PI : 0, col: CCOL[Math.floor(rc() * 10)], jit: (rc() - 0.5) * 0.06 }); }
+  // 09/12 : voitures garees jamais l'une dans l'autre (avant, deux paires se chevauchaient : le tirage au sort echouait 20 fois).
+  // Espacement minimal de 5,8 m par cote de rue, sans depasser x = 43 (epave devant la banque).
+  for (const side of [0, 1]) { const P = cars.filter((c) => c.kind === 'parked' && c.side === side).sort((a, b) => a.x - b.x);
+    for (let i = 1; i < P.length; i++) if (P[i].x - P[i - 1].x < 5.8) P[i].x = P[i - 1].x + 5.8;
+    if (P.length && P[P.length - 1].x > 43) { P[P.length - 1].x = 43; for (let i = P.length - 2; i >= 0; i--) if (P[i + 1].x - P[i].x < 5.8) P[i].x = P[i + 1].x - 5.8; } }
   for (let i = 0; i < 8; i++) cars.push({ kind: 'mover', lane: i % 2, x0: -90 + rc() * 140, v: 7 + rc() * 5, col: CCOL[Math.floor(rc() * 10)], jam: JAM[i] });
+  // 09/12 : sur une voie, toutes les voitures roulent a la meme vitesse avec au moins 9 m d'ecart : aucune ne double a travers l'autre
+  for (const ln of [0, 1]) { const M = cars.filter((c) => c.kind === 'mover' && c.lane === ln).sort((a, b) => a.x0 - b.x0); if (!M.length) continue;
+    const v = M.reduce((k, c) => k + c.v, 0) / M.length; for (const c of M) c.v = v;
+    for (let i = 1; i < M.length; i++) if (M[i].x0 - M[i - 1].x0 < 9) M[i].x0 = M[i - 1].x0 + 9; }
   cars.push({ kind: 'police', id: 'A', pos: { x: -9.5, z: -10.2, yaw: 0.45 } }, { kind: 'police', id: 'B', pos: { x: 12, z: -12.8, yaw: Math.PI + 0.4 } }, { kind: 'police', id: 'S' });
   cars.push({ kind: 'victim', x: 49.2, z: -8.9, yaw: 0.25, col: '#e9e9ee' });   // garee devant la banque : ecrasee par les debris de l'helicoptere
   // trajets des voitures qui roulent : tout droit puis virage a gauche dans la rue transversale (aucune ne rentre dans la banque)
@@ -207,7 +216,10 @@ export function buildCity(scene, ctx) {
     const city = state.city, time = state.time || 'day'; timeKey = time;
     const lightsOn = time !== 'day' || city === 'doom';
     let nb = 0, nw = 0, nl = 0, nbar = 0; carRects.length = 0;
-    const put = (x, z, yaw, c, isPolice, flashPhase, crush = 0) => {
+    // circulation sans chevauchement (09/12) : chaque voiture est d'abord posee dans Q, puis les voitures qui se touchent
+    // sont ecartees (deux cercles par voiture), la moins prioritaire bouge (roulante < garee < police/epave), puis on dessine.
+    const Q = []; const put = (...a) => Q.push(a);
+    const draw = (x, z, yaw, c, isPolice, flashPhase, crush = 0) => {
       // rotation autour de y : x' = x cos + z sin ; z' = -x sin + z cos
       const P = (lx, lz) => [x + lx * Math.cos(yaw) + lz * Math.sin(yaw), z - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
       carRects.push({ x, z, yaw, hx: 2.6, hz: 1.25 });
@@ -224,7 +236,7 @@ export function buildCity(scene, ctx) {
     for (const c of cars) {
       if (c.kind === 'parked') { const burn = city === 'doom' || city === 'chaos'; put(c.x + (burn ? c.jit * 20 : 0), c.z, c.yaw + c.jit + (city === 'chaos' || city === 'doom' ? c.jit * 5 : 0), c.col, false); }
       else if (c.kind === 'mover') {
-        if (city === 'chaos' || city === 'doom') put(c.jam.x, c.jam.z, c.jam.yaw, c.col, false);
+        if (city === 'chaos' || city === 'doom' || city === 'smoke') put(c.jam.x, c.jam.z, c.jam.yaw, c.col, false);   // 09/12 : des que la police est la (smoke), la circulation est bloquee : plus de voitures qui la traversent
         else { const ln = LANES[c.lane], q = lanePose(ln, c.x0 + 110 + c.v * (city === 'smoke' ? 1.7 : 1) * t); put(q.x, q.z, q.yaw, c.col, false); }
       } else if (c.kind === 'victim') {
         const eh = ev(state, 'heli', t), tImp = eh ? (eh.at ?? eh.t0 + 4) : null;
@@ -237,6 +249,18 @@ export function buildCity(scene, ctx) {
         if (on) { put(c.pos.x, c.pos.z, c.pos.yaw, '', true, flash + (c.id === 'B' ? 0.5 : 0)); police[c.id].set(c.pos.x, 2.4, c.pos.z); }
       }
     }
+    const prio = (a) => (a[4] || a[6] ? 2 : 1);
+    // test exact (rectangles orientes, meme test que le controle de public/cine.js) : on pousse par pas de 0,3 m jusqu'a ce que plus rien ne se touche
+    const cor = (a) => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([u, w]) => [a[0] + u * 2.65 * Math.cos(a[2]) + w * 1.3 * Math.sin(a[2]), a[1] - u * 2.65 * Math.sin(a[2]) + w * 1.3 * Math.cos(a[2])]);
+    const touch = (A, B) => { const ca = cor(A), cb = cor(B); for (const P of [ca, cb]) for (let k = 0; k < 4; k++) { const [x1, z1] = P[k], [x2, z2] = P[(k + 1) % 4], nx = z1 - z2, nz = x2 - x1;
+      const pa = ca.map(([x, z]) => x * nx + z * nz), pb = cb.map(([x, z]) => x * nx + z * nz); if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return false; } return true; };
+    for (let it = 0; it < 60; it++) { let moved = false;
+      for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++) {
+        const A = Q[i], B = Q[j]; if (Math.abs(A[0] - B[0]) > 6.5 || Math.abs(A[1] - B[1]) > 6.5 || !touch(A, B)) continue;
+        let dx = B[0] - A[0], dz = B[1] - A[1], d = Math.hypot(dx, dz); if (d < 1e-3) { dx = Math.cos(A[2]); dz = -Math.sin(A[2]); d = 1; }
+        const M = prio(B) <= prio(A) ? B : A, sg = M === B ? 1 : -1; M[0] += (dx / d) * 0.3 * sg; M[1] += (dz / d) * 0.3 * sg; moved = true; }
+      if (!moved) break; }
+    for (const a of Q) draw(...a);
     cb.count = cr.count = cg.count = nb; cw.count = nw; cl.count = nl; cbar.count = nbar;
     for (const m of [cb, cg, cr, cw, cl, cbar]) m.instanceMatrix.needsUpdate = true;
     for (const m of [cb, cr, cl, cbar]) if (m.instanceColor) m.instanceColor.needsUpdate = true;

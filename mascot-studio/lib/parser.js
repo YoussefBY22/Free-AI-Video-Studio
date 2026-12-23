@@ -2,16 +2,18 @@
 import { findVoice, unknownVoiceMessage } from './voices.js';
 import { isS2, parseSilent2 } from './silent2.js';
 import { isCine, parseCine, timeCine } from './cine.js';
+import { voixPour, visage } from './jeu.js';
+import { loadBrand, listBrands } from './brand.js';
 
 export const DECORS = ['office-night', 'office-day', 'studio', 'apartment'];
 export const WINDOW_MODES = ['calm', 'smoke', 'chaos', 'doom'];
 const ZOMBIE_LOOK = { skin: '#8fae8a', hair: '#a8a8a0', glasses: true, headphones: false, zombie: true, robe: true };   // look par defaut d'un personnage de porte (door-open)
 export const SHOTS = ['wide', 'medium', 'close', 'side', 'buddy'];
 export const EMOTIONS = ['neutral', 'happy', 'tired', 'surprised', 'angry', 'thinking', 'sad', 'scared', 'smug'];
-export const STICK_SCENES = ['stand', 'walk', 'grind', 'boss', 'gap', 'desk', 'clock', 'ladder', 'idea', 'crowd', 'chains', 'cheer', 'fight', 'headline', 'countdown', 'talk', 'argue', 'hug', 'walkaway', 'phone', 'redflag', 'wall', 'puppet'];
-export const STICK_VARIANTS = ['paper', 'tv', 'dark', 'meme'];
+export const STICK_SCENES = ['stand', 'walk', 'grind', 'boss', 'gap', 'desk', 'clock', 'ladder', 'idea', 'crowd', 'chains', 'cheer', 'fight', 'headline', 'countdown', 'talk', 'argue', 'hug', 'walkaway', 'phone', 'redflag', 'wall', 'puppet', 'office', 'world', 'outro'];
+export const STICK_VARIANTS = ['paper', 'tv', 'dark', 'meme', 'pro'];
 const STICK_VOICES = ['andrew', 'aria', 'brian', 'ana'];
-export const MOTION_SCENES = ['big', 'stat', 'bars', 'versus', 'list', 'icons', 'flow', 'phone', 'quote', 'grow', 'ring', 'image', 'carousel', 'mix', 'verse'];
+export const MOTION_SCENES = ['big', 'stat', 'bars', 'versus', 'list', 'icons', 'flow', 'cycle', 'phone', 'quote', 'grow', 'ring', 'image', 'carousel', 'mix', 'verse'];
 export const BOARD_SCENES = ['write', 'draw', 'steps', 'versus', 'formula', 'chart'];
 export const TOON_SCENES = ['talk', 'walk', 'run', 'jump', 'think', 'shock', 'sleep', 'two', 'money', 'card'];
 export const TOON_BACKS = ['room', 'street', 'office', 'night', 'stage', 'park'];
@@ -109,9 +111,9 @@ export function parse(script) {
   if (isCine(script)) { const { film, warnings } = parseCine(script); const { lines, shots } = timeCine(film); return { sb: { title: film.title, style: 'cine', fps: 30, cast: {}, lines, shots, duration: film.duration }, warnings }; }   // style cine
   const warnings = [];
   const sb = { title: 'Sans titre', fps: 30, cast: {}, shots: [], lines: [] };
-  const voiceOverride = {};
+  const voiceOverride = {}, jeuOverride = {};
   let humans = 0;
-  let last = null;
+  let last = null, pendingPause = 0;
 
   const ensureCast = (name) => {
     if (name === 'NARRATOR' || sb.cast[name]) return;
@@ -150,6 +152,12 @@ export function parse(script) {
       const key = m[1].toLowerCase();
       if (key === 'title' || key === 'titre') sb.title = m[2].trim() || sb.title;
       else if (key === 'style') { const vm = /stick\s+([a-z]+)/i.exec(m[2]); sb.variant = null; if (vm && !/^colou?r$|^couleur$/i.test(vm[1])) { if (STICK_VARIANTS.includes(vm[1].toLowerCase())) sb.variant = vm[1].toLowerCase(); else warnings.push(`Variante stickman inconnue "${vm[1]}" : choisis ${STICK_VARIANTS.join(', ')} (ex. "# style: stick paper"). Le stickman de base est utilise.`); } if (/colou?r|couleur/i.test(m[2])) sb.look = 'color'; sb.style = /stick/i.test(m[2]) ? 'stick' : /motion/i.test(m[2]) ? 'motion' : /board|tableau/i.test(m[2]) ? 'board' : /toon|cartoon/i.test(m[2]) ? 'toon' : /story|histo/i.test(m[2]) ? 'story' : /silent|muet/i.test(m[2]) ? 'silent' : /pixel|rpg/i.test(m[2]) ? 'pixel' : /diorama/i.test(m[2]) ? 'diorama' : /cinema/i.test(m[2]) ? 'cinema' : 'blocks'; }
+      else if (key === 'channel' || key === 'chaine') {   // # channel: money  -> reglage de la chaine (channels/<slug>.json), style stick pro, outro logo + Subscribe
+        const b = loadBrand(m[2]);
+        if (!b) warnings.push(`Chaine inconnue "${m[2].trim()}" : ajoute channels/<nom>.json. Chaines connues : ${listBrands().map((x) => x.slug).join(', ') || 'aucune'}.`);
+        else { sb.brand = b; if (!sb.style) { sb.style = 'stick'; sb.variant = 'pro'; } }
+      } else if (key === 'outro') { if (/^(off|non|no|0|false)$/i.test(m[2].trim())) sb.outroOff = true; }
+      else if (key === 'sfx' || key === 'sons') { if (/^(off|non|no|0|false)$/i.test(m[2].trim())) sb.sfxOff = true; }
       else if (key === 'music' || key === 'musique') {   // # music: carefree 25  (nom du fichier de sounds/music, volume 0-100)
         const [mn, mv] = m[2].trim().split(/\s+/);
         if (mn && !/^(none|non|aucune)$/i.test(mn)) sb.music = { name: mn.toLowerCase().replace(/\.(mp3|wav|ogg|m4a)$/, ''), volume: Math.max(0, Math.min(100, parseFloat(mv) || 25)) };
@@ -158,8 +166,11 @@ export function parse(script) {
         for (const pair of m[2].split(/[\s,]+/)) {
           const [n, v] = pair.split('=');
           if (!n || !v) continue;
-          if (!findVoice(v)) throw new Error(unknownVoiceMessage(v));
-          else voiceOverride[n.toUpperCase()] = v.toLowerCase();
+          // « eric+jeu » : cette voix, jouee avec emotion par Chatterbox (jeu d'acteur, lib/jeu.js)
+          const jm = /^(.*?)\+(jeu|expressif|acteur)$/i.exec(v), vv = jm ? jm[1] : v;
+          if (!findVoice(vv)) throw new Error(unknownVoiceMessage(vv));
+          voiceOverride[n.toUpperCase()] = vv.toLowerCase();
+          if (jm) jeuOverride[n.toUpperCase()] = true;
         }
       } else if (key === 'look' || key === 'apparence') {
         const [who, ...opts] = m[2].trim().split(/\s+/);
@@ -184,6 +195,9 @@ export function parse(script) {
       }
       continue;
     }
+
+    const pz = /^\[\s*pause\s*([\d.,]*)\s*s?\s*\]$/i.exec(line);   // [pause 0.8] : silence entre deux repliques (ajoute au suivant)
+    if (pz) { pendingPause += Math.min(5, parseFloat((pz[1] || '0.6').replace(',', '.')) || 0.6); continue; }
 
     if (line.startsWith('[')) {
       const inner = line.replace(/^\[/, '').replace(/\]\s*$/, '');
@@ -257,7 +271,7 @@ export function parse(script) {
         }
       }
       if (scene === 'verse' && sceneArg.split(';').map((x) => x.trim()).filter(Boolean).length < 3) warnings.push('Carte "verse" incomplète : il faut le texte arabe ; la traduction ; la référence (les trois sont obligatoires, le rendu final sera refusé).');
-      if (scene) { Object.assign(sb.shots[sb.shots.length - 1], { scene, sceneArg }); const need = sb.style === 'motion' && MOTION_SCENES.includes(scene) ? 'motion' : STICK_SCENES.includes(scene) ? 'stick' : 'motion'; if (sb.style !== 'board' && sb.style !== 'toon' && sb.style !== 'story' && sb.style !== 'silent' && sb.style !== 'pixel' && sb.style !== 'diorama' && sb.style !== need) warnings.push(`La scene "${scene}" appartient au style ${need} : ajoute "# style: ${need}" en haut du script.`); }
+      if (scene) { Object.assign(sb.shots[sb.shots.length - 1], { scene, sceneArg }); const need = sb.style === 'motion' && MOTION_SCENES.includes(scene) ? 'motion' : STICK_SCENES.includes(scene) ? 'stick' : 'motion'; if (sb.style !== 'board' && sb.style !== 'toon' && sb.style !== 'story' && sb.style !== 'silent' && sb.style !== 'pixel' && sb.style !== 'diorama' && !(sb.style === 'stick' && sb.variant === 'pro') && sb.style !== need) warnings.push(`La scene "${scene}" appartient au style ${need} : ajoute "# style: ${need}" en haut du script.`); }
       last = null;
       continue;
     }
@@ -267,14 +281,20 @@ export function parse(script) {
       const speaker = m[1].toUpperCase();
       ensureCast(speaker);
       let emotion = 'neutral', gesture = null, loud = false;
-      for (const tag of (m[2] || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)) {
-        if (EMOTIONS.includes(tag)) emotion = tag;
+      const emos = [];   // emotions de la voix : (surprised, scared), (horrified)... -> jeu d'acteur (lib/jeu.js)
+      for (const tag of (m[2] || '').split(/[,+]/).map((s) => s.trim().toLowerCase()).filter(Boolean)) {
+        if (EMOTIONS.includes(tag)) { if (emotion === 'neutral') emotion = tag; emos.push(tag); }
         else if (GESTURES.includes(tag)) gesture = tag;
         else if (tag === LOUD) loud = true;
+        else if (voixPour([tag])) emos.push(tag);
         else warnings.push(`Indication inconnue "(${tag})" pour ${speaker}.`);
       }
+      const voix = emos.length ? voixPour(emos) : null;
+      if (voix && emotion === 'neutral' && EMOTIONS.includes(visage(voix))) emotion = visage(voix);
       if (!sb.shots.length) newShot('office-night', 'medium', []);
       last = { speaker, emotion, gesture, text: m[3].trim(), shot: sb.shots.length - 1 };
+      if (voix) last.voix = voix;
+      if (pendingPause) { last.pauseBefore = +pendingPause.toFixed(2); pendingPause = 0; }
       if (loud) last.loud = true;
       const snd = /^\*([a-z0-9_-]+)\*$/i.exec(last.text);
       if (snd) last.sound = snd[1].toLowerCase();
@@ -286,6 +306,13 @@ export function parse(script) {
     else warnings.push(`Ligne ignoree (ni [plan] ni NOM: texte) : "${line.slice(0, 50)}"`);
   }
 
+  // une phrase ne se coupe jamais en deux repliques (sinon un silence se glisse au milieu) : fusion si la replique ne finit pas par . ! ? et que la suivante est du meme personnage dans le meme plan
+  for (let i = 0; i + 1 < sb.lines.length; i++) {
+    const a = sb.lines[i], b = sb.lines[i + 1];
+    if (a.sound || b.sound || /[.!?…"'”)\]]$/.test(a.text.trim())) continue;
+    if (a.speaker === b.speaker && a.shot === b.shot) { warnings.push(`Phrase coupee en deux repliques (« ${a.text.slice(-30)} » / « ${b.text.slice(0, 30)} ») : fusionnees en une seule.`); a.text = a.text.trim() + ' ' + b.text.trim(); sb.lines.splice(i + 1, 1); i--; }
+    else warnings.push(`La replique « ${a.text.slice(0, 40)} » ne finit pas par . ! ou ? alors qu'une autre replique suit : une phrase ne doit pas etre coupee par un silence.`);
+  }
   // chaque element d'une liste a cocher est lu a voix haute apres les repliques du plan
   sb.shots.forEach((shot, si) => {
     const list = (shot.overlays || []).find((o) => o.type === 'checklist' && o.read);
@@ -294,11 +321,21 @@ export function parse(script) {
     sb.lines.forEach((l, k) => { if (l.shot === si) at = k; });
     const ref = at >= 0 ? sb.lines[at] : null;
     if (at < 0) sb.lines.forEach((l, k) => { if (l.shot < si) at = k; });
-    const extra = list.items.map((text, j) => ({ speaker: ref ? ref.speaker : 'NARRATOR', emotion: ref ? ref.emotion : 'neutral', gesture: null, text: /[.!?]$/.test(text) ? text : text + '.', shot: si, check: j }));
+    const nz = (t) => ' ' + String(t).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    const said = sb.lines.filter((l) => l.shot === si).map((l) => nz(l.text)).join(' ');   // la replique du plan dit deja l'element : on ne le relit pas (sinon il est dit deux fois)
+    const items = list.items.map((t, j) => ({ t, j })).filter(({ t }) => !said.includes(nz(t)));
+    if (items.length < list.items.length) warnings.push(`Liste du plan ${si + 1} : ${list.items.length - items.length} element(s) deja dits par la replique, non relus a voix haute.`);
+    const extra = items.map(({ t: text, j }) => ({ speaker: ref ? ref.speaker : 'NARRATOR', emotion: ref ? ref.emotion : 'neutral', gesture: null, text: /[.!?]$/.test(text) ? text : text + '.', shot: si, check: j }));
     sb.lines.splice(at + 1, 0, ...extra);
   });
 
+  if (sb.brand && sb.style === 'stick' && !sb.outroOff && sb.shots.length && sb.shots[sb.shots.length - 1].scene !== 'outro') {   // outro : logo anime + nom + Subscribe, 2,5 s sans voix
+    newShot(null, 'medium', []);
+    Object.assign(sb.shots[sb.shots.length - 1], { scene: 'outro', sceneArg: '', hold: 2.5 });
+  }
   for (const [n, v] of Object.entries(voiceOverride)) if (sb.cast[n]) sb.cast[n].voice = v;
+  for (const n of Object.keys(jeuOverride)) if (sb.cast[n]) sb.cast[n].jeu = true;
+  if (jeuOverride.NARRATOR) sb.narratorJeu = true;
   sb.narratorVoice = voiceOverride.NARRATOR || 'brian';
   if (sb.style !== 'toon' && sb.style !== 'silent' && sb.style !== 'cinema' && !Object.values(sb.cast).some((c) => c.type === 'human')) {   // en cartoon, chaque nom est deja un personnage
     sb.cast.MAX = { type: 'human', color: HUMAN_COLORS[0], voice: 'andrew', silent: true };

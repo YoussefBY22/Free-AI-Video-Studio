@@ -33,7 +33,8 @@ function lotInfo(name) {
       file, title: (/^#\s*(?:title|titre)\s*:\s*(.+)$/im.exec(text) || [])[1]?.trim() || file,
       style: /^#\s*style\s*:\s*.*(silent\s*2|muet\s*2)/im.test(text) ? 'silent2' : /^#\s*style\s*:\s*.*stick/im.test(text) ? 'stick' : /^#\s*style\s*:\s*.*motion/im.test(text) ? 'motion' : /^#\s*style\s*:\s*.*(board|tableau)/im.test(text) ? 'board' : /^#\s*style\s*:\s*.*toon/im.test(text) ? 'toon' : /^#\s*style\s*:\s*.*(story|histo)/im.test(text) ? 'story' : /^#\s*style\s*:\s*.*(silent|muet)/im.test(text) ? 'silent' : /^#\s*style\s*:\s*.*(pixel|rpg)/im.test(text) ? 'pixel' : /^#\s*style\s*:\s*.*diorama/im.test(text) ? 'diorama' : /^#\s*style\s*:\s*.*cinema/im.test(text) ? 'cinema' : 'blocks',
       estimate: Math.round(words / 2.6),
-      state: v?.state || 'attente', id: v?.id || null, url: v?.id && v.file ? `/output/${v.id}/${path.basename(v.file)}` : null,
+      // vidéo fabriquée puis supprimée de la bibliothèque : le lot ne doit plus la montrer comme disponible
+      ...(v?.id && !fs.existsSync(path.join(ROOT, 'output', v.id)) ? { state: 'supprimee', id: null, url: null } : { state: v?.state || 'attente', id: v?.id || null, url: v?.id && v.file ? `/output/${v.id}/${path.basename(v.file)}` : null }),
       duration: v?.duration ?? null, seconds: v?.total_seconds ?? null, problems: v?.problems || [], error: v?.error || null,
     };
   });
@@ -44,6 +45,7 @@ function lotInfo(name) {
     current: run?.running ? report.current || null : null, started: report.started || null, finished: report.finished || null,
     by: fs.existsSync(path.join(dir, 'usage.json')) ? 'Claude' : 'toi', usage: readJson(path.join(dir, 'usage.json')),
     hasReport: fs.existsSync(path.join(dir, 'rapport.txt')), log,
+    gone: !run?.running && scripts.length > 0 && scripts.every((x) => x.state === 'supprimee'),
   };
 }
 const lots = () => (fs.existsSync(LOTS) ? fs.readdirSync(LOTS).filter((n) => NAME.test(n) && fs.statSync(path.join(LOTS, n)).isDirectory()).sort().reverse().map(lotInfo) : []);

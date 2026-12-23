@@ -11,8 +11,12 @@ import { handleClip } from './lib/clip.js';
 import { handleLibrary } from './lib/library.js';
 import { handleAuto } from './lib/auto.js';
 import { handleChannels } from './lib/channels.js';
+import { handleBible } from './lib/bible.js';
 import { handleVocaux } from './lib/vocal.js';
+import { handleJeu } from './lib/jeu.js';
 import { handlePublish } from './lib/publish.js';
+import { handlePages } from './lib/pages.js';
+import { handleScript } from './lib/script.js';
 import { STYLES } from './lib/styles.js';
 
 const PUBLIC = path.join(ROOT, 'public');
@@ -20,12 +24,17 @@ const VENDOR = path.join(ROOT, 'node_modules');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 const jobs = new Map();
 let busy = false;
+globalThis.studioBusy = () => busy;
 
 function send(res, code, body, type = 'application/json') {
   if (res.headersSent) { try { res.end(); } catch {} return; }
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
   res.end(type === 'application/json' ? JSON.stringify(body) : body);
 }
+// fichiers en cours d'envoi (lecteurs video des pages) : Windows interdit de supprimer un dossier dont un fichier est ouvert,
+// la suppression les ferme d'abord (lib/library.js)
+globalThis.__openStreams ||= new Set();
+function track(st, file) { const e = { st, file }; globalThis.__openStreams.add(e); st.on('close', () => globalThis.__openStreams.delete(e)); return st; }
 function serveFile(req, res, base, rel) {
   const file = path.resolve(base, '.' + path.posix.normalize('/' + rel));
   if (!file.startsWith(base) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, { error: 'Introuvable' });
@@ -37,14 +46,14 @@ function serveFile(req, res, base, rel) {
     const end = range[2] ? Math.min(parseInt(range[2], 10), size - 1) : size - 1;
     if (start > end || start >= size) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); return res.end(); }
     res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1 });
-    return fs.createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
+    return track(fs.createReadStream(file, { start, end }), file).on('error', () => res.destroy()).pipe(res);
   }
   res.writeHead(200, { 'Content-Type': type, 'Content-Length': size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' });
-  fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  track(fs.createReadStream(file), file).on('error', () => res.destroy()).pipe(res);
 }
 const readBody = (req) => new Promise((resolve, reject) => {
   let b = '';
-  req.on('data', (d) => { b += d; if (b.length > 2e6) reject(new Error('Trop long')); });
+  req.on('data', (d) => { b += d; if (b.length > 15e6) reject(new Error('Trop long')); });
   req.on('end', () => { try { resolve(b ? JSON.parse(b) : {}); } catch (e) { reject(e); } });
 });
 
@@ -66,6 +75,10 @@ export function start(port = 8800) {
         if (await handleClip(req, res, url, p, { send, serveFile, readBody })) return;
         return send(res, 404, { error: 'Introuvable' });
       }
+      if (p === '/voix/jeu' || p.startsWith('/api/jeu') || p.startsWith('/banc/')) {
+        if (await handleJeu(req, res, url, p, { send, readBody, serveFile })) return;
+        return send(res, 404, { error: 'Introuvable' });
+      }
       if (p === '/voix/creer' || p.startsWith('/api/vocaux') || p.startsWith('/vocaux/') || p.startsWith('/api/voix/')) {
         if (await handleVocaux(req, res, url, p, { send, readBody, serveFile })) return;
         return send(res, 404, { error: 'Introuvable' });
@@ -74,8 +87,20 @@ export function start(port = 8800) {
         if (await handleAuto(req, res, url, p, { send, readBody })) return;
         return send(res, 404, { error: 'Introuvable' });
       }
+      if (p.startsWith('/api/script/')) {
+        if (await handleScript(req, res, url, p, { send, readBody })) return;
+        return send(res, 404, { error: 'Introuvable' });
+      }
+      if (p.startsWith('/api/sons/') || p.startsWith('/api/skills/')) {
+        if (await handlePages(req, res, url, p, { send, readBody })) return;
+        return send(res, 404, { error: 'Introuvable' });
+      }
       if (p.startsWith('/api/pub/')) {
         if (await handlePublish(req, res, url, p, { send, readBody })) return;
+        return send(res, 404, { error: 'Introuvable' });
+      }
+      if (p.startsWith('/api/bible/')) {
+        if (await handleBible(req, res, url, p, { send, readBody, serveFile })) return;
         return send(res, 404, { error: 'Introuvable' });
       }
       if (p.startsWith('/api/chan/')) {
@@ -88,12 +113,17 @@ export function start(port = 8800) {
       }
       if (req.method === 'GET') {
         if (p === '/') return serveFile(req, res, PUBLIC, 'home.html');
-        if (p === '/mascotte' || p === '/modifier') return serveFile(req, res, PUBLIC, 'ui.html');
+        if (p === '/mascotte') return serveFile(req, res, PUBLIC, 'ui.html');
+        // l'editeur a ete retire (trop lourd pour le PC) : on ouvre la fiche de la video a la place
+        if (p === '/modifier') { const id = url.searchParams.get('id'); res.writeHead(302, { Location: '/mascotte' + (id ? '?v=' + encodeURIComponent(id) : '') }); return res.end(); }
+        if (p === '/voix/son') return serveFile(req, res, PUBLIC, 'sons.html');
+        if (p === '/skills') return serveFile(req, res, PUBLIC, 'skills.html');
         if (p === '/clipping') return serveFile(req, res, PUBLIC, 'clip.html');
         if (p === '/assemblage') return serveFile(req, res, PUBLIC, 'assemble.html');
         if (p === '/auto') return serveFile(req, res, PUBLIC, 'auto.html');
         if (p === '/publier') return serveFile(req, res, PUBLIC, 'publish.html');
         if (p === '/chaines') return serveFile(req, res, PUBLIC, 'channels.html');
+        if (p.startsWith('/chaines/') && /^[a-z0-9-]+$/i.test(p.slice(9))) return serveFile(req, res, PUBLIC, 'bible.html');
         if (p === '/voix') return serveFile(req, res, PUBLIC, 'voices.html');
         if (p.startsWith('/cache/voices/')) return serveFile(req, res, SAMPLE_DIR, p.slice('/cache/voices/'.length));
         if (p === '/styles') return serveFile(req, res, PUBLIC, 'styles.html');
@@ -113,7 +143,7 @@ export function start(port = 8800) {
         }
         if (p === '/api/styles') return send(res, 200, STYLES);
         if (p === '/api/videos') return send(res, 200, listVideos());
-        if (p === '/api/voices') return send(res, 200, [...catalog(), ...(cloneReady() ? [{ id: 'moi', shortName: 'moi', engine: 'clone', gender: 'male', locale: 'en-US', language: 'ta voix clonée', styles: ['clonée'], label: 'moi · ta voix clonée (lente)' }] : [])]);
+        if (p === '/api/voices') return send(res, 200, catalog());   // 09/12 : sa voix clonée est retirée (décision de Youssef)
         if (p.startsWith('/api/job/')) return send(res, 200, jobs.get(p.slice(9)) || { state: 'unknown' });
         return serveFile(req, res, PUBLIC, p.slice(1));
       }

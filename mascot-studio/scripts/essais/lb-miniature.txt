@@ -1,0 +1,24 @@
+# title: LB miniature test
+# style: cine
+# cover: Day Zero
+# voice: off
+# cast: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 gearhoodie=#d8433a glasses=1 pants=#2b3350
+# cast: PRUITT zombie=1 robe=1 glasses=1 hoodie=#7e5a8a skin=#9cb08a hair=#bcbcbc shoes=#c9b8d8 hidden=1
+# cast: Z1 zombie=1 hoodie=#5a4a3a skin=#7fbf5a hair=#2a2a20 pants=#3a3f4a hidden=1
+# cast: Z2 zombie=1 hoodie=#6a3a3a skin=#8cc46a hair=#3a3a2a pants=#23232b hidden=1
+# cast: Z3 zombie=1 hoodie=#3f4f5f skin=#74b354 hair=#1a1a1a pants=#4a3f35 hidden=1
+# look: miniature
+
+// 1. Ouverture : matin clair (rayons de soleil auto). La camera passe AU-DESSUS des toits puis descend dans la rue,
+//    jamais a travers un immeuble, et entre par la moitie ouverte de la fenetre.
+[apartment | city calm | time day | cam fly skyline > 0.8,50,-30 > 0.8,36,-19 > 0.8,14,-12 > window-out > window-in > 0.4,14.1,-0.6 look DEX | ease inout | dur 8 | music calm 0.35 | title LAST BLOCK]
+@0 DEX at desk
+@0 DEX pose typing
+
+// 2. Dex de dos, au travail : on decouvre son ecran
+[cam medium 3q-back-left DEX look laptop | move push 0.3 | dur 3.5]
+@0 DEX pose typing
+DEX (tired): Another day. Another video nobody will watch.
+
+// 3. Il se tourne vers sa propre camera (le trepied) : ce qu'elle filme, avec le cadre REC
+[cam pov tripod look DEX | rec | dur 4]

@@ -1,0 +1,8 @@
+# title: Test jeu des voix
+# style: stick
+# voices: DEX=kokoro-am_eric+jeu
+
+[office-night]
+DEX (surprised): What is that? That is {appuyé: not} a parade. {étiré: Zombies!}
+DEX (sad): Who is Chad?
+DEX (happy): I was born for this.

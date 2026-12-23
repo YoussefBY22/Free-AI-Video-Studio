@@ -1,0 +1,17 @@
+{
+  "_aide": "Reglages de Voicebox (Chatterbox Turbo) PAR EMOTION. Turbo ignore exaggeration et cfg_weight : il n'accepte que temperature (plus haut = plus vivant, moins stable), top_p, repetition_penalty. tag = balise d'emotion mise devant la replique. auto = balise de rire/souffle ajoutee toute seule au debut de la replique (si le texte n'en a pas deja) ; rate = part des repliques qui la recoivent (0 = jamais, 1 = toujours). famille = nom du suffixe de l'echantillon de reference : voices/voicebox/<voix>__<famille>.wav est utilise s'il existe, sinon <voix>.wav.",
+  "emotions": {
+    "neutral":   { "famille": "neutre",  "temperature": 0.75, "top_p": 0.95, "repetition_penalty": 1.2, "tag": "",              "auto": "",          "rate": 0 },
+    "narration": { "famille": "neutre",  "temperature": 0.7,  "top_p": 0.95, "repetition_penalty": 1.2, "tag": "[narration]",   "auto": "",          "rate": 0 },
+    "thinking":  { "famille": "neutre",  "temperature": 0.75, "top_p": 0.95, "repetition_penalty": 1.2, "tag": "",              "auto": "",          "rate": 0 },
+    "happy":     { "famille": "joie",    "temperature": 0.9,  "top_p": 0.97, "repetition_penalty": 1.2, "tag": "[happy]",       "auto": "[chuckle]", "rate": 0.25 },
+    "laugh":     { "famille": "joie",    "temperature": 0.95, "top_p": 0.97, "repetition_penalty": 1.2, "tag": "[happy]",       "auto": "[laugh]",   "rate": 1 },
+    "surprised": { "famille": "joie",    "temperature": 0.9,  "top_p": 0.97, "repetition_penalty": 1.2, "tag": "[surprised]",   "auto": "[gasp]",    "rate": 0.6 },
+    "scared":    { "famille": "peur",    "temperature": 0.9,  "top_p": 0.97, "repetition_penalty": 1.2, "tag": "[fear]",        "auto": "[gasp]",    "rate": 0.6 },
+    "sad":       { "famille": "triste",  "temperature": 0.75, "top_p": 0.95, "repetition_penalty": 1.2, "tag": "[crying]",      "auto": "[sigh]",    "rate": 0.6 },
+    "tired":     { "famille": "triste",  "temperature": 0.7,  "top_p": 0.95, "repetition_penalty": 1.2, "tag": "",              "auto": "[sigh]",    "rate": 0.8 },
+    "angry":     { "famille": "colere",  "temperature": 0.9,  "top_p": 0.97, "repetition_penalty": 1.2, "tag": "[angry]",       "auto": "",          "rate": 0 },
+    "whisper":   { "famille": "chuchote","temperature": 0.7,  "top_p": 0.95, "repetition_penalty": 1.2, "tag": "[whispering]",  "auto": "[shush]",   "rate": 0.3 }
+  },
+  "alias": { "furious": "angry", "terrified": "scared", "fear": "scared", "panic": "scared", "excited": "happy", "shocked": "surprised", "whispering": "whisper", "crying": "sad", "laughing": "laugh", "dramatic": "narration", "sarcastic": "neutral" }
+}

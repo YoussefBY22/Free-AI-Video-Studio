@@ -2,7 +2,8 @@
 Usage : python -I tools/cine_score.py spec.json sortie.wav
 Spec : { duration, seed, cues:[{t0,t1,mood,level,fade?}], hits:[{t,kind}], sfx:[{t,file,gain,pan}], voices:[{t,file,gain}] }
   mood : calm | melancholy | tension | dread | action | wonder | silence ; level 0-1.
-  hit  : impact | boom | riser | stinger | whoosh | heartbeat | braam | reverse.
+  hit  : impact | boom | riser | stinger | whoosh | heartbeat | braam | reverse | knock (coup dans une porte) | woodcrash (porte qui cede).
+  expect (facultatif) : [{t, what}] sons attendus ; ecrit <sortie>_check.json (niveau des bruitages et du reste a cet instant).
 Tonalite : la mineur partout. Theme de la serie LAST BLOCK : motif de 4 notes la-do-si-mi (MOTIF), rejoue au piano (calm), aux cordes
 graves (melancholy), a la cloche (wonder) et en ping grave (dread). Voix = ducking de -8 dB sur la musique (pas sur les sfx).
 Sortie : WAV 48 kHz stereo 16 bits, crete <= -1 dBFS, reverberation stereo par convolution (reponse impulsionnelle generee)."""
@@ -290,9 +291,33 @@ def h_reverse():
     y = hp(y, 3500) * np.exp(-t / .7)[:, None] * np.minimum(1, t / .003)[:, None]
     y = y[::-1].copy(); y = np.concatenate([y, np.zeros((int(.05 * SR), 2))]); y[-int(.05 * SR):] = 0
     return y * 1.0, .5
+def h_knock():
+    """coup de poing / d'epaule dans une porte en bois : resonance grave du panneau + claquement + vibration du cadre."""
+    n = int(.9 * SR); t = tarr(n)
+    body = sine_f(95 + 60 * np.exp(-t / .015), n) * np.exp(-t / .11) + sine_f(180, n) * np.exp(-t / .05) * .4
+    knock = bp(noise(n), 300, 2200) * np.exp(-t / .03) * .9
+    rattle = bp(noise(n), 1800, 5000) * np.exp(-t / .12) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 31 * t))) * .12
+    y = sat(body * 1.1 + knock + rattle, 1.8)
+    return stereo(y, .15), .35
+def h_woodcrash():
+    """porte qui cede : craquement sec, eclats de bois en rafale, choc grave, chute de planches."""
+    n = int(2.4 * SR); t = tarr(n); y = np.zeros(n)
+    y += sine_f(70 * np.exp(-t / .4) + 35, n) * np.exp(-t / .35) * 1.1                      # choc grave
+    y += lp(noise(n), 1800) * np.exp(-t / .18) * 1.2                                         # craquement
+    y += bp(noise(n), 2500, 9000) * np.exp(-t / .05) * .8                                    # attaque seche
+    for k in range(38):                                                                      # eclats (splinters)
+        a = .01 + .55 * rng.random() ** 1.7; L = int((.008 + .03 * rng.random()) * SR); i0 = int(a * SR)
+        g = (1 - a / .6) * (.4 + .6 * rng.random()); f1 = 900 + 3500 * rng.random()
+        y[i0:i0 + L] += bp(noise(L), f1, f1 * 2.2) * np.exp(-np.arange(L) / (L / 4)) * g * 1.4
+    for k in range(6):                                                                       # planches qui tombent
+        a = .35 + 1.2 * rng.random(); L = int(.25 * SR); i0 = int(a * SR); tt = np.arange(L) / SR
+        y[i0:i0 + L] += (sine_f(140 + 120 * rng.random(), L) * np.exp(-tt / .06) + bp(noise(L), 400, 2500) * np.exp(-tt / .03)) * (.35 + .25 * rng.random())
+    y = sat(y, 1.6) * np.minimum(1, t / .002)
+    L = stereo(y, -.2); R = stereo(np.roll(y, int(.006 * SR)), .2)
+    return (L + R) * .6, .5
 HITS = {'impact': h_impact, 'boom': h_boom, 'riser': h_riser, 'stinger': h_stinger, 'whoosh': h_whoosh,
-        'heartbeat': h_heartbeat, 'braam': h_braam, 'reverse': h_reverse}
-HIT_PEAK = {'impact': .92, 'boom': .7, 'riser': .5, 'stinger': .6, 'whoosh': .4, 'heartbeat': .55, 'braam': .75, 'reverse': .45}
+        'heartbeat': h_heartbeat, 'braam': h_braam, 'reverse': h_reverse, 'knock': h_knock, 'woodcrash': h_woodcrash}
+HIT_PEAK = {'impact': .92, 'boom': .7, 'riser': .5, 'stinger': .6, 'whoosh': .4, 'heartbeat': .55, 'braam': .75, 'reverse': .45, 'knock': .9, 'woodcrash': .95}
 HIT_PRE = {'riser': 2.0, 'reverse': 2.25}     # ces coups FINISSENT a l'instant t
 
 # ---------------- fichiers audio externes ----------------
@@ -356,6 +381,7 @@ def main():
     g = np.interp(np.arange(len(env)) / blk, np.arange(m) + .5, g_blk) if m else np.ones(len(env))
     g = uniform_filter1d(g, int(.3 * SR)) if m else g             # lissage : attaque / relache
     mix = mus * g[:, None] + H + hwet + S + V
+    FX = (H + hwet + S)[:N]; REST = (mus * g[:, None] + V)[:N]     # pour le controle des sons attendus
     mix = mix[:N]
     # fondu final tres court (pas de clic), limiteur doux a lissage, crete <= -1 dBFS
     f = min(int(.15 * SR), N); mix[-f:] *= np.linspace(1, 0, f)[:, None]
@@ -363,6 +389,15 @@ def main():
     w = int(.03 * SR); gl = uniform_filter1d(minimum_filter1d(gl, w), w); mix *= gl[:, None]
     mix = np.clip(mix, -10 ** (-1.05 / 20), 10 ** (-1.05 / 20))
     wavfile.write(out, SR, np.round(mix * 32767).astype(np.int16))
+    # controle des sons attendus (0 token) : chaque evenement visible doit s'entendre au-dessus de ce qui precede
+    rep = []
+    for e in spec.get('expect', []):
+        t = float(e['t']); i0 = int(t * SR)
+        if i0 >= N: continue
+        a, b = max(0, i0 - int(.03 * SR)), min(N, i0 + int(.4 * SR)); g2 = gl[a:b, None]
+        fx = 20 * np.log10(np.abs(FX[a:b] * g2).max() + 1e-9); rest = 20 * np.log10(np.abs(REST[a:b] * g2).max() + 1e-9)
+        rep.append({'t': round(t, 2), 'what': e['what'], 'fx_db': round(fx, 1), 'rest_db': round(rest, 1)})
+    json.dump(rep, open(os.path.splitext(out)[0] + '_check.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 if __name__ == '__main__':
     main()

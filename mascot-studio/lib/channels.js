@@ -54,8 +54,8 @@ async function collect(ch) {
   for (const [u, short] of tabs) {
     try {
       const j = await ytdlp(['--flat-playlist', '--playlist-end', '60', '-J', u]);
-      if (j.channel_follower_count != null) subs = j.channel_follower_count;
-      for (const e of j.entries || []) {
+      if (j?.channel_follower_count != null) subs = j.channel_follower_count;
+      for (const e of j?.entries || []) {
         if (!e?.id) continue;
         const o = map.get(e.id) || { id: e.id, url: e.url || e.webpage_url || (ch.platform === 'youtube' ? `https://www.youtube.com/watch?v=${e.id}` : null) };
         Object.assign(o, { title: e.title || o.title || e.id, views: e.view_count ?? o.views ?? null, date: isoDate(e.upload_date) || isoDate(e.timestamp) || o.date || null, likes: e.like_count ?? o.likes ?? null });
@@ -73,7 +73,7 @@ async function collect(ch) {
       const j = await ytdlp(['--skip-download', '--no-playlist', ...(ch.platform === 'youtube' ? ['--extractor-args', 'youtube:skip=dash,hls,translated_subs'] : []), '-J', v.url], 90000);
       v.views = j.view_count ?? v.views; v.likes = j.like_count ?? v.likes; v.title = j.title || v.title;
       v.date = isoDate(j.upload_date) || isoDate(j.timestamp) || v.date;
-      if (j.channel_follower_count != null) subs = j.channel_follower_count;
+      if (j?.channel_follower_count != null) subs = j.channel_follower_count;
     } catch {}
     await wait(DELAY_MS);
   }

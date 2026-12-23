@@ -1,0 +1,753 @@
+{
+ "_aide": "Recettes du jeu d'acteur (moteur Chatterbox, sur le PC). intensite = « exaggeration » de Chatterbox (0,5 normal, 1 a 1,5 tres joue). rythme = cfg_weight (0,5 normal ; 0,25-0,3 plus libre et plus vivant). texte = retouches du texte avant de le dire : caps (majuscules : a eviter, Chatterbox bafouille), bang (!!), choc (?!), etire (voyelle finale etiree : ZOMBIEEES), hesite (I... I), souffle (mots hachés), fin_points (... a la fin), avant:XXX (ajoute XXX devant). son = retouches apres coup : hauteur (demi-tons), volume (dB), tempo (1 = normal), tremblement (voix qui tremble), passe_haut / passe_bas (Hz). phrase = phrase d'essai du banc. Les avis de Youssef sont dans data/jeu-avis.json. ref = famille du modele de voix (neutre, peur, triste, colere, joie : voir references) ; technique = expression sans couleur propre, elle prend celle de la replique. visage = expression du visage animee. Combinaisons : (surprised, scared) dans un script -> surpris_peur ; sans combinaison prevue, les recettes sont melangees.",
+ "ordre": [
+  "neutre",
+  "joyeux",
+  "excite",
+  "emerveille",
+  "fier",
+  "soulage",
+  "rire",
+  "choc",
+  "incredule",
+  "surpris_joie",
+  "surpris_peur",
+  "surpris_triste",
+  "surpris_colere",
+  "horrifie",
+  "inquiet",
+  "peur",
+  "terrifie",
+  "panique",
+  "desespere",
+  "triste",
+  "sanglot",
+  "tendre",
+  "fatigue",
+  "colere",
+  "furieux",
+  "menacant",
+  "degoute",
+  "determine",
+  "sarcasme",
+  "hesitant",
+  "confus",
+  "appuye",
+  "cri",
+  "etire",
+  "chuchote",
+  "essouffle"
+ ],
+ "recettes": {
+  "neutre": {
+   "label": "Neutre",
+   "hint": "référence, sans émotion particulière",
+   "intensite": 0.5,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {},
+   "phrase": "I think we should go now.",
+   "ref": "neutre",
+   "visage": "neutral"
+  },
+  "joyeux": {
+   "label": "Joyeux",
+   "hint": "content, souriant",
+   "intensite": 0.85,
+   "rythme": 0.4,
+   "texte": [
+    "bang"
+   ],
+   "son": {
+    "hauteur": 0.5
+   },
+   "phrase": "We did it! We actually did it!",
+   "ref": "joie",
+   "visage": "happy"
+  },
+  "excite": {
+   "label": "Excité",
+   "hint": "très enthousiaste, rapide",
+   "intensite": 1,
+   "rythme": 0.3,
+   "texte": [
+    "bang"
+   ],
+   "son": {
+    "tempo": 1.08,
+    "hauteur": 1
+   },
+   "phrase": "This is the best day of my life!",
+   "ref": "joie",
+   "visage": "happy"
+  },
+  "emerveille": {
+   "label": "Émerveillé",
+   "hint": "admiratif, souffle coupé",
+   "intensite": 0.8,
+   "rythme": 0.4,
+   "texte": [],
+   "son": {
+    "hauteur": 0.8,
+    "tempo": 0.95
+   },
+   "phrase": "Wow. Look at that sky.",
+   "ref": "joie",
+   "visage": "surprised"
+  },
+  "triste": {
+   "label": "Triste",
+   "hint": "voix qui tombe, lente",
+   "intensite": 0.8,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {
+    "tempo": 0.92,
+    "hauteur": -0.5
+   },
+   "phrase": "She left. She just left.",
+   "ref": "triste",
+   "visage": "sad"
+  },
+  "sanglot": {
+   "label": "Au bord des larmes",
+   "hint": "voix qui tremble, hachée",
+   "intensite": 1.1,
+   "rythme": 0.3,
+   "texte": [
+    "hesite"
+   ],
+   "son": {
+    "tempo": 0.9,
+    "tremblement": 1
+   },
+   "phrase": "I can't do this anymore.",
+   "ref": "triste",
+   "visage": "sad"
+  },
+  "choc": {
+   "label": "Choqué (sans couleur)",
+   "hint": "surprise brute, ni bonne ni mauvaise",
+   "intensite": 0.9,
+   "rythme": 0.3,
+   "texte": [
+    "choc"
+   ],
+   "son": {
+    "hauteur": 0.5
+   },
+   "phrase": "Wait... what? That is not a parade!",
+   "ref": "neutre",
+   "visage": "surprised"
+  },
+  "appuye": {
+   "label": "Mot appuyé",
+   "hint": "UN mot martelé (NOT) ; prend la couleur de la réplique",
+   "intensite": 1,
+   "rythme": 0.4,
+   "texte": [],
+   "son": {
+    "volume": 4,
+    "hauteur": 0.5
+   },
+   "phrase": "That is {appuye: not} a parade.",
+   "technique": true
+  },
+  "cri": {
+   "label": "Cri",
+   "hint": "il hurle ; prend la couleur de la réplique",
+   "intensite": 1.4,
+   "rythme": 0.25,
+   "texte": [
+    "bang"
+   ],
+   "son": {
+    "volume": 4,
+    "hauteur": 1.5
+   },
+   "phrase": "Zombies! Run!",
+   "technique": true
+  },
+  "etire": {
+   "label": "Cri étiré",
+   "hint": "la fin du mot traîne ; prend la couleur de la réplique (peur, joie...)",
+   "intensite": 1.3,
+   "rythme": 0.25,
+   "texte": [
+    "etire",
+    "bang"
+   ],
+   "son": {
+    "volume": 4,
+    "hauteur": 1
+   },
+   "phrase": "That is not a parade. {etire: Zombies!}",
+   "technique": true
+  },
+  "panique": {
+   "label": "Panique",
+   "hint": "vite, aigu, affolé",
+   "intensite": 1.2,
+   "rythme": 0.25,
+   "texte": [
+    "bang"
+   ],
+   "son": {
+    "tempo": 1.15,
+    "hauteur": 1.5
+   },
+   "phrase": "Close the door, close the door, they are coming!",
+   "ref": "peur",
+   "visage": "scared"
+  },
+  "peur": {
+   "label": "Peur",
+   "hint": "inquiet, retenu",
+   "intensite": 0.9,
+   "rythme": 0.4,
+   "texte": [
+    "hesite"
+   ],
+   "son": {
+    "hauteur": 1,
+    "tempo": 1.03,
+    "volume": -2
+   },
+   "phrase": "Did you hear that? Something is out there.",
+   "ref": "peur",
+   "visage": "scared"
+  },
+  "chuchote": {
+   "label": "Chuchoté",
+   "hint": "tout bas (imitation : pas un vrai murmure)",
+   "intensite": 0.35,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {
+    "volume": -9,
+    "passe_haut": 350,
+    "passe_bas": 5000
+   },
+   "phrase": "Don't move. They can hear us.",
+   "technique": true
+  },
+  "colere": {
+   "label": "Colère",
+   "hint": "fort, dur",
+   "intensite": 1.2,
+   "rythme": 0.35,
+   "texte": [
+    "bang"
+   ],
+   "son": {
+    "volume": 3,
+    "hauteur": -0.5
+   },
+   "phrase": "Get out of my apartment! Now!",
+   "ref": "colere",
+   "visage": "angry"
+  },
+  "menacant": {
+   "label": "Menaçant",
+   "hint": "grave, lent, froid",
+   "intensite": 0.7,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {
+    "hauteur": -2,
+    "tempo": 0.92
+   },
+   "phrase": "You should not have come here.",
+   "ref": "colere",
+   "visage": "angry"
+  },
+  "sarcasme": {
+   "label": "Sarcastique",
+   "hint": "ironique, traînant",
+   "intensite": 0.65,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {
+    "tempo": 0.95
+   },
+   "phrase": "Oh great. Another zombie. Just what I needed.",
+   "ref": "neutre",
+   "visage": "smug"
+  },
+  "hesitant": {
+   "label": "Hésitant",
+   "hint": "cherche ses mots",
+   "intensite": 0.55,
+   "rythme": 0.5,
+   "texte": [
+    "hesite"
+   ],
+   "son": {
+    "tempo": 0.95
+   },
+   "phrase": "I don't know what to say.",
+   "ref": "neutre",
+   "visage": "thinking"
+  },
+  "fatigue": {
+   "label": "Fatigué",
+   "hint": "las, sans énergie",
+   "intensite": 0.35,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {
+    "tempo": 0.88,
+    "hauteur": -1,
+    "volume": -2
+   },
+   "phrase": "Another day. Another video nobody will watch.",
+   "ref": "triste",
+   "visage": "tired"
+  },
+  "soulage": {
+   "label": "Soulagé",
+   "hint": "relâche la pression",
+   "intensite": 0.75,
+   "rythme": 0.45,
+   "texte": [
+    "avant:Phew..."
+   ],
+   "son": {
+    "tempo": 0.95
+   },
+   "phrase": "We made it. We are safe.",
+   "ref": "joie",
+   "visage": "happy"
+  },
+  "rire": {
+   "label": "En riant",
+   "hint": "rit en parlant",
+   "intensite": 1.1,
+   "rythme": 0.35,
+   "texte": [
+    "avant:Ha ha ha!"
+   ],
+   "son": {
+    "hauteur": 0.5
+   },
+   "phrase": "You should see your face!",
+   "ref": "joie",
+   "visage": "happy"
+  },
+  "essouffle": {
+   "label": "Essoufflé",
+   "hint": "court en parlant, haché",
+   "intensite": 0.9,
+   "rythme": 0.3,
+   "texte": [
+    "souffle"
+   ],
+   "son": {
+    "tempo": 1.05
+   },
+   "phrase": "Just keep running!",
+   "technique": true
+  },
+  "incredule": {
+   "label": "Incrédule",
+   "hint": "n'y croit pas, sans peur ni joie",
+   "ref": "neutre",
+   "visage": "surprised",
+   "intensite": 0.7,
+   "rythme": 0.4,
+   "texte": [],
+   "son": {
+    "hauteur": 0.3
+   },
+   "phrase": "Wait. Are you serious? A real zombie?"
+  },
+  "surpris_joie": {
+   "label": "Bonne surprise",
+   "hint": "surpris par quelque chose de bien",
+   "ref": "joie",
+   "visage": "surprised",
+   "intensite": 0.95,
+   "rythme": 0.35,
+   "texte": [
+    "choc"
+   ],
+   "son": {
+    "hauteur": 1
+   },
+   "phrase": "No way! You actually came back for me?"
+  },
+  "surpris_peur": {
+   "label": "Surpris et effrayé",
+   "hint": "sursaut : quelque chose fait peur",
+   "ref": "peur",
+   "visage": "scared",
+   "intensite": 1,
+   "rythme": 0.3,
+   "texte": [
+    "choc"
+   ],
+   "son": {
+    "hauteur": 0.8,
+    "tempo": 1.04,
+    "tremblement": 0.4
+   },
+   "phrase": "What was that? Something just moved in the dark!"
+  },
+  "surpris_triste": {
+   "label": "Mauvaise nouvelle",
+   "hint": "surpris par quelque chose de triste",
+   "ref": "triste",
+   "visage": "sad",
+   "intensite": 0.75,
+   "rythme": 0.45,
+   "texte": [],
+   "son": {
+    "tempo": 0.93,
+    "hauteur": -0.3
+   },
+   "phrase": "Wait... she is gone? Since when?"
+  },
+  "surpris_colere": {
+   "label": "Surpris et indigné",
+   "hint": "surpris par quelque chose de révoltant",
+   "ref": "colere",
+   "visage": "angry",
+   "intensite": 1.1,
+   "rythme": 0.35,
+   "texte": [
+    "choc"
+   ],
+   "son": {
+    "volume": 2
+   },
+   "phrase": "Excuse me? You did what?"
+  },
+  "horrifie": {
+   "label": "Horrifié",
+   "hint": "choc + peur : comprend que c'est grave",
+   "ref": "peur",
+   "visage": "scared",
+   "intensite": 0.85,
+   "rythme": 0.45,
+   "texte": [],
+   "son": {
+    "tempo": 0.94,
+    "tremblement": 0.5,
+    "volume": -1
+   },
+   "phrase": "Oh my God. That is not a parade. Those are zombies."
+  },
+  "inquiet": {
+   "label": "Inquiet",
+   "hint": "peur légère, retenue",
+   "ref": "peur",
+   "visage": "thinking",
+   "intensite": 0.6,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {
+    "volume": -1
+   },
+   "phrase": "Are you okay? You have been quiet for an hour."
+  },
+  "terrifie": {
+   "label": "Terrifié",
+   "hint": "peur intense, voix qui tremble",
+   "ref": "peur",
+   "visage": "scared",
+   "intensite": 1.1,
+   "rythme": 0.3,
+   "texte": [],
+   "son": {
+    "tremblement": 0.6,
+    "hauteur": 1,
+    "tempo": 1.03
+   },
+   "phrase": "Please, please, do not let it find us."
+  },
+  "desespere": {
+   "label": "Désespéré",
+   "hint": "peur + tristesse, supplie",
+   "ref": "triste",
+   "visage": "scared",
+   "intensite": 1.25,
+   "rythme": 0.3,
+   "texte": [
+    "bang"
+   ],
+   "son": {
+    "tremblement": 0.6,
+    "hauteur": 1
+   },
+   "phrase": "Somebody help us! Please! Anybody!"
+  },
+  "tendre": {
+   "label": "Tendre",
+   "hint": "doux, rassurant",
+   "ref": "triste",
+   "visage": "happy",
+   "intensite": 0.45,
+   "rythme": 0.5,
+   "texte": [],
+   "son": {
+    "volume": -3,
+    "tempo": 0.94
+   },
+   "phrase": "Hey. It is okay. I am right here."
+  },
+  "fier": {
+   "label": "Fier",
+   "hint": "satisfait de soi, posé",
+   "ref": "joie",
+   "visage": "smug",
+   "intensite": 0.75,
+   "rythme": 0.45,
+   "texte": [],
+   "son": {
+    "hauteur": -0.3
+   },
+   "phrase": "I built this. All of it. By myself."
+  },
+  "furieux": {
+   "label": "Furieux",
+   "hint": "colère qui explose",
+   "ref": "colere",
+   "visage": "angry",
+   "intensite": 1.4,
+   "rythme": 0.25,
+   "texte": [
+    "bang"
+   ],
+   "son": {
+    "volume": 4,
+    "hauteur": -0.3
+   },
+   "phrase": "You left them out there! You left them to die!"
+  },
+  "degoute": {
+   "label": "Dégoûté",
+   "hint": "répulsion",
+   "ref": "colere",
+   "visage": "angry",
+   "intensite": 0.8,
+   "rythme": 0.45,
+   "texte": [
+    "avant:Ugh."
+   ],
+   "son": {
+    "hauteur": -0.5,
+    "tempo": 0.95
+   },
+   "phrase": "What is that smell? That is disgusting."
+  },
+  "determine": {
+   "label": "Déterminé",
+   "hint": "résolu, ferme, sans crier",
+   "ref": "colere",
+   "visage": "angry",
+   "intensite": 0.75,
+   "rythme": 0.45,
+   "texte": [],
+   "son": {
+    "hauteur": -0.7,
+    "volume": 1
+   },
+   "phrase": "We are getting out of here. Together."
+  },
+  "confus": {
+   "label": "Confus",
+   "hint": "ne comprend pas",
+   "ref": "neutre",
+   "visage": "thinking",
+   "intensite": 0.6,
+   "rythme": 0.45,
+   "texte": [
+    "hesite"
+   ],
+   "son": {},
+   "phrase": "Hold on. Why is the door open? I locked it."
+  }
+ },
+ "emotions": {
+  "neutral": "neutre",
+  "calm": "neutre",
+  "happy": "joyeux",
+  "joyful": "joyeux",
+  "excited": "excite",
+  "amazed": "emerveille",
+  "awed": "emerveille",
+  "proud": "fier",
+  "relieved": "soulage",
+  "laughing": "rire",
+  "surprised": "choc",
+  "shocked": "choc",
+  "disbelief": "incredule",
+  "incredulous": "incredule",
+  "horrified": "horrifie",
+  "scared": "peur",
+  "afraid": "peur",
+  "fear": "peur",
+  "worried": "inquiet",
+  "nervous": "inquiet",
+  "anxious": "inquiet",
+  "terrified": "terrifie",
+  "panicked": "panique",
+  "panic": "panique",
+  "desperate": "desespere",
+  "sad": "triste",
+  "crying": "sanglot",
+  "tearful": "sanglot",
+  "tender": "tendre",
+  "gentle": "tendre",
+  "tired": "fatigue",
+  "exhausted": "fatigue",
+  "angry": "colere",
+  "furious": "furieux",
+  "menacing": "menacant",
+  "threatening": "menacant",
+  "cold": "menacant",
+  "disgusted": "degoute",
+  "determined": "determine",
+  "sarcastic": "sarcasme",
+  "smug": "sarcasme",
+  "thinking": "hesitant",
+  "hesitant": "hesitant",
+  "confused": "confus",
+  "whisper": "chuchote",
+  "whispering": "chuchote",
+  "shouting": "cri",
+  "yelling": "cri",
+  "screaming": "cri",
+  "breathless": "essouffle"
+ },
+ "groupes": [
+  {
+   "titre": "Neutre",
+   "ids": [
+    "neutre"
+   ]
+  },
+  {
+   "titre": "Joie",
+   "ids": [
+    "joyeux",
+    "excite",
+    "emerveille",
+    "fier",
+    "soulage",
+    "rire"
+   ]
+  },
+  {
+   "titre": "Surprise",
+   "ids": [
+    "choc",
+    "incredule",
+    "surpris_joie",
+    "surpris_peur",
+    "surpris_triste",
+    "surpris_colere",
+    "horrifie"
+   ]
+  },
+  {
+   "titre": "Peur",
+   "ids": [
+    "inquiet",
+    "peur",
+    "terrifie",
+    "panique",
+    "desespere"
+   ]
+  },
+  {
+   "titre": "Tristesse",
+   "ids": [
+    "triste",
+    "sanglot",
+    "tendre",
+    "fatigue"
+   ]
+  },
+  {
+   "titre": "Colère",
+   "ids": [
+    "colere",
+    "furieux",
+    "menacant",
+    "degoute",
+    "determine",
+    "sarcasme"
+   ]
+  },
+  {
+   "titre": "Réflexion",
+   "ids": [
+    "hesitant",
+    "confus"
+   ]
+  },
+  {
+   "titre": "Techniques (sur un mot, prennent la couleur de la réplique)",
+   "ids": [
+    "appuye",
+    "cri",
+    "etire",
+    "chuchote",
+    "essouffle"
+   ]
+  }
+ ],
+ "references": {
+  "neutre": {
+   "texte": "I got home around six, made some coffee, and sat down by the window. The street was quiet. I checked my messages, and then I started working on the next video.",
+   "vitesse": 1,
+   "son": {}
+  },
+  "peur": {
+   "texte": "Did you hear that? Something is moving out there. Please, stay quiet. I do not want it to find us. Oh no. Oh no, it is coming closer.",
+   "vitesse": 1.1,
+   "son": {
+    "hauteur": 0.5,
+    "tremblement": 0.4
+   }
+  },
+  "triste": {
+   "texte": "She is gone. I keep reading her messages, and I just do not know what to do anymore. It was my fault. All of it.",
+   "vitesse": 0.85,
+   "son": {
+    "hauteur": -0.5
+   }
+  },
+  "colere": {
+   "texte": "No. I am done listening to you. You lied to me, again and again. Get out of my apartment. Now.",
+   "vitesse": 1,
+   "son": {
+    "hauteur": -0.3
+   }
+  },
+  "joie": {
+   "texte": "We did it! I cannot believe it, we actually did it! This is the best day of my whole life!",
+   "vitesse": 1.05,
+   "son": {
+    "hauteur": 0.3
+   }
+  }
+ },
+ "combinaisons": {
+  "choc+joyeux": "surpris_joie",
+  "choc+excite": "surpris_joie",
+  "choc+peur": "surpris_peur",
+  "choc+inquiet": "surpris_peur",
+  "choc+terrifie": "horrifie",
+  "choc+triste": "surpris_triste",
+  "choc+colere": "surpris_colere",
+  "incredule+joyeux": "surpris_joie",
+  "incredule+peur": "horrifie",
+  "incredule+triste": "surpris_triste",
+  "incredule+colere": "surpris_colere",
+  "peur+triste": "desespere",
+  "colere+peur": "desespere",
+  "choc+degoute": "degoute"
+ }
+}

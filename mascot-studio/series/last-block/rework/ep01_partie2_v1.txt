@@ -1,0 +1,196 @@
+# title: Day Zero - Part 2
+# style: cine
+# look: miniature
+# cover: Day Zero
+# voices: DEX=kokoro-am_eric+jeu
+# cast: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 gearhoodie=#d8433a glasses=1 pants=#2b3350
+# cast: PRUITT zombie=1 robe=1 glasses=1 hoodie=#7e5a8a skin=#9cb08a hair=#bcbcbc shoes=#c9b8d8 hidden=1
+# cast: RUNNER hoodie=#d9a441 skin=#c98f6a hair=#2a1d16 pants=#34405a hidden=1
+# cast: Z1 zombie=1 hoodie=#5a4a3a skin=#7fbf5a hair=#2a2a20 pants=#3a3f4a hidden=1
+# cast: Z2 zombie=1 hoodie=#6a3a3a skin=#8cc46a hair=#3a3a2a pants=#23232b hidden=1
+# cast: Z3 zombie=1 hoodie=#3f4f5f skin=#74b354 hair=#1a1a1a pants=#4a3f35 hidden=1
+
+// LAST BLOCK, episode 1 (rework du 09/12), partie 2 : la scene de ep01_v3, plus lente, plus de details,
+// du contexte sur les zombies (alerte info, « Napsters », un passant poursuivi), personnage plus petit dans le cadre.
+// Suit la partie 1 : Tessa vient de partir en ecrivant a Chad. Meme matinee.
+// Version precedente gardee : episodes/ep01_v3.txt et output/day-zero-261205202533/.
+
+// 1. Plan d'ensemble : la piece, le matin, Dex au travail (on voit le decor autour de lui).
+[apartment | city calm | time day | cam wide 3q-back-left DEX look laptop | move push 0.2 | dur 5.5 | music calm 0.3 | fade-in]
+@0 DEX at desk
+@0 DEX pose typing
+@1.2 DEX (tired): Back to work. Another video nobody will watch.
+
+// 2. Sa camera sur trepied, avec le cadre REC
+[cam pov tripod look DEX | rec | dur 4.5]
+@0 DEX at desk
+@0 DEX face tripod
+@0 DEX pose talk
+DEX (happy): Hey guys. Editing day. Still nothing happening in Brickton.
+
+// 3. Le telephone vibre : Tessa.
+[cam full 3q-left DEX | move push 0.15 | dur 3.5 | notif Tessa: We need to talk.]
+@0 DEX at desk
+@0 sfx tel-phone-phone1
+@0.3 DEX pose phone
+DEX (surprised, happy): Already?
+
+[cam medium front DEX | move push 0.15 | dur 4.5 | notif Tessa: It's over. I met someone. His name is Chad.]
+@0 DEX at desk
+@0 DEX pose phone
+@1 DEX emo sad
+@1.6 DEX (sad): Chad. The trainer.
+
+[cam close front DEX | move drift | dur 3.5 | notif Tessa: Chad says hi.]
+@0 DEX at desk
+@0 DEX pose phone
+@0 DEX emo sad
+@0.8 sfx tel-phone-phone1
+
+// 4. Contexte : l'alerte info sur l'ecran de l'ordinateur.
+[cam wide 3q-back-left DEX look laptop | move push 0.25 | dur 5 | music tension 0.3 | notif Brickton News: Downtown, people are sleepwalking... and biting. Stay inside.]
+@0 DEX at desk
+@0 DEX pose typing
+@0.3 sfx tel-phone-phone1
+@2.4 DEX (confused): Sleepwalking... and biting?
+
+// 5. Silence. Une sirene au loin. Il se tourne vers la fenetre (on le voit de dos, petit dans la piece)
+[cam full back DEX | move push 0.2 | dur 4.5 | music tension 0.4]
+@0 DEX at desk
+@0 DEX pose idle
+@0.4 event siren
+@1.4 DEX look window
+@2.4 DEX (worried): What is that?
+
+// 6. Il marche jusqu'a la fenetre, la camera le suit de dos
+[cam wide 3q-back-right DEX | move follow | dur 4]
+@0 DEX at desk
+@0.2 DEX walk to window
+
+// 7. La camera passe par-dessus son epaule, traverse la fenetre et sort au-dessus de la rue : la ville tombe
+[city smoke | cam fly -0.3,14.4,-0.4 > window-in > window-mid > window-out > street-high look bank | ease inout | dur 8]
+@0 DEX at window
+@0.5 event heli impact 5.5
+@0.5 event collapse
+@0 hit riser
+
+// 8. Contexte zombies : dans la rue, un passant court. Derriere lui, ils arrivent. On coupe avant le contact.
+[city chaos | cam extreme-wide high RUNNER | move follow | dur 5.5 | music dread 0.5]
+@0 RUNNER show
+@0 RUNNER at -13,-12.4 90
+@0.2 RUNNER run to 6,-12.8
+@0 Z1 show
+@0 Z1 at -18,-12.6 90
+@0.2 Z1 shuffle to -6,-12.7
+@0 Z2 show
+@0 Z2 at -20,-14.2 85
+@0.5 Z2 shuffle to -9,-14
+@0.6 sfx apoc-crowd
+@2 sfx zombie-groan
+
+// 9. Vu de dehors, a travers la fenetre : son visage eclaire par l'incendie
+[city chaos | cam fly -0.2,13.9,-7.6 > -0.2,13.9,-5.8 look DEX fov 38 | ease out | dur 4.5 | music silence]
+@0 RUNNER hide
+@0 Z1 hide
+@0 Z2 hide
+@0 DEX at window
+@0 DEX emo surprised
+@1 DEX (surprised, scared): That is {appuyé: not} a parade.
+
+// 10. Plongee sur la rue : trois zombies detailles s'approchent, la horde derriere.
+[city doom | cam fly street-high > street look street-left | ease out | dur 7 | music dread 0.6]
+@0 Z1 show
+@0 Z1 at -7.5,-12.7 90
+@0.3 Z1 shuffle to -2.8,-12.9
+@0 Z2 show
+@0 Z2 at -5,-14.5 80
+@0.6 Z2 shuffle to -1.6,-14.3
+@0 Z3 show
+@0 Z3 at -12.5,-11.0 95
+@0.1 Z3 shuffle to -8.6,-11.0
+@0.5 sfx apoc-crowd
+@1.5 sfx zombie-groan
+@4.5 sfx zombie-groan
+
+// 11. Un zombie de pres : les yeux mi-clos, la bouche ouverte. Ils ont l'air de dormir debout.
+[city doom | cam medium front Z1 | move push 0.2 | dur 3.5]
+@0 Z1 at -2.8,-12.9 90
+@0 Z1 face street
+@0 Z1 pose zombie
+@0 Z2 hide
+@0 Z3 hide
+@0.8 sfx zombie-groan
+
+// 12. Retour sur lui. Un temps. Puis un sourire.
+[city doom | cam medium front DEX | move push 0.2 | dur 7]
+@0 Z1 hide
+@0 DEX at window
+@0 DEX face tripod
+@0 DEX emo surprised
+DEX (horrified): {étiré: Zombies!} Real zombies.
+@2.6 DEX (disbelief): They look asleep. Napsters.
+@4.6 DEX emo happy
+@4.6 DEX (happy): Four hundred zombie games. I was born for this.
+
+// 13. S'equiper : plan des pieds a la tete qui tourne autour de lui (musique d'action)
+[city doom | cam full DEX | move reveal 360 | dur 6.5 | music action 0.8]
+@0 DEX at 1.6,-1.5 30
+@0 DEX gear on
+@0 DEX pose guard
+@0 hit braam
+@3.2 hit braam
+
+// 14. Son log de survie en selfie : bras tendu, la piece derriere lui
+[cam selfie DEX | rec | dur 5]
+@0 DEX at 1.6,-1.5 30
+@0 DEX pose selfie
+DEX (happy): Survival log. Entry one. Today, I become a hero.
+
+// 15. On frappe a la porte. Il se fige. Plan large : la porte et lui dans le meme cadre.
+[cam full 3q-left DEX | move push 0.2 | dur 5.5 | music dread 0.5]
+@0 DEX at 1.6,-1.5 30
+@0 event doorbang
+@0.3 DEX look door
+@0.4 DEX emo surprised
+@0 hit heartbeat
+@2.6 DEX (worried): Hello?
+
+[cam insert door wide eye | move push | dur 3]
+@0 event doorbang
+@0 hit riser
+
+// 16. La porte vole en eclats. Mr. Pruitt, en robe de chambre, dans le couloir.
+[cam wide 3q-right DEX look door | dur 4.5 | music silence]
+@0 DEX at 1.6,-1.5 30
+@0.3 event doorbreak
+@0.35 PRUITT show
+@0.35 PRUITT at door-out
+@0.6 PRUITT shuffle to door-in
+@3.4 PRUITT face DEX
+@0.4 DEX pose scared
+@0.4 DEX face door
+@0.5 sfx zombie-groan
+
+[cam ots DEX PRUITT | move push 0.2 | dur 4 | music dread 0.4]
+DEX (surprised, scared): Mr. Pruitt?
+@1.8 sfx zombie-groan
+
+[cam medium front PRUITT | move push 0.25 | dur 3]
+@0 PRUITT pose zombie
+
+[cam full 3q-left DEX | move push 0.2 | dur 4]
+@0 DEX pose guard
+DEX (nervous, determined): Okay. Just like the games.
+
+// 17. Fin (validee le 04/12) : dans les yeux de Dex. Pruitt vient vers l'objectif, coeur, cri, noir.
+[cam pov DEX look PRUITT fov 62 | dur 4.8 | music silence]
+@0 PRUITT at door-in
+@0 PRUITT face DEX
+@0 PRUITT pose zombie
+@0 hit heartbeat
+@0.3 PRUITT shuffle to DEX speed 1.6 stop 2.6
+@1.2 sfx zombie-groan
+@2.6 hit riser
+@4.2 hit stinger
+
+[black | dur 3.5 | music silence | title LAST BLOCK / Episode 1 — Day Zero]

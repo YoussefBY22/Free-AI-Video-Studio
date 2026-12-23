@@ -34,6 +34,7 @@ function pose(name, t) {
 
 // ---- contournement des meubles : chemin le plus court entre les coins des obstacles (gonfles du rayon du personnage) ----
 const BODY_R = 0.6;
+const MIN_SEP = 1.5;   // distance minimale entre deux personnages (m)
 function segHitsRect(ax, az, bx, bz, r) {   // segment contre rectangle (Liang-Barsky)
   let t0 = 0, t1 = 1; const dx = bx - ax, dz = bz - az;
   for (const [p, q] of [[-dx, ax - r.x0], [dx, r.x1 - ax], [-dz, az - r.z0], [dz, r.z1 - az]]) {
@@ -103,6 +104,14 @@ export function createActors(scene, sb, world) {
         const p = resolvePt(c.args[0], new THREE.Vector3(cur.x, cur.y, cur.z));
         if (!p) continue;
         const f = c.args[1] != null && !isNaN(+c.args[1]) ? (+c.args[1] * Math.PI) / 180 : world.marks[c.args[0]]?.facing ?? cur.f;
+        // « at » = une coupe : tout deplacement encore en cours s'arrete ici (sinon les jambes continuent de marcher
+        // au plan suivant alors que l'acteur est immobile : la « course sur place » du 09/12)
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const g = segs[i];
+          if (g.t0 >= c.t) segs.splice(i, 1);
+          else if (g.t1 > c.t) { const k = (c.t - g.t0) / (g.t1 - g.t0); g.b = { x: lerp(g.a.x, g.b.x, k), y: lerp(g.a.y, g.b.y, k), z: lerp(g.a.z, g.b.z, k), f: g.b.f }; g.t1 = c.t; }
+        }
+        tFree = Math.min(tFree, c.t);
         push(c.t, 0.001, { x: p.x, y: p.y, z: p.z, f }, 'place');
       } else if (c.verb === 'face' || c.verb === 'turn') {
         let f;
@@ -118,9 +127,12 @@ export function createActors(scene, sb, world) {
       } else if (c.verb === 'walk' || c.verb === 'run' || c.verb === 'shuffle') {
         const route = [...(c.via || []), c.args[0]].map((n) => {
           const r = resolvePt(n); if (r) return r;
-          if (actors[n]) { const o = actors[n].posAt(t), d = new THREE.Vector3(cur.x - o.x, 0, cur.z - o.z); const L = d.length() || 1; return o.addScaledVector(d, 1.15 / L); }   // vers un autre acteur : s'arrete a portee de bras
+          if (actors[n]) { const o = actors[n].posAt(t), d = new THREE.Vector3(cur.x - o.x, 0, cur.z - o.z); const L = d.length() || 1; return o.addScaledVector(d, Math.max(MIN_SEP, c.stop || 0) / L); }   // vers un autre acteur : s'arrete a distance (jamais colle, voir MIN_SEP)
           return null;
         }).filter(Boolean);
+        // cote a cote : chacun decale de 0,8 m de part et d'autre du trajet commun (1,6 m entre eux, au-dessus de MIN_SEP), meme vitesse
+        if (c.side && route.length) { const L = route[route.length - 1], dx = L.x - cur.x, dz = L.z - cur.z, n = Math.hypot(dx, dz) || 1;
+          for (const q of route) { q.x += (dz / n) * c.side * 0.8; q.z += (-dx / n) * c.side * 0.8; } }
         let tt = t;
         const legs = []; { let from = { ...cur }; for (const p of route) { const obs = (world.obstacles || []).filter((o) => Math.abs((o.y0 ?? 0) - from.y) < 1); for (const q of planPath(from, p, obs)) { legs.push(q); from = { x: q.x, y: q.y, z: q.z }; } } }
         for (const p of legs) {
@@ -145,7 +157,8 @@ export function createActors(scene, sb, world) {
     const looks = [{ t: -1e9, v: 'none' }, ...[...track('look'), ...cmds.filter((c) => ['face', 'turn', 'walk', 'run', 'shuffle'].includes(c.verb) || (c.verb === 'pose' && c.args[0] === 'selfie')).map((c) => ({ t: c.t - 0.001, v: 'none' }))].sort((a, b) => a.t - b.t)];
     const gears = [{ t: -1e9, v: spec.gear ? 'on' : 'off' }, ...track('gear')];
     const falls = [{ t: -1e9, v: 'up' }, ...cmds.filter((c) => c.verb === 'fall' || c.verb === 'getup').map((c) => ({ t: c.t, v: c.verb === 'fall' ? 'down' : 'up' }))];
-    const sits = [{ t: -1e9, v: 'stand' }, ...cmds.filter((c) => c.verb === 'sit' || c.verb === 'stand').map((c) => ({ t: c.t, v: c.verb }))];
+    // un « at » (nouveau plan) remet debout : l'etat assis ne passe jamais au plan suivant (Tessa assise par terre, 09/12)
+    const sits = [{ t: -1e9, v: 'stand' }, ...cmds.filter((c) => c.verb === 'sit' || c.verb === 'stand' || (c.verb === 'at' && c !== first)).map((c) => ({ t: c.t, v: c.verb === 'at' ? 'stand' : c.verb, o: c.verb === 'at' ? 0 : 1 }))].sort((a, b) => a.t - b.t || (a.o ?? 0) - (b.o ?? 0));
     const vis = [{ t: -1e9, v: spec.hidden ? 'hide' : 'show' }, ...cmds.filter((c) => c.verb === 'hide' || c.verb === 'show').map((c) => ({ t: c.t, v: c.verb }))];
     const lastOf = (arr, t) => { let i = 0; while (i + 1 < arr.length && arr[i + 1].t <= t) i++; return i; };
 
@@ -208,7 +221,14 @@ export function createActors(scene, sb, world) {
         h.body.rotation.x = p.bx; h.body.position.y = p.by;
         // assis
         const sitOn = sits[lastOf(sits, t)].v === 'sit';
-        if (sitOn) { g.position.y -= 0.5; h.legL.rotation.x = h.legR.rotation.x = -1.45; }
+        if (sitOn) {
+          // point d'assise : sur un siege (marque avec « seat » = hauteur du coussin), les hanches (pivot a 0,42 m) se posent sur le coussin ;
+          // sans siege proche, il s'assoit par terre
+          let seat = null, bd = 0.8;
+          for (const m of Object.values(world.marks)) if (m.seat != null) { const d = Math.hypot(m.pos.x - g.position.x, m.pos.z - g.position.z); if (d < bd) { bd = d; seat = m; } }
+          if (seat) { g.position.set(seat.pos.x, seat.seat - 0.42, seat.pos.z); g.rotation.y = seat.facing; } else g.position.y -= 0.5;
+          h.legL.rotation.x = h.legR.rotation.x = -1.45;
+        }
         // regard : la tete se tourne vers la cible (+-75 deg), au-dela le buste suit un peu
         const li = lastOf(looks, t), lk = looks[li].v;
         let yawHead = 0;
@@ -257,6 +277,19 @@ export function createActors(scene, sb, world) {
   return {
     actors,
     who(name, t) { return actors[name] ? actors[name].who(t) : null; },
-    update(t) { for (const a of Object.values(actors)) a.update(t); },
+    update(t) {
+      const list = Object.values(actors);
+      for (const a of list) a.update(t);
+      // Regle (retour du 04/12) : deux personnages ne se collent JAMAIS (pas de « bisou » involontaire).
+      // Sous MIN_SEP, celui qui bouge (ou le second) est repousse. Un contact voulu viendra d'un mot explicite.
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const A = list[i].h.group, B = list[j].h.group;
+        if (!A || !B || !A.visible || !B.visible || Math.abs(A.position.y - B.position.y) > 1) continue;
+        const dx = B.position.x - A.position.x, dz = B.position.z - A.position.z, d = Math.hypot(dx, dz);
+        if (d >= MIN_SEP) continue;
+        const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0, k = MIN_SEP - d;
+        B.position.x += ux * k; B.position.z += uz * k;
+      }
+    },
   };
 }

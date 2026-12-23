@@ -108,7 +108,7 @@ DEX (happy): Survival log. Entry one. Today, I become a hero.
 @0 hit heartbeat
 @2 DEX (surprised): Hello?
 
-[cam insert door wide | move push | dur 2.5]
+[cam insert door wide eye | move push | dur 2.5]
 @0 event doorbang
 @0 hit riser
 
@@ -134,10 +134,16 @@ DEX (surprised): Mr. Pruitt?
 @0 DEX pose guard
 DEX (thinking): Okay. Just like the games.
 
-// 15. Il se jette sur lui. Zoom choc. Noir.
-// (le zoom choc se fait sur le visage de Dex : Pruitt fonce sur lui depuis le bord du cadre)
-[cam full 3q-right DEX | move crash-zoom | dur 1.6 | shake 0.8]
-@0 PRUITT run to DEX
-@0 hit stinger
+// 15. Fin (retour du 04/12) : on est dans les yeux de Dex. Pruitt vient vers la camera, visage plein cadre,
+//     coeur qui bat, puis le cri et le noir. Jamais de contact entre eux (pas de « bisou » : regle MIN_SEP).
+[cam pov DEX look PRUITT fov 62 | dur 4.6 | music silence]
+@0 PRUITT at door-in
+@0 PRUITT face DEX
+@0 PRUITT pose zombie
+@0 hit heartbeat
+@0.3 PRUITT shuffle to DEX speed 1.6 stop 2.6
+@1.2 sfx zombie-groan
+@2.6 hit riser
+@4.1 hit stinger
 
 [black | dur 3.5 | music silence | title LAST BLOCK / Episode 1 — Day Zero]

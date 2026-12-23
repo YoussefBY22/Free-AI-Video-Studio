@@ -90,24 +90,8 @@ export function buildFx(scene, ctx) {
   roomGeo.setAttribute('position', new THREE.BufferAttribute(roomPos, 3));
   const room = new THREE.Points(roomGeo, new THREE.PointsMaterial({ size: 0.05, color: '#fff0d0', transparent: true, opacity: 0.7, depthWrite: false })); room.frustumCulled = false; group.add(room);
   function updateRoom(t) { for (let i = 0; i < NR; i++) { const x0 = -4 + 8 * hash(i * 1.9), z0 = -3 + 6 * hash(i * 4.1 + 3), ph = 6.283 * hash(i * 6.7); roomPos[i * 3] = x0 + Math.sin(t * 0.3 + ph) * 0.4; roomPos[i * 3 + 1] = FLOOR + 0.3 + (((hash(i * 2.3) * 3.2 + t * 0.08 * (0.5 + hash(i))) % 3.2)); roomPos[i * 3 + 2] = z0 + Math.cos(t * 0.27 + ph) * 0.4; } roomGeo.attributes.position.needsUpdate = true; }
-  // poussiere de la porte
-  const ND = 90, dustGeo = new THREE.BufferGeometry(), dustPos = new Float32Array(ND * 3); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.1, map: dot, alphaTest: 0.02, color: '#cfc4b2', transparent: true, opacity: 0.7, depthWrite: false })); dust.frustumCulled = false; group.add(dust);
-  function updateDust(t, state) {
-    const eb = ev(state, 'doorbang', t), ek = ev(state, 'doorbreak', t); const tb = eb ? bangTimes(eb.t0, 6) : null;
-    for (let j = 0; j < ND; j++) {
-      const g = Math.floor(j / 10); let tk = null;
-      if (g < 6) { if (tb && (!ek || tb[g] < ek.t0)) tk = tb[g]; } else if (ek) tk = ek.t0 + (g - 6) * 0.07;
-      const age = tk === null ? -1 : t - tk; let x = 0, y = -500, z = 0;
-      if (age >= 0 && age < 2.6) {
-        const h1 = hash(j * 1.7), h2 = hash(j * 3.1 + 1), h3 = hash(j * 5.3 + 2);
-        if (g < 6) { x = DOOR.x - 0.3 - h1 * 0.4 + Math.sin(age * 3 + j) * 0.1; y = FLOOR + DOOR.h + 0.2 - age * (0.4 + h2 * 0.9) - age * age * 0.5; z = DOOR.z0 + h3 * (DOOR.z1 - DOOR.z0); y = Math.max(y, FLOOR + 0.03); }
-        else { const sp = 2 + h1 * 4; x = DOOR.x - 0.2 - sp * (1 - Math.exp(-age * 1.6)); y = FLOOR + 0.4 + h2 * 2.6 + age * 0.15; z = DOOR.z0 + h3 * (DOOR.z1 - DOOR.z0) + (h2 - 0.5) * sp * 0.5 * age; }
-      }
-      dustPos[j * 3] = x; dustPos[j * 3 + 1] = y; dustPos[j * 3 + 2] = z;
-    }
-    dustGeo.attributes.position.needsUpdate = true;
-  }
+  // poussiere de la porte : RETIREE (retour du 05/12, points blancs a l'ecran pendant les coups et apres le fracas).
+  // La porte qui cede se voit par ses eclats de bois (world_apt.js) ; aucune particule claire dans l'appartement.
 
   // ================= helicoptere de police + explosion =================
   const heli = new THREE.Group(); heli.visible = false; group.add(heli);
@@ -297,7 +281,7 @@ export function buildFx(scene, ctx) {
     const eh = ev(state, 'heli', t), ec = ev(state, 'collapse', t);
     const tImp = eh && t >= impactTime(eh) ? impactTime(eh) : null, tCol = ec ? ec.t0 : null;
     if (eh) heliPose(t, eh); else heli.visible = false;
-    updateImpact(t, tImp); updateFire(t, state, tImp); updateSmoke(t, state, tImp, tCol); updateAsh(t, state); updateRoom(t); updateDust(t, state);
+    updateImpact(t, tImp); updateFire(t, state, tImp); updateSmoke(t, state, tImp, tCol); updateAsh(t, state); updateRoom(t);
     setCollapseColors(state.time || 'day'); updateCollapse(t, tCol); updateHumans(t, state);
   }
   // flash de l'explosion : intensite decroissante

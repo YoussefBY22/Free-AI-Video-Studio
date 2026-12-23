@@ -1,0 +1,21 @@
+# title: Last Block - Opening
+# style: cine
+# voice: off
+# look: miniature
+# sign: LAST BLOCK / MAIN STREET
+# cover: LAST BLOCK
+# cast: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 glasses=1 pants=#2b3350
+
+// Ouverture du rework (09/12) : 30 s pour montrer le monde avant l'histoire (reference tilt-shift).
+[town | time night | speed 40 | view wide center | dur 5 | music wonder 0.35 | fade-in]
+[town | clock 6:10 | speed 40 | view oblique sign | dur 5 | title LAST BLOCK / Day Zero]
+[town | clock 7:05 | speed 24 | view track avenue | dur 4.5]
+[town | clock 7:30 | speed 24 | view topdown station | dur 4.5]
+[town | clock 7:50 | speed 6 | view dive sidewalk | dur 6]
+[street | city calm | time day | cam fly street-high > street look DEX | ease out | dur 4 | music calm 0.35]
+@0 DEX at sidewalk
+@0.2 DEX walk to street-right
+[street | city calm | time day | cam full back DEX | move push 0.15 | dur 4.5]
+@0 DEX at sidewalk
+@0 DEX walk to street-left
+DEX (happy): Another quiet morning. Nothing ever happens here.

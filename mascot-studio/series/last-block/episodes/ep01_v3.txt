@@ -1,7 +1,7 @@
 # title: Day Zero
 # style: cine
 # cover: Day Zero
-# voice: off
+# voices: DEX=kokoro-am_eric+jeu
 # cast: DEX skin=#e8b48a hair=#3a2a22 hoodie=#4a6fd1 gearhoodie=#d8433a glasses=1 pants=#2b3350
 # cast: PRUITT zombie=1 robe=1 glasses=1 hoodie=#7e5a8a skin=#9cb08a hair=#bcbcbc shoes=#c9b8d8 hidden=1
 # cast: Z1 zombie=1 hoodie=#5a4a3a skin=#7fbf5a hair=#2a2a20 pants=#3a3f4a hidden=1
@@ -32,7 +32,7 @@ DEX (happy): Hey guys. Welcome back. Nothing ever happens here.
 [cam medium 3q-left DEX | move push 0.2 | notif Tessa: We need to talk.]
 @0 sfx tel-phone-phone1
 @0.2 DEX pose phone
-DEX (surprised): Tessa?
+DEX (surprised, happy): Tessa?
 
 [cam close front DEX | move drift | notif Tessa: It's over. I met someone. His name is Chad.]
 @0 DEX pose phone
@@ -44,7 +44,7 @@ DEX (sad): Who is Chad?
 @0 DEX pose idle
 @0.4 event siren
 @1.2 DEX look window
-DEX (thinking): What is that?
+DEX (worried): What is that?
 
 // 6. Il marche jusqu'a la fenetre, la camera le suit de dos
 [cam full 3q-back-right DEX | move follow | dur 3.5]
@@ -59,7 +59,7 @@ DEX (thinking): What is that?
 // 8. Vu de dehors, a travers la fenetre : son visage eclaire par l'incendie
 [city chaos | cam fly -0.2,13.9,-7.2 > -0.2,13.9,-5.4 look DEX fov 34 | ease out | dur 4 | music silence]
 @0 DEX emo surprised
-DEX (surprised): That is not a parade.
+DEX (surprised, scared): That is {appuyé: not} a parade.
 
 // 9. Plongee sur la rue : la horde
 // (premiere apparition des zombies : trois zombies detailles s'approchent de la camera, la horde derriere)
@@ -84,7 +84,7 @@ DEX (surprised): That is not a parade.
 @0 DEX face tripod
 @0 DEX emo surprised
 @2.2 DEX emo happy
-DEX (surprised): Zombies. Real zombies.
+DEX (horrified): {étiré: Zombies!} Real zombies.
 @3 DEX (happy): Four hundred zombie games. I was born for this.
 
 // 11. S'equiper : plan des pieds a la tete qui tourne autour de lui (musique d'action)
@@ -106,9 +106,9 @@ DEX (happy): Survival log. Entry one. Today, I become a hero.
 @0.2 DEX look door
 @0.3 DEX emo surprised
 @0 hit heartbeat
-@2 DEX (surprised): Hello?
+@2 DEX (worried): Hello?
 
-[cam insert door wide | move push | dur 2.5]
+[cam insert door wide eye | move push | dur 2.5]
 @0 event doorbang
 @0 hit riser
 
@@ -124,7 +124,7 @@ DEX (happy): Survival log. Entry one. Today, I become a hero.
 @0.5 sfx zombie-groan
 
 [cam ots DEX PRUITT | move push 0.25 | dur 3.5 | music dread 0.4]
-DEX (surprised): Mr. Pruitt?
+DEX (surprised, scared): Mr. Pruitt?
 @1.5 sfx zombie-groan
 
 [cam close front PRUITT | move push 0.3 | dur 2.5]
@@ -132,12 +132,18 @@ DEX (surprised): Mr. Pruitt?
 
 [cam close 3q-left DEX | move push 0.2 | dur 3.5]
 @0 DEX pose guard
-DEX (thinking): Okay. Just like the games.
+DEX (nervous, determined): Okay. Just like the games.
 
-// 15. Il se jette sur lui. Zoom choc. Noir.
-// (le zoom choc se fait sur le visage de Dex : Pruitt fonce sur lui depuis le bord du cadre)
-[cam full 3q-right DEX | move crash-zoom | dur 1.6 | shake 0.8]
-@0 PRUITT run to DEX
-@0 hit stinger
+// 15. Fin (retour du 04/12) : on est dans les yeux de Dex. Pruitt vient vers la camera, visage plein cadre,
+//     coeur qui bat, puis le cri et le noir. Jamais de contact entre eux (pas de « bisou » : regle MIN_SEP).
+[cam pov DEX look PRUITT fov 62 | dur 4.6 | music silence]
+@0 PRUITT at door-in
+@0 PRUITT face DEX
+@0 PRUITT pose zombie
+@0 hit heartbeat
+@0.3 PRUITT shuffle to DEX speed 1.6 stop 2.6
+@1.2 sfx zombie-groan
+@2.6 hit riser
+@4.1 hit stinger
 
 [black | dur 3.5 | music silence | title LAST BLOCK / Episode 1 — Day Zero]

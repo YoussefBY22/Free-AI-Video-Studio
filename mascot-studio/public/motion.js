@@ -2,8 +2,12 @@
 import { createHud } from '/hud.js';
 
 const W = 1080, H = 1920, CX = 540;
-const INK = '#f4f5fb', DIM = '#8b90b5', BG0 = '#0a0e24', BG1 = '#151b40', RED = '#ff6b6b', GREEN = '#5df2a0';
+let DIM = '#8b90b5', BAR = '#3b4380';
+const INK = '#f4f5fb', BG0 = '#0a0e24', BG1 = '#151b40', RED = '#ff6b6b', GREEN = '#5df2a0';
 const ACCENTS = ['#ffd83d', '#5df2a0', '#7fb0ff', '#ff7ab6', '#ff9f43'];
+let PAL = ACCENTS;
+// Couleurs d'une chaine (style stick pro) : accents, barres, axes. Sans argument : retour aux couleurs d'origine.
+export function setMotionTheme(t) { PAL = t?.accents || ACCENTS; BAR = t?.bar || '#3b4380'; DIM = t?.dim || '#8b90b5'; }
 const { sin, cos, abs, max, min, PI, floor } = Math;
 const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -12,7 +16,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const FONT = '"Segoe UI", Arial, sans-serif';
 const parts = (arg) => String(arg || '').split(';').map((s) => s.trim()).filter(Boolean);
 
-export const SCENES = ['big', 'stat', 'bars', 'versus', 'list', 'icons', 'flow', 'phone', 'quote', 'grow', 'ring', 'image', 'carousel', 'mix', 'verse'];
+export const SCENES = ['big', 'stat', 'bars', 'versus', 'list', 'icons', 'flow', 'cycle', 'phone', 'quote', 'grow', 'ring', 'image', 'carousel', 'mix', 'verse'];
 const IMG = {};   // images de l'utilisateur (dossier images/), chargees avant le rendu
 const isImg = (s) => /\.(png|jpe?g|webp|gif)$/i.test(s);
 function picture(ctx, name, x, y, w, h, r = 30) {
@@ -106,7 +110,7 @@ const S = {
     ctx.strokeStyle = DIM; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(CX - total / 2 - 30, base); ctx.lineTo(CX + total / 2 + 30, base); ctx.stroke();
     items.forEach((it, i) => {
       const k = back((lt - 0.2 - i * 0.22) / 0.55), h = max(0, (it.n.v / mx) * (base - top) * min(1.04, k)), x = CX - total / 2 + i * (bw + gap) + bw / 2, hi = it.n.v === mx;
-      ctx.fillStyle = hi ? A : '#3b4380'; ctx.beginPath(); ctx.roundRect(x - bw / 2, base - h, bw, h, [16, 16, 0, 0]); ctx.fill();
+      ctx.fillStyle = hi ? A : BAR; ctx.beginPath(); ctx.roundRect(x - bw / 2, base - h, bw, h, [16, 16, 0, 0]); ctx.fill();
       if (k > 0.6) text(ctx, `${it.n.pre}${fmt(it.n.v, it.n.dec)}${it.n.suf}`, x, base - h - 46, 50, hi ? A : INK);
       text(ctx, it.l, x, base + 52, 40, INK, { weight: 700, maxW: bw + gap * 0.8 });
     });
@@ -137,7 +141,7 @@ const S = {
       const [name, label] = it.split('=').map((x) => x.trim());
       const x = CX - 430 + cw * ((i % cols) + 0.5), y = 720 - ((rows - 1) / 2) * ch + floor(i / cols) * ch - 30;
       ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.arc(0, 0, min(130, cw * 0.4), 0, PI * 2); ctx.fill();
-      icon(ctx, name.toLowerCase(), 0, 0, min(150, cw * 0.46), ACCENTS[(ACCENTS.indexOf(A) + i) % ACCENTS.length]); ctx.restore();
+      icon(ctx, name.toLowerCase(), 0, 0, min(150, cw * 0.46), PAL[(PAL.indexOf(A) + i) % PAL.length]); ctx.restore();
       text(ctx, label || name, x, y + min(130, cw * 0.4) + 50, 42, INK, { alpha: clamp(k), weight: 800, maxW: cw - 20 });
     });
   },
@@ -151,6 +155,25 @@ const S = {
       ctx.save(); ctx.translate(CX, y); ctx.scale(k, k); card(ctx, 0, 0, 720, 118, i === items.length - 1 ? A : 'rgba(255,255,255,.08)', i === items.length - 1 ? null : 'rgba(255,255,255,.2)', 59);
       text(ctx, it, 0, 2, 52, i === items.length - 1 ? '#141414' : INK, { weight: 800 }); ctx.restore();
     });
+  },
+
+  // schema en cycle : 3 a 5 etapes sur un cercle, fleches qui se ferment en boucle, un point qui tourne ensuite
+  cycle(ctx, lt, dur, arg, A) {
+    const items = parts(arg).slice(0, 5), n = items.length, cy = 720, rx = 310, ry = 330, step = max(0.45, (dur - 1.2) / (n + 0.6));
+    const pt = (i, off = 0) => { const a = -PI / 2 + ((i + off) / n) * PI * 2; return [CX + rx * cos(a), cy + ry * sin(a)]; };
+    for (let i = 0; i < n; i++) {
+      const a = ease((lt - 0.3 - (i + 0.55) * step) / 0.4); if (a <= 0) continue;
+      const a0 = -PI / 2 + ((i + 0.22) / n) * PI * 2, a1 = a0 + (0.56 / n) * PI * 2 * a;
+      ctx.strokeStyle = A; ctx.fillStyle = A; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(CX, cy, rx, ry, 0, a0, a1); ctx.stroke();
+      if (a > 0.85) { const hx = CX + rx * cos(a1), hy = cy + ry * sin(a1), tx = -rx * sin(a1), ty = ry * cos(a1), tl = Math.hypot(tx, ty), ux = tx / tl, uy = ty / tl; ctx.beginPath(); ctx.moveTo(hx + ux * 22, hy + uy * 22); ctx.lineTo(hx - ux * 6 - uy * 18, hy - uy * 6 + ux * 18); ctx.lineTo(hx - ux * 6 + uy * 18, hy - uy * 6 - ux * 18); ctx.closePath(); ctx.fill(); }
+    }
+    items.forEach((it, i) => {
+      const k = back((lt - 0.15 - i * step) / 0.35); if (k <= 0) return;
+      const [x, y] = pt(i); ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+      card(ctx, 0, 0, 390, 130, i === n - 1 ? A : '#161b44', i === n - 1 ? null : A, 40); text(ctx, it, 0, 2, 50, i === n - 1 ? '#141414' : INK, { weight: 800, maxW: 360 }); ctx.restore();
+    });
+    const done = ease((lt - 0.3 - (n + 0.4) * step) / 0.5);
+    if (done > 0) { const q = (lt * 0.35) % 1, a = -PI / 2 + q * PI * 2; ctx.fillStyle = '#fff'; ctx.globalAlpha = done; ctx.beginPath(); ctx.arc(CX + rx * cos(a), cy + ry * sin(a), 13, 0, PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
   },
 
   phone(ctx, lt, dur, arg, A) {
@@ -215,7 +238,7 @@ const S = {
       if (pos) { for (const p of pos.split('-')) { if (XS[p]) x = XS[p]; if (YS[p]) y = YS[p]; } }
       else { y = 720 + (auto - (free - 1) / 2) * min(300, 760 / max(1, free)); auto++; }
       const k = back((lt - 0.15 - i * step) / 0.35); if (k <= 0) return;
-      const side = x !== CX, col = ACCENTS[(ACCENTS.indexOf(A) + i) % ACCENTS.length];
+      const side = x !== CX, col = PAL[(PAL.indexOf(A) + i) % PAL.length];
       ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
       if (kind === 'text') text(ctx, val.toUpperCase(), 0, 0, side ? 64 : 110, i ? INK : A, { maxW: side ? 440 : 920 });
       else if (kind === 'small') text(ctx, val, 0, 0, side ? 42 : 56, INK, { maxW: side ? 440 : 900, weight: 700 });
@@ -289,7 +312,7 @@ export function createStage(canvas, sb) {
   function renderAt(t) {
     t = clamp(t, 0, sb.duration);
     const si = sb.shots.findIndex((s) => t < s.end), idx = si === -1 ? sb.shots.length - 1 : si, shot = sb.shots[idx];
-    const lt = t - shot.start, dur = shot.end - shot.start, A = ACCENTS[idx % ACCENTS.length];
+    const lt = t - shot.start, dur = shot.end - shot.start, A = PAL[idx % PAL.length];
     ctx.setTransform(ch / H, 0, 0, ch / H, (cw - (W * ch) / H) / 2, 0);
     motionBackdrop(ctx, t, A);
     const a = ease(lt / 0.22);
